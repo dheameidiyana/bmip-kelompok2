@@ -1,0 +1,52 @@
+02:46:19  Running with dbt=1.12.7
+02:46:20  Registered adapter: duckdb=1.11.1
+02:46:21  Found 19 data tests, 1 model, 1 source, 511 macros
+02:46:21  
+02:46:21  Concurrency: 1 threads (target='dev')
+02:46:21  
+02:46:23  1 of 20 START test source_not_null_silver_market_market_ohlcv_1m_symbol ........ [RUN]
+02:46:23  1 of 20 PASS source_not_null_silver_market_market_ohlcv_1m_symbol .............. [PASS in 0.26s]
+02:46:23  2 of 20 START test source_not_null_silver_market_market_ohlcv_1m_window_start .. [RUN]
+02:46:24  2 of 20 PASS source_not_null_silver_market_market_ohlcv_1m_window_start ........ [PASS in 0.12s]
+02:46:24  3 of 20 START sql view model main_silver.stg_market_ohlcv_1m ................... [RUN]
+02:46:24  3 of 20 OK created sql view model main_silver.stg_market_ohlcv_1m .............. [OK in 0.24s]
+02:46:24  4 of 20 START test accepted_values_stg_market_ohlcv_1m_ohlc_state__valid ....... [RUN]
+02:46:24  4 of 20 PASS accepted_values_stg_market_ohlcv_1m_ohlc_state__valid ............. [PASS in 0.16s]
+02:46:24  5 of 20 START test not_null_stg_market_ohlcv_1m_close .......................... [RUN]
+02:46:24  5 of 20 PASS not_null_stg_market_ohlcv_1m_close ................................ [PASS in 0.14s]
+02:46:24  6 of 20 START test not_null_stg_market_ohlcv_1m_event_date ..................... [RUN]
+02:46:24  6 of 20 PASS not_null_stg_market_ohlcv_1m_event_date ........................... [PASS in 0.17s]
+02:46:24  7 of 20 START test not_null_stg_market_ohlcv_1m_high ........................... [RUN]
+02:46:24  7 of 20 PASS not_null_stg_market_ohlcv_1m_high ................................. [PASS in 0.14s]
+02:46:24  8 of 20 START test not_null_stg_market_ohlcv_1m_low ............................ [RUN]
+02:46:25  8 of 20 PASS not_null_stg_market_ohlcv_1m_low .................................. [PASS in 0.13s]
+02:46:25  9 of 20 START test not_null_stg_market_ohlcv_1m_market_bar_key ................. [RUN]
+02:46:25  9 of 20 PASS not_null_stg_market_ohlcv_1m_market_bar_key ....................... [PASS in 0.15s]
+02:46:25  10 of 20 START test not_null_stg_market_ohlcv_1m_open .......................... [RUN]
+02:46:25  10 of 20 PASS not_null_stg_market_ohlcv_1m_open ................................ [PASS in 0.11s]
+02:46:25  11 of 20 START test not_null_stg_market_ohlcv_1m_symbol ........................ [RUN]
+02:46:25  11 of 20 PASS not_null_stg_market_ohlcv_1m_symbol .............................. [PASS in 0.11s]
+02:46:25  12 of 20 START test not_null_stg_market_ohlcv_1m_trade_count ................... [RUN]
+02:46:25  12 of 20 PASS not_null_stg_market_ohlcv_1m_trade_count ......................... [PASS in 0.12s]
+02:46:25  13 of 20 START test not_null_stg_market_ohlcv_1m_volume ........................ [RUN]
+02:46:25  13 of 20 PASS not_null_stg_market_ohlcv_1m_volume .............................. [PASS in 0.11s]
+02:46:25  14 of 20 START test not_null_stg_market_ohlcv_1m_vwap .......................... [RUN]
+02:46:25  14 of 20 PASS not_null_stg_market_ohlcv_1m_vwap ................................ [PASS in 0.09s]
+02:46:25  15 of 20 START test not_null_stg_market_ohlcv_1m_window_end .................... [RUN]
+02:46:25  15 of 20 PASS not_null_stg_market_ohlcv_1m_window_end .......................... [PASS in 0.09s]
+02:46:25  16 of 20 START test not_null_stg_market_ohlcv_1m_window_start .................. [RUN]
+02:46:25  16 of 20 PASS not_null_stg_market_ohlcv_1m_window_start ........................ [PASS in 0.09s]
+02:46:25  17 of 20 START test ohlc_bounds ................................................ [RUN]
+02:46:26  17 of 20 PASS ohlc_bounds ...................................................... [PASS in 0.09s]
+02:46:26  18 of 20 START test ohlcv_positive_volume ...................................... [RUN]
+02:46:26  18 of 20 PASS ohlcv_positive_volume ............................................ [PASS in 0.10s]
+02:46:26  19 of 20 START test ohlcv_unique_minute ........................................ [RUN]
+02:46:26  19 of 20 PASS ohlcv_unique_minute .............................................. [PASS in 0.13s]
+02:46:26  20 of 20 START test unique_stg_market_ohlcv_1m_market_bar_key .................. [RUN]
+02:46:26  20 of 20 PASS unique_stg_market_ohlcv_1m_market_bar_key ........................ [PASS in 0.12s]
+02:46:26  
+02:46:26  Finished running 19 data tests, 1 view model in 0 hours 0 minutes and 5.05 seconds (5.05s).
+02:46:26  
+02:46:26  Completed successfully
+02:46:26  
+02:46:26  Done. PASS=20 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=20

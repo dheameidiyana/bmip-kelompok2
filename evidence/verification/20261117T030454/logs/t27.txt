@@ -1,0 +1,40 @@
+{
+  "id": "T27",
+  "timestamp": "2026-11-17T03:21:55.540160Z",
+  "commit": "fdaf360",
+  "command": "python scripts/t27_evidence.py",
+  "owner": "lois",
+  "result": "PASS",
+  "batch_id": "market-binance_ws-20261117T031955-1794885742540160",
+  "first_error": "injected failure after bronze append",
+  "ledger_first": {
+    "batch_id": "market-binance_ws-20261117T031955-1794885742540160",
+    "source": "binance_ws",
+    "window_start": "2026-11-17 03:19:55.540160+00:00",
+    "window_end": "2026-11-17 03:19:55.540160+00:00",
+    "row_count": 0,
+    "checksum": "d0f06685d44ff3e311cdf86c5ea3091862a51fbf2c7b2c9e94134d8259e455ad",
+    "status": "failed"
+  },
+  "ledger_retry": {
+    "batch_id": "market-binance_ws-20261117T031955-1794885742540160",
+    "source": "binance_ws",
+    "window_start": "2026-11-17 03:19:55.540160+00:00",
+    "window_end": "2026-11-17 03:19:55.540160+00:00",
+    "row_count": 1,
+    "checksum": "d0f06685d44ff3e311cdf86c5ea3091862a51fbf2c7b2c9e94134d8259e455ad",
+    "status": "succeeded"
+  },
+  "bronze_rows_before_retry": 1,
+  "bronze_rows_after_retry": 1,
+  "duplicate_count": 0,
+  "retry": {
+    "batch_id": "market-binance_ws-20261117T031955-1794885742540160",
+    "source": "binance_ws",
+    "row_count": 1,
+    "checksum": "d0f06685d44ff3e311cdf86c5ea3091862a51fbf2c7b2c9e94134d8259e455ad",
+    "status": "succeeded",
+    "bronze_table": "bronze.market_trade_raw",
+    "quarantined": 0
+  }
+}
