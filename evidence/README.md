@@ -43,6 +43,15 @@ W1-C menambahkan:
   14:00-17:00 UTC, plus dua post fixture W1-A.
 - Tag `w1-c-ok` menunjuk commit final W1-C setelah evidence di-commit.
 
+C3-D menambahkan:
+
+- Branch: `slot/c3-d-lois`, basis `slot/c3-c-vio` (`07429ef`).
+- Commit awal close-out: `5cc2b6c` (recovered verification logs dan alert
+  deliveries) dan `66e1028` (W2-D recap deck).
+- Tanggal mulai: 2026-11-28.
+- Baseline Phase 0 dijalankan dari branch ini; seluruh evidence C3-D ditambahkan
+  sebagai file baru tanpa mengubah evidence W2/C3 yang sudah ditandatangani.
+
 ## Indeks
 
 | ID | Area | File | Status | Catatan |
