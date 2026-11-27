@@ -206,6 +206,7 @@ terbatas, gunakan `--smoke`; jangan mencampur hasil smoke dengan matriks final.
 | `ModuleNotFoundError: mlflow` saat pytest | Setup lama hanya memasang `.[dev]` | Jalankan `pip install -e ".[dev,ml,dashboard]"` |
 | Container exit 137 | Docker Desktop kehabisan memori atau mati | Tutup workload lain, restart Docker Desktop, jalankan `doctor` |
 | `docker compose up` menghapus health API | Override host-ml tidak disertakan | Selalu tambahkan `-f deploy/compose.host-ml.yml` saat menyentuh API |
+| `required variable POSTGRES_API_RO_PASSWORD is missing` saat compose config | `.env` lama belum memuat key C3-A/C3-B | Jalankan `python scripts/gen_env.py --merge`; key baru ditambahkan tanpa merotasi secret lama |
 
 ## 9. Status T-25
 
