@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | C3-D sweep, B1-B4 benchmark, 10-fault matrix, source clean clone, and rehearsal complete; tag pending |
+| Status | C3-D evidence plus Loki, Prefect, docs, and screenshots complete; live Tailscale ACL, PR, and tag pending |
 | Commit | `b1b5dce` plus working-tree C3-D evidence |
 | Owner | Lois |
 | Last updated | 2026-11-28 |
@@ -24,18 +24,18 @@
 | F-06 | Silver, deduplikasi, freshness | [`../tests/T03.txt`](../tests/T03.txt), [`../tests/T24.txt`](../tests/T24.txt) | PASS |
 | F-07 | Tiga gold mart | [`../dq/mart-counts_20261113T2223.csv`](../dq/mart-counts_20261113T2223.csv), [`../dbt/docs_20261113T2230.txt`](../dbt/docs_20261113T2230.txt) | PASS |
 | F-08 | DQ GX, severity, quarantine | [`../dq/dq_report.json`](../dq/dq_report.json), [`../dq/dq_report_c3d_20261128T004354Z.json`](../dq/dq_report_c3d_20261128T004354Z.json), [`../tests/T11.txt`](../tests/T11.txt), [`../tests/T12.txt`](../tests/T12.txt) | PASS: DQ-01..08 8/8 sesuai harapan; snapshot live gold tetap sparse dan dicatat |
-| F-09 | Orkestrasi Prefect | [`../deploy/prefect-gold_20261113T2229_3742fe9.json`](../deploy/prefect-gold_20261113T2229_3742fe9.json), [`../deploy/prefect_w2a_20261118T155105_afa8617.json`](../deploy/prefect_w2a_20261118T155105_afa8617.json) | PASS |
+| F-09 | Orkestrasi Prefect | [`../deploy/prefect-gold_20261113T2229_3742fe9.json`](../deploy/prefect-gold_20261113T2229_3742fe9.json), [`../deploy/prefect_w2a_20261118T155105_afa8617.json`](../deploy/prefect_w2a_20261118T155105_afa8617.json), [`../deploy/prefect-deploy_20261128T033528Z_53fe04a.json`](../deploy/prefect-deploy_20261128T033528Z_53fe04a.json) | PASS: `compact_iceberg` registered with active 01:00 UTC schedule |
 | F-10 | MinIO, Iceberg, Lakekeeper | [`../storage/T31.txt`](../storage/T31.txt), [`../storage/T32.json`](../storage/T32.json), [`../storage/T33.json`](../storage/T33.json) | PASS |
 | F-11 | Query API minimal sepuluh endpoint | [`../api/smoke_20261114T0239.txt`](../api/smoke_20261114T0239.txt), [`../api/routes_20261114T0239.txt`](../api/routes_20261114T0239.txt) | PASS |
 | F-12 | Serving dan query rentang | [`../serving/loader-idempotence_20261114T0239.json`](../serving/loader-idempotence_20261114T0239.json), [`../api/T34.json`](../api/T34.json) | PASS |
 | F-13 | Dashboard Streamlit dan Grafana | [`../dashboards/streamlit_20261114T0405.png`](../dashboards/streamlit_20261114T0405.png), [`../dashboards/grafana-pipeline_20261120T0324_c9ef99a.png`](../dashboards/grafana-pipeline_20261120T0324_c9ef99a.png) | PASS untuk visualisasi; prediksi kosong saat registry kosong |
 | F-14 | Analisis sentimen | [`../tests/T10.txt`](../tests/T10.txt), [`../dq/mart-counts_20261113T2223.csv`](../dq/mart-counts_20261113T2223.csv) | PASS |
 | F-15 | Training, registry, inference, drift | [`../ml/train_20261118T143530Z.json`](../ml/train_20261118T143530Z.json), [`../ml/registry-metadata_20261118T154807Z.json`](../ml/registry-metadata_20261118T154807Z.json), [`../ml/T20.txt`](../ml/T20.txt), [`../ml/T21.json`](../ml/T21.json), [`../ml/drift_20261118T092731Z.json`](../ml/drift_20261118T092731Z.json) | PARTIAL: registry kosong saat freeze dan retrain sekarang gagal karena dua event date berlabel |
-| F-16 | Metrics, logs, alerting | [`../observability/CP1_20261120T0323_c9ef99a.json`](../observability/CP1_20261120T0323_c9ef99a.json), [`../alerts/CP2_20261120T0323_c9ef99a.json`](../alerts/CP2_20261120T0323_c9ef99a.json), [`../alerts/T39_20261120T0304_e5369f6.md`](../alerts/T39_20261120T0304_e5369f6.md) | PASS |
-| F-17 | Security, RBAC, TLS, scan | [`../security/api-401.txt`](../security/api-401.txt), [`../security/rbac-matrix.md`](../security/rbac-matrix.md), [`../security/tls.txt`](../security/tls.txt), [`../security/gitleaks.txt`](../security/gitleaks.txt), [`../security/pii-scan.txt`](../security/pii-scan.txt) | PASS |
+| F-16 | Metrics, logs, alerting | [`../observability/CP1_20261120T0323_c9ef99a.json`](../observability/CP1_20261120T0323_c9ef99a.json), [`../alerts/CP2_20261120T0323_c9ef99a.json`](../alerts/CP2_20261120T0323_c9ef99a.json), [`../alerts/T39_20261120T0304_e5369f6.md`](../alerts/T39_20261120T0304_e5369f6.md), [`../logs/loki_20261128T035618Z.json`](../logs/loki_20261128T035618Z.json) | PASS: Loki labels and stream-processor run_id query |
+| F-17 | Security, RBAC, TLS, scan | [`../security/api-401.txt`](../security/api-401.txt), [`../security/rbac-matrix.md`](../security/rbac-matrix.md), [`../security/tls.txt`](../security/tls.txt), [`../security/gitleaks.txt`](../security/gitleaks.txt), [`../security/pii-scan.txt`](../security/pii-scan.txt), [`../security/tailscale-acl_20261127T092149Z.json`](../security/tailscale-acl_20261127T092149Z.json) | PARTIAL: offline ACL PASS; live Tailscale deny/allow still pending |
 | F-18 | Catalog, lineage, governance | [`../catalog/CP2_20261121T101633.md`](../catalog/CP2_20261121T101633.md), [`../lineage/CP1_20261121T101507.md`](../lineage/CP1_20261121T101507.md), [`../lineage/T30.md`](../lineage/T30.md) | PASS |
 | F-19 | Recovery, fault, benchmark | [`../recovery/T19.txt`](../recovery/T19.txt), [`../recovery/T40.json`](../recovery/T40.json), [`../recovery/rto.csv`](../recovery/rto.csv), [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PASS/partial: 10 fault rows (8 PASS, 2 PARTIAL); benchmark B1-B4 with live-data ML partial |
-| F-20 | Dokumentasi, evidence, demo | [`../README.md`](../README.md), [`index.md`](index.md), [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md) | PARTIAL: clean clone dan final C3-D belum |
+| F-20 | Dokumentasi, evidence, demo | [`../README.md`](../README.md), [`index.md`](index.md), [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md), [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md) | PARTIAL: docs/screenshots/rehearsal PASS; tag/PR final belum |
 
 ## 2. Test and checkpoint evidence
 
@@ -104,21 +104,21 @@ updated before the final C3-D freeze.
 | CP1 live | [`../deploy/two-node-live_20261127T165614Z.json`](../deploy/two-node-live_20261127T165614Z.json) | PASS for N1+N2 services on one host |
 | CP1 e2e | [`../e2e/SMOKE-W1A_20261127T1833_8d1f7c3.txt`](../e2e/SMOKE-W1A_20261127T1833_8d1f7c3.txt) | PASS |
 | CP1 ACL | [`../security/tailscale-acl_20261127T092149Z.json`](../security/tailscale-acl_20261127T092149Z.json) | PASS offline; live test deferred to C3-D joint work (`NeedsLogin`) |
-| CP1 logs | `deploy/observability/loki.yml`, `deploy/observability/promtail.yml` | PARTIAL: Docker Hub image pull timed out |
+| CP1 logs | [`../logs/loki_20261128T035618Z.json`](../logs/loki_20261128T035618Z.json) | PASS: Loki/Promtail pulled, labels + 13 stream-processor lines |
 | CP2 catalog | [`../catalog/migration_20261127T121956Z.json`](../catalog/migration_20261127T121956Z.json) | PASS |
 | CP2 governance | [`../catalog/governance_20261127T123615Z.json`](../catalog/governance_20261127T123615Z.json), [`../catalog/metadata-test_20261127T123931Z.txt`](../catalog/metadata-test_20261127T123931Z.txt) | PASS |
 | CP2 views | [`../catalog/search_20261127T124116Z.txt`](../catalog/search_20261127T124116Z.txt), [`../catalog/views_20261127T124116Z.json`](../catalog/views_20261127T124116Z.json) | PASS |
-| CP3 docs | [`../deploy/docs-hosting_20261127T132119Z.json`](../deploy/docs-hosting_20261127T132119Z.json) | PASS |
+| CP3 docs | [`../deploy/docs-hosting_20261128T034155Z.json`](../deploy/docs-hosting_20261128T034155Z.json), [`../deploy/docs-route-c3d_20261128T034436Z.json`](../deploy/docs-route-c3d_20261128T034436Z.json), [`../deploy/docs-c3d_20261128T034206Z.png`](../deploy/docs-c3d_20261128T034206Z.png) | PASS: `/`, `/gx/`, `/dbt/` and Traefik `docs.bmip.local` all 200 |
 | CP3 docs S3 | [`../deploy/docs-hosting_20261127T185821Z.json`](../deploy/docs-hosting_20261127T185821Z.json) | PASS; 9 keys uploaded |
-| CP3 lifecycle | [`../storage/compaction_20261127T155958Z.json`](../storage/compaction_20261127T155958Z.json), [`../storage/retention_20261127T155958Z.txt`](../storage/retention_20261127T155958Z.txt) | PASS; compaction no-op (one file per partition) |
+| CP3 lifecycle | [`../storage/compaction_20261127T155958Z.json`](../storage/compaction_20261127T155958Z.json), [`../storage/retention_20261127T155958Z.txt`](../storage/retention_20261127T155958Z.txt), [`../storage/retention-decision-c3d_20261128T034406Z.md`](../storage/retention-decision-c3d_20261128T034406Z.md) | PASS; compaction no-op (one file per partition); production retention kept dry-run |
 | CP3 orphans | [`../storage/orphans_20261127T195321Z.json`](../storage/orphans_20261127T195321Z.json), [`../storage/orphans_20261127T195612Z.json`](../storage/orphans_20261127T195612Z.json) | PASS; 106 files deleted, 0 left |
-| CP3 prefect | [`../storage/prefect-compact-iceberg_20261127T185626Z.json`](../storage/prefect-compact-iceberg_20261127T185626Z.json) | PASS; flow Completed |
+| CP3 prefect | [`../storage/prefect-compact-iceberg_20261127T185626Z.json`](../storage/prefect-compact-iceberg_20261127T185626Z.json), [`../deploy/prefect-deploy_20261128T033528Z_53fe04a.json`](../deploy/prefect-deploy_20261128T033528Z_53fe04a.json) | PASS: flow Completed + deployment registered with active 01:00 UTC schedule |
 | F-17 note | ACL live check | PARTIAL until C3-D logs in to Tailscale with Vio |
 | F-18 note | catalog governance | PASS for register/change/deprecate/delete + metadata test |
 
-C3-D must add the Loki runtime evidence after pulling the images; until then this
-section does not claim it. The live ACL test is joint C3-D/C3-C work because the
-ACL context sits with Vio. PNG screenshots remain missing.
+Loki runtime, Prefect deployment registration, docs Traefik route, and PNG
+screenshots are now recorded. The live ACL test remains joint C3-D/C3-C work
+because the ACL context sits with Vio.
 
 ## 5. C3-D close-out
 
@@ -136,10 +136,20 @@ ACL context sits with Vio. PNG screenshots remain missing.
 | FAULT-01..10 | [`../recovery/rto.csv`](../recovery/rto.csv), [`../faults/`](../faults/) | 8 PASS, 2 PARTIAL: disk fill skipped, N2 simulated by MLflow |
 | T-25 | [`../deploy/clean-clone-c3d_20261128T015306Z.md`](../deploy/clean-clone-c3d_20261128T015306Z.md) | PASS (source/tests/config); full fresh-volume rebuild remains documented from W2-D |
 | REHEARSAL | [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md) | PASS with two gaps: no champion, catalog UI not running |
+| PREFECT | [`../deploy/prefect-deploy_20261128T033528Z_53fe04a.json`](../deploy/prefect-deploy_20261128T033528Z_53fe04a.json) | PASS: `compact_iceberg` registered, active 01:00 UTC schedule |
+| DOCS | [`../deploy/docs-route-c3d_20261128T034436Z.json`](../deploy/docs-route-c3d_20261128T034436Z.json), [`../deploy/docs-hosting_20261128T034155Z.json`](../deploy/docs-hosting_20261128T034155Z.json) | PASS: local and Traefik routes 200; `/gx/`, `/dbt/` 200 |
+| SCREENSHOTS | [`../deploy/catalog-c3d_20261128T034206Z.png`](../deploy/catalog-c3d_20261128T034206Z.png), [`../deploy/docs-c3d_20261128T034206Z.png`](../deploy/docs-c3d_20261128T034206Z.png), [`../deploy/dashboard-c3d_20261128T034206Z.png`](../deploy/dashboard-c3d_20261128T034206Z.png) | PASS: catalog (11 datasets), docs index, dashboard non-empty |
+| GX-DOCS | [`../dq/gx-docs-decision-c3d_20261128T034406Z.md`](../dq/gx-docs-decision-c3d_20261128T034406Z.md) | PASS (decision): static renderer retained; official GX not claimed |
+| RETENTION | [`../storage/retention-decision-c3d_20261128T034406Z.md`](../storage/retention-decision-c3d_20261128T034406Z.md) | PASS (decision): production retention stays dry-run |
+| LOKI | [`../logs/loki_20261128T035618Z.json`](../logs/loki_20261128T035618Z.json) | PASS: labels + 13 stream-processor lines with run_id |
+| TAILSCALE | `deploy/tailscale/acl.json`, offline evidence | PARTIAL: live tag/allow/deny test still needs second device |
 
-Still pending for CP3: Loki runtime and live Tailscale ACL. The C3-D source/test
-clean clone and rehearsal are recorded; the full fresh-volume rebuild remains
-documented from W2-D.
+Still pending for CP3: live Tailscale ACL (needs a tagged second device), PR
+review, and the final tag. Loki runtime, Prefect registration, docs route, and
+screenshots are recorded; the full fresh-volume rebuild remains documented from
+W2-D.
+
+
 
 
 

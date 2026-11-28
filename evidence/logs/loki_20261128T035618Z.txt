@@ -1,0 +1,13 @@
+id        : CP1-loki-promtail
+timestamp : 2026-11-28T03:56:18.652598+00:00
+commit    : 53fe04a
+command   : python scripts/c3c_loki.py
+result    : PASS
+owner     : vio
+
+query        : {service="stream-processor"} |= "run_id"
+labels       : ['__stream_shard__', 'container', 'filename', 'level', 'node', 'service', 'service_name', 'stream']
+line_count   : 13
+stream       : {"run_id": "c3c-loki-1795838154", "returncode": 0, "log_file": "logs\\stream-processor.jsonl", "log_lines": 7, "stderr_tail": "", "stdout_tail": "plicate_total\": 0.0,\n      \"bmip_quarantine_total\": 0.0,\n      \"bmip_late_events_total\": 0.0,\n      \"bmip_consumer_lag\": 0.0,\n      \"bmip_batch_size\": 0.0,\n      \"bmip_commit_total\": 0.0,\n      \"bmip_ohlcv_rows_total\": 0.0,\n      \"bmip_stream_poll_total\": 11.0,\n      \"bmip_freshness_seconds\": 0.0,\n      \"bmip_silver_bar_age_seconds\": 0.0,\n      \"bmip_last_event_timestamp_seconds\": 0.0\n    }\n  }\n}\n"}
+start_error  : -
+query_error  : -

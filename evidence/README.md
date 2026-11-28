@@ -62,6 +62,13 @@ C3-D menambahkan:
 | T-01..T-42 | tests | `tests/C3D_sweep_20261128T005958Z.json` | 41 PASS, 1 PARTIAL | seluruh test dicoba; T-42 tetap partial karena data/model live | 
 | T-42 | benchmark | `benchmark/matrix_c3d_20261128T005603Z.csv` | PARTIAL | B1-B4 terukur; dq-runtime, training, inference terblokir sparse gold dan champion kosong |
 | FAULT-01..10 | recovery | `recovery/rto.csv`, `faults/C3D_*` | 8 PASS, 2 PARTIAL | 10 skenario ARCHITECTURE 20.3; disk fill dilewati, N2 disimulasikan lewat MLflow |
+| PREFECT | deploy | `deploy/prefect-deploy_20261128T033528Z_53fe04a.json` | PASS | `compact_iceberg` terdaftar, schedule aktif 01:00 UTC |
+| DOCS | deploy | `deploy/docs-route-c3d_20261128T034436Z.json` | PASS | `docs.bmip.local` 200 via Traefik; `/gx/` dan `/dbt/` 200 |
+| SCREENSHOTS | deploy | `deploy/*-c3d_20261128T034206Z.png` | PASS | catalog 11 dataset, docs index, dashboard tidak kosong |
+| GX-DOCS | dq | `dq/gx-docs-decision-c3d_20261128T034406Z.md` | PASS (decision) | static GX renderer dipertahankan; official GX tidak diklaim |
+| RETENTION | storage | `storage/retention-decision-c3d_20261128T034406Z.md` | PASS (decision) | production retention tetap dry-run |
+| LOKI | logs | `logs/loki_20261128T035618Z.json` | PASS | label + 13 baris stream-processor dengan `run_id` |
+| TAILSCALE | security | `deploy/tailscale/acl.json` | PARTIAL | uji live butuh device kedua bertag |
 | T-25 | deploy | `deploy/clean-clone-c3d_20261128T015306Z.md` | PASS (scope) | clone bersih, 216 test, compose config, health stack dev; rebuild volume penuh tetap dari W2-D |
 | REHEARSAL | deploy | `deploy/rehearsal_20261128T015340Z.md` | PASS with gaps | 15 menit; gap: champion kosong dan catalog UI 8502 tidak berjalan |
 

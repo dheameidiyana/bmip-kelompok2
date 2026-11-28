@@ -172,6 +172,9 @@ services:
   loki:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:3100:3100"
+    networks:
+      - edge
+      - data
     mem_limit: 512m
     cpus: 0.50
 
