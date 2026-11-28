@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft W2-D; final sweep in C3-D |
+| Status | C3-D sweep, benchmark B1-B4, and 10-fault matrix complete; clean-clone and tag pending |
 | Source of truth | `ARCHITECTURE.md` v2.0, `workplan.md`, `README.md` |
 | Missing source | `Spek.md` tidak ada di repository ini |
 | Owner | Lois |
-| Last updated | 2026-11-24 |
+| Last updated | 2026-11-28 |
 
 > Catatan: file `Spek.md` yang dirujuk workplan tidak tersedia di repository.
 > Karena itu ID F-01 sampai F-20 di bawah ini direkonstruksi dari
@@ -40,7 +40,7 @@
 | F-16 | Observability, metrics, structured logs, alerting | `src/bmip/observability/`, `deploy/prometheus/`, `deploy/alertmanager/` | `evidence/observability/CP1_20261120T0323_c9ef99a.json`, `evidence/alerts/CP2_20261120T0323_c9ef99a.json`, `evidence/alerts/T39_20261120T0304_e5369f6.md` | PASS |
 | F-17 | Security: auth API, RBAC, TLS, secret/PII scan, ACL | `src/bmip/api/security.py`, `deploy/traefik/`, `scripts/w2c_scan.py` | `evidence/security/api-401.txt`, `evidence/security/rbac-matrix.md`, `evidence/security/tls.txt`, `evidence/security/gitleaks.txt`, `evidence/security/pii-scan.txt`, `evidence/security/tailscale-acl.json` | PASS |
 | F-18 | Governance, catalog, lineage | `src/bmip/catalog/`, `scripts/w2c_*`, `dbt` OpenLineage | `evidence/catalog/CP2_20261121T101633.md`, `evidence/catalog/registry_20261121T101633.csv`, `evidence/lineage/CP1_20261121T101507.md`, `evidence/lineage/T30.md` | PASS |
-| F-19 | Recovery, restart persistence, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py`, `scripts/w2d_restart.py`, `scripts/w2d_faults.py`, `scripts/w2d_benchmark.py` | `evidence/recovery/T19.txt`, `evidence/recovery/T40.json`, `evidence/faults/stream-kill_20261123T182353.json`, `evidence/faults/minio-kill_20261123T182601.json`, `evidence/benchmark/matrix.csv` | PARTIAL: backup/restore/T-40/dua fault PASS; benchmark matrix ada tetapi beberapa skenario partial |
+| F-19 | Recovery, restart persistence, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py`, `scripts/w2d_restart.py`, `scripts/c3d_faults.py`, `scripts/w2d_benchmark.py` | `evidence/recovery/T19.txt`, `evidence/recovery/T40.json`, `evidence/recovery/rto.csv`, `evidence/faults/C3D_*`, `evidence/benchmark/matrix_c3d_20261128T005603Z.csv` | PASS/partial: 10 fault rows (8 PASS, 2 PARTIAL); B1-B4 complete, ML rows limited by live data |
 | F-20 | Dokumentasi, evidence index, laporan/demo | `README.md`, `ARCHITECTURE.md`, `evidence/README.md`, `evidence/compliance/index.md` | `evidence/README.md`, `evidence/compliance/index.md`, `docs/spec-mapping.md` | PARTIAL: dokumen draft lengkap; clean clone T-25 dan final C3-D belum selesai |
 
 ## 2. Sebelas aspek penilaian
@@ -65,7 +65,7 @@
 | --- | --- | --- | --- |
 | `Spek.md` tidak ada | ID F-01..F-20 tidak dapat diverifikasi terhadap teks asli | partial | C3-D menyalin `Spek.md` atau menandai rekonstruksi ini sebagai final |
 | Registry ML kosong dan data berlabel hanya dua event date | Inference mengembalikan `not_available`; training gagal | partial | C3-B / Dhea memperluas snapshot atau memilih model market-only |
-| DQ `gold-market-lag` critical | Gate gold penuh tidak hijau pada snapshot sekarang | partial | C3-D menjalankan DQ-01..DQ-08 dengan data yang lebih baru |
+| DQ `gold-market-lag` critical | Gate gold penuh tidak hijau pada snapshot live yang sparse | pass (matrix) / partial (live) | C3-D DQ-01..DQ-08 8/8 sesuai harapan; snapshot live tetap dicatat sebagai keterbatasan |
 | Clean clone T-25 | Instalasi, lint, dan compose config lulus; stack/dashboard belum | partial | C3-D menyelesaikan clone bersih dengan Docker stabil dan dashboard berisi |
 | Coverage T-41 | Gate 40% lulus | pass | 51.36%, 188 test, `evidence/tests/coverage.json` |
 | Benchmark throughput hanya satu laptop | Angka tidak mewakili profil empat node | partial | C3-D menjalankan B1-B4 dan mencatat variance |

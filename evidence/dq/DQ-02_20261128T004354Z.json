@@ -1,0 +1,33 @@
+{
+  "id": "DQ-02",
+  "title": "Duplicate gold hourly business key",
+  "generated_at": "2026-11-28T00:43:54.658272+00:00",
+  "commit": "b1b5dce",
+  "owner": "lois",
+  "suite": "gold_market",
+  "dataset": "gold.mart_market",
+  "mutation": "Duplicate the first gold.mart_market row.",
+  "expected": {
+    "rule": "gold-market-hour-unique",
+    "severity": "critical",
+    "status": "fail",
+    "gate_blocked": true
+  },
+  "observed": {
+    "rule": {
+      "id": "gold-market-hour-unique",
+      "kind": "expectation",
+      "severity": "critical",
+      "status": "fail",
+      "observed": 2,
+      "expected": "ExpectCompoundColumnsToBeUnique",
+      "detail": "{\"element_count\": 4, \"unexpected_count\": 2, \"unexpected_percent\": 50.0, \"partial_unexpected_list\": [{\"symbol\": \"BTCUSDT\", \"window_start\": \"2026-11-27 00:00:00+00:00\"}, {\"symbol\": \"BTCUSDT\", \"window_start\": \"2026-11-27 00:00:00+00:00\"}], \"missing_count\": 0, \"missing_percent\": 0.0, \"unexpected_percent_total\": 50.0, \"unexpected_percent_nonmissing\": 50.0, \"partial_unexpected_counts\": [{\"value\": [\"BTCUSDT\", \"2026-11-27 00:00:00+00:00\"], \"count\": 2}], \"partial_unexpected_index_list\": [0, 3]}"
+    },
+    "suite_status": "fail",
+    "checkpoint_status": "fail",
+    "gate_blocked": true
+  },
+  "quarantine_action": "deduplicate",
+  "quarantine_records": [],
+  "as_expected": true
+}

@@ -1,0 +1,35 @@
+id        : C3D-FAULT-STREAM
+scenario  : processor
+timestamp : 2026-11-28T01:08:35Z
+commit    : b1b5dce
+command   : python scripts/w2d_faults.py --only stream
+result    : PASS
+owner     : lois
+rto_s     : 80.77
+
+--- timeline ---
+[
+  {
+    "at": "2026-11-28T01:08:36Z",
+    "step": "consumer started"
+  },
+  {
+    "at": "2026-11-28T01:08:45Z",
+    "step": "consumer killed"
+  },
+  {
+    "at": "2026-11-28T01:09:28Z",
+    "step": "consumer restarted"
+  },
+  {
+    "at": "2026-11-28T01:10:06Z",
+    "step": "lag drained"
+  }
+]
+
+--- detail ---
+{
+  "final_lag": 0,
+  "silver_duplicates": 0,
+  "missing_ids": []
+}

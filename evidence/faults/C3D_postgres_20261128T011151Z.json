@@ -1,0 +1,77 @@
+{
+  "id": "C3D-FAULT-POSTGRES",
+  "scenario": "postgres",
+  "fault": "stop postgres-core",
+  "started_at": "2026-11-28T01:10:19Z",
+  "commit": "b1b5dce",
+  "command": "python scripts/c3d_faults.py --only postgres",
+  "owner": "lois",
+  "status": "PASS",
+  "timeline": [
+    {
+      "at": "2026-11-28T01:10:29Z",
+      "step": "before",
+      "statuses": {
+        "200": 5
+      }
+    },
+    {
+      "at": "2026-11-28T01:10:30Z",
+      "step": "stopped",
+      "service": "postgres-core"
+    },
+    {
+      "at": "2026-11-28T01:11:33Z",
+      "step": "during",
+      "statuses": {
+        "200": 10
+      }
+    },
+    {
+      "at": "2026-11-28T01:11:34Z",
+      "step": "started",
+      "service": "postgres-core"
+    },
+    {
+      "at": "2026-11-28T01:11:40Z",
+      "step": "healthy",
+      "container": "bmip-postgres-core-1",
+      "healthy": true
+    },
+    {
+      "at": "2026-11-28T01:11:51Z",
+      "step": "after",
+      "statuses": {
+        "200": 5
+      }
+    }
+  ],
+  "stop": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml stop postgres-core",
+    "exit_code": 0,
+    "seconds": 1.22,
+    "output": "Container bmip-postgres-core-1 Stopping \n Container bmip-postgres-core-1 Stopped"
+  },
+  "down_statuses": {
+    "200": 10
+  },
+  "detected_at": "2026-11-28T01:11:33Z",
+  "start": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml start postgres-core",
+    "exit_code": 0,
+    "seconds": 0.92,
+    "output": "Container bmip-postgres-core-1 Starting \n Container bmip-postgres-core-1 Started"
+  },
+  "health_seconds": 6.36,
+  "after_statuses": {
+    "200": 5
+  },
+  "recovered_at": "2026-11-28T01:11:51Z",
+  "rto_seconds": 81.69,
+  "detail": {
+    "note": "PostgreSQL Core outage; API read path degrades but returns after restart.",
+    "five_xx_during": 0,
+    "health_seconds": 6.36
+  },
+  "evidence": "evidence/faults/C3D_postgres_20261128T011151Z.json"
+}

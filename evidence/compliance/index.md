@@ -1,11 +1,11 @@
-# Compliance and Evidence Index
+﻿# Compliance and Evidence Index
 
 | Field | Value |
 | --- | --- |
-| Status | Draft W2-D; final sweep C3-D |
-| Commit | `6187d41` plus working-tree W2-D evidence |
+| Status | C3-D sweep, benchmark B1-B4, and 10-fault matrix complete; clean-clone and tag pending |
+| Commit | `b1b5dce` plus working-tree C3-D evidence |
 | Owner | Lois |
-| Last updated | 2026-11-24 |
+| Last updated | 2026-11-28 |
 | Mapping detail | [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md) |
 
 > `Spek.md` tidak ada di repository. ID F-01..F-20 di sini mengikuti
@@ -23,7 +23,7 @@
 | F-05 | Bronze dan replay idempoten | [`../ingestion/counts_20261111T1405.csv`](../ingestion/counts_20261111T1405.csv), [`../e2e/SMOKE-W1A_20261120T0150_ee4c8bf.txt`](../e2e/SMOKE-W1A_20261120T0150_ee4c8bf.txt) | PASS |
 | F-06 | Silver, deduplikasi, freshness | [`../tests/T03.txt`](../tests/T03.txt), [`../tests/T24.txt`](../tests/T24.txt) | PASS |
 | F-07 | Tiga gold mart | [`../dq/mart-counts_20261113T2223.csv`](../dq/mart-counts_20261113T2223.csv), [`../dbt/docs_20261113T2230.txt`](../dbt/docs_20261113T2230.txt) | PASS |
-| F-08 | DQ GX, severity, quarantine | [`../dq/dq_report.json`](../dq/dq_report.json), [`../tests/T11.txt`](../tests/T11.txt), [`../tests/T12.txt`](../tests/T12.txt) | PARTIAL: snapshot freeze punya critical `gold-market-lag` |
+| F-08 | DQ GX, severity, quarantine | [`../dq/dq_report.json`](../dq/dq_report.json), [`../dq/dq_report_c3d_20261128T004354Z.json`](../dq/dq_report_c3d_20261128T004354Z.json), [`../tests/T11.txt`](../tests/T11.txt), [`../tests/T12.txt`](../tests/T12.txt) | PASS: DQ-01..08 8/8 sesuai harapan; snapshot live gold tetap sparse dan dicatat |
 | F-09 | Orkestrasi Prefect | [`../deploy/prefect-gold_20261113T2229_3742fe9.json`](../deploy/prefect-gold_20261113T2229_3742fe9.json), [`../deploy/prefect_w2a_20261118T155105_afa8617.json`](../deploy/prefect_w2a_20261118T155105_afa8617.json) | PASS |
 | F-10 | MinIO, Iceberg, Lakekeeper | [`../storage/T31.txt`](../storage/T31.txt), [`../storage/T32.json`](../storage/T32.json), [`../storage/T33.json`](../storage/T33.json) | PASS |
 | F-11 | Query API minimal sepuluh endpoint | [`../api/smoke_20261114T0239.txt`](../api/smoke_20261114T0239.txt), [`../api/routes_20261114T0239.txt`](../api/routes_20261114T0239.txt) | PASS |
@@ -34,7 +34,7 @@
 | F-16 | Metrics, logs, alerting | [`../observability/CP1_20261120T0323_c9ef99a.json`](../observability/CP1_20261120T0323_c9ef99a.json), [`../alerts/CP2_20261120T0323_c9ef99a.json`](../alerts/CP2_20261120T0323_c9ef99a.json), [`../alerts/T39_20261120T0304_e5369f6.md`](../alerts/T39_20261120T0304_e5369f6.md) | PASS |
 | F-17 | Security, RBAC, TLS, scan | [`../security/api-401.txt`](../security/api-401.txt), [`../security/rbac-matrix.md`](../security/rbac-matrix.md), [`../security/tls.txt`](../security/tls.txt), [`../security/gitleaks.txt`](../security/gitleaks.txt), [`../security/pii-scan.txt`](../security/pii-scan.txt) | PASS |
 | F-18 | Catalog, lineage, governance | [`../catalog/CP2_20261121T101633.md`](../catalog/CP2_20261121T101633.md), [`../lineage/CP1_20261121T101507.md`](../lineage/CP1_20261121T101507.md), [`../lineage/T30.md`](../lineage/T30.md) | PASS |
-| F-19 | Recovery, fault, benchmark | [`../recovery/T19.txt`](../recovery/T19.txt), [`../recovery/T40.json`](../recovery/T40.json), [`../faults/stream-kill_20261123T182353.json`](../faults/stream-kill_20261123T182353.json), [`../faults/minio-kill_20261123T182601.json`](../faults/minio-kill_20261123T182601.json), [`../benchmark/matrix.csv`](../benchmark/matrix.csv) | PARTIAL: backup/restore/T-40/fault PASS; benchmark sebagian partial |
+| F-19 | Recovery, fault, benchmark | [`../recovery/T19.txt`](../recovery/T19.txt), [`../recovery/T40.json`](../recovery/T40.json), [`../recovery/rto.csv`](../recovery/rto.csv), [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PASS/partial: 10 fault rows (8 PASS, 2 PARTIAL); benchmark B1-B4 with live-data ML partial |
 | F-20 | Dokumentasi, evidence, demo | [`../README.md`](../README.md), [`index.md`](index.md), [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md) | PARTIAL: clean clone dan final C3-D belum |
 
 ## 2. Test and checkpoint evidence
@@ -43,8 +43,11 @@
 | --- | --- | --- |
 | CP1 W1-A | [`../deploy/health_20261111T1404_937a0ef.md`](../deploy/health_20261111T1404_937a0ef.md) | PASS |
 | CP2 W1-A | [`../tests/CP2_20261113000220.json`](../tests/CP2_20261113000220.json) | PASS |
+| T-01 | [`../tests/T01.json`](../tests/T01.json) | PASS |
+| T-02 | [`../tests/T02.json`](../tests/T02.json) | PASS |
 | T-03 | [`../tests/T03.txt`](../tests/T03.txt) | PASS |
 | T-04 | [`../tests/T04.txt`](../tests/T04.txt) | PASS |
+| T-05 | [`../replay/T05.txt`](../replay/T05.txt) | PASS |
 | T-06 | [`../tests/T06.txt`](../tests/T06.txt) | PASS |
 | T-07 | [`../tests/T07.txt`](../tests/T07.txt) | PASS |
 | T-08 | [`../tests/T08.txt`](../tests/T08.txt) | PASS |
@@ -59,6 +62,7 @@
 | T-20 | [`../ml/T20.txt`](../ml/T20.txt) | PASS |
 | T-21 | [`../ml/T21.json`](../ml/T21.json) | PASS |
 | T-22 | [`../security/pii-scan.txt`](../security/pii-scan.txt) | PASS |
+| T-23 | [`../lineage/T23.png`](../lineage/T23.png), [`../lineage/T23.md`](../lineage/T23.md) | PASS |
 | T-24 | [`../tests/T24.txt`](../tests/T24.txt) | PASS |
 | T-26 | [`../batch/T26.json`](../batch/T26.json) | PASS |
 | T-27 | [`../batch/T27.json`](../batch/T27.json) | PASS |
@@ -70,12 +74,12 @@
 | T-33 | [`../storage/T33.json`](../storage/T33.json) | PASS |
 | T-34 | [`../api/T34.json`](../api/T34.json) | PASS |
 | T-36 | [`../ml/T36.json`](../ml/T36.json) | PASS for W2-A contract |
-| T-37 | [`../dashboard/reconciliation_20261120T0324_c9ef99a.json`](../dashboard/reconciliation_20261120T0324_c9ef99a.json) | PASS |
+| T-37 | [`../dashboard/reconciliation.json`](../dashboard/reconciliation.json) | PASS (42 keys, 0 mismatches) |
 | T-38 | [`../security/rbac-matrix.md`](../security/rbac-matrix.md) | PASS |
-| T-39 | [`../alerts/T39_20261120T0304_e5369f6.md`](../alerts/T39_20261120T0304_e5369f6.md) | PASS |
+| T-39 | [`../alerts/T39.md`](../alerts/T39.md) | PASS |
 | T-40 | [`../recovery/T40.json`](../recovery/T40.json) | PASS |
-| T-41 | [`../tests/coverage.json`](../tests/coverage.json), [`../tests/T41_20261125T040800Z.txt`](../tests/T41_20261125T040800Z.txt) | PASS (51.36%, 188 tests) |
-| T-42 | [`../benchmark/matrix.csv`](../benchmark/matrix.csv) | PARTIAL until full sweep C3-D |
+| T-41 | [`../tests/coverage_c3d_20261128T004717Z.json`](../tests/coverage_c3d_20261128T004717Z.json), [`../tests/C3D_pytest_20261128T004717Z.txt`](../tests/C3D_pytest_20261128T004717Z.txt) | PASS (47.65%, 216 tests) |
+| T-42 | [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PARTIAL: B1-B4 complete; live DQ/training/inference blocked by sparse gold and no champion |
 | T-25 | [`../deploy/clean-clone.log`](../deploy/clean-clone.log) | PASS with documented deviations (stack, catalog, dashboard, API) |
 | T-16 | [`../tests/T16.txt`](../tests/T16.txt) | PASS (15 + 15 requests to two replicas) |
 | T-17 | [`../tests/T17.txt`](../tests/T17.txt) | PASS (0 5xx with `api-2` stopped) |
@@ -115,3 +119,24 @@ updated before the final C3-D freeze.
 C3-D must add the Loki runtime evidence after pulling the images; until then this
 section does not claim it. The live ACL test is joint C3-D/C3-C work because the
 ACL context sits with Vio. PNG screenshots remain missing.
+
+## 5. C3-D close-out
+
+| ID | Evidence | Status |
+| --- | --- | --- |
+| CP1 runtime | [`../deploy/health_20261128T0045_b1b5dce.md`](../deploy/health_20261128T0045_b1b5dce.md) | PASS: dev stack plus `api-2`, MLflow, dashboard |
+| DQ-01..DQ-08 | [`../dq/dq_report_c3d_20261128T004354Z.json`](../dq/dq_report_c3d_20261128T004354Z.json) | PASS: 8/8 cases, baseline 7 suites green |
+| QUARANTINE | [`../dq/quarantine_c3d_20261128T004354Z.jsonl`](../dq/quarantine_c3d_20261128T004354Z.jsonl) | PASS: schema, ohlc, label-leakage records |
+| T-01..T-42 | [`../tests/C3D_sweep_20261128T005958Z.json`](../tests/C3D_sweep_20261128T005958Z.json) | 41 PASS, 1 PARTIAL (T-42 benchmark) |
+| T-41 | [`../tests/coverage_c3d_20261128T004717Z.json`](../tests/coverage_c3d_20261128T004717Z.json) | PASS: 216 tests, 47.65% |
+| T-23 | [`../lineage/T23.png`](../lineage/T23.png) | PASS: W2-C screenshot at canonical path |
+| T-37 | [`../dashboard/reconciliation.json`](../dashboard/reconciliation.json) | PASS: 42 keys, 0 mismatches |
+| T-39 | [`../alerts/T39.md`](../alerts/T39.md) | PASS: W2-B drill pointer |
+| T-42 | [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PARTIAL: B1/B3/B4 measured; dq/training/inference limited by live data/model |
+| FAULT-01..10 | [`../recovery/rto.csv`](../recovery/rto.csv), [`../faults/`](../faults/) | 8 PASS, 2 PARTIAL: disk fill skipped, N2 simulated by MLflow |
+
+Still pending for CP2/CP3:
+final clean clone, Loki runtime, live Tailscale ACL, and the `v1.0-demo` tag.
+
+
+

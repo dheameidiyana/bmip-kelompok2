@@ -52,6 +52,17 @@ C3-D menambahkan:
 - Baseline Phase 0 dijalankan dari branch ini; seluruh evidence C3-D ditambahkan
   sebagai file baru tanpa mengubah evidence W2/C3 yang sudah ditandatangani.
 
+| ID | Area | File | Status | Catatan |
+| --- | --- | --- | --- | --- |
+| CP1 | deploy | `deploy/health_20261128T0045_b1b5dce.md` | PASS | dev stack: traefik, redpanda, postgres-core, minio, lakekeeper, api, api-2, dashboard |
+| DQ-01..DQ-08 | dq | `dq/dq_report_c3d_20261128T004354Z.json` | PASS | 8/8 kasus sesuai harapan; baseline 7 suite hijau; 7 critical diblokir, 1 warning lanjut |
+| DQ-01..DQ-08 | dq | `dq/DQ-01_20261128T004354Z.json` .. `dq/DQ-08_20261128T004354Z.json` | PASS | satu file per kasus: mutasi, rule, status, gate, quarantine action |
+| QUARANTINE | dq | `dq/quarantine_c3d_20261128T004354Z.jsonl` | PASS | record DQ-01 (schema), DQ-03 (ohlc), DQ-05 (label leakage) |
+| DQ-RUNNER | scripts | `scripts/c3d_dq_matrix.py` | PASS | runner deterministik untuk fixtures dan evidence; tidak menimpa `dq_report.json` W1-D |
+| T-01..T-42 | tests | `tests/C3D_sweep_20261128T005958Z.json` | 41 PASS, 1 PARTIAL | seluruh test dicoba; T-42 tetap partial karena data/model live | 
+| T-42 | benchmark | `benchmark/matrix_c3d_20261128T005603Z.csv` | PARTIAL | B1-B4 terukur; dq-runtime, training, inference terblokir sparse gold dan champion kosong |
+| FAULT-01..10 | recovery | `recovery/rto.csv`, `faults/C3D_*` | 8 PASS, 2 PARTIAL | 10 skenario ARCHITECTURE 20.3; disk fill dilewati, N2 disimulasikan lewat MLflow |
+
 ## Indeks
 
 | ID | Area | File | Status | Catatan |

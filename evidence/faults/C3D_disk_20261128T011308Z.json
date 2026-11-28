@@ -1,0 +1,24 @@
+{
+  "id": "C3D-FAULT-DISK",
+  "scenario": "disk",
+  "fault": "bounded disk fill",
+  "started_at": "2026-11-28T01:13:08Z",
+  "commit": "b1b5dce",
+  "command": "python scripts/c3d_faults.py --only disk",
+  "owner": "lois",
+  "status": "PARTIAL",
+  "timeline": [
+    {
+      "at": "2026-11-28T01:13:08Z",
+      "step": "skipped",
+      "reason": "demo-data protection"
+    }
+  ],
+  "detected_at": null,
+  "recovered_at": null,
+  "rto_seconds": null,
+  "detail": {
+    "note": "Destructive/bounded disk fill is skipped to protect the demo volume; snapshot expiry and orphan cleanup are evidenced separately."
+  },
+  "evidence": "evidence/faults/C3D_disk_20261128T011308Z.json"
+}

@@ -1,10 +1,11 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """W2-D benchmark matrix (T-42).
 
 The matrix is generated from live measurements, not typed by hand. Rows cover
 API latency, DQ runtime, training, inference, cAdvisor resources, replay
-throughput, and a small B2 partition-pruning before/after pair. A missing
-champion or sparse gold data is recorded as ``partial`` instead of being hidden.
+throughput, B1 compaction, B3 DuckDB threads, B4 batch size, and a small B2
+partition-pruning before/after pair. A missing champion or sparse gold data is
+recorded as ``partial`` instead of being hidden.
 """
 
 from __future__ import annotations
@@ -628,6 +629,222 @@ def _b2_rows(rows: list[dict[str, Any]]) -> None:
         )
 
 
+def _b1_rows(rows: list[dict[str, Any]], *, repeats: int = 3) -> None:
+    started_at = _iso()
+    try:
+        from bmip.common.config import get_settings
+        from bmip.lifecycle import compact_table
+        from bmip.transform.iceberg import load_rest_catalog, table_with_host_io
+
+        settings = get_settings()
+        catalog = load_rest_catalog(settings, "ml")
+        table = table_with_host_io(catalog, settings, "gold.mart_market", "ml")
+        timings: list[float] = []
+        details: list[str] = []
+        for run in range(1, repeats + 1):
+            run_started = time.perf_counter()
+            report = compact_table(table)
+            elapsed_ms = (time.perf_counter() - run_started) * 1000.0
+            timings.append(elapsed_ms)
+            before = report.get("before") or {}
+            after = report.get("after") or {}
+            details.append(
+                f"run={run};candidates={report.get('candidates')};"
+                f"rewritten={len(report.get('rewritten') or [])};"
+                f"files={before.get('files')}->{after.get('files')};"
+                f"skipped={report.get('skipped') or '-'}"
+            )
+            rows.append(
+                _row(
+                    "b1-compaction",
+                    run,
+                    started_at,
+                    elapsed_ms / 1000.0,
+                    1,
+                    0,
+                    None,
+                    {
+                        "p50_ms": round(elapsed_ms, 3),
+                        "p95_ms": round(elapsed_ms, 3),
+                        "p99_ms": round(elapsed_ms, 3),
+                    },
+                    "<= 120 s",
+                    "pass" if elapsed_ms <= 120_000.0 else "partial",
+                    details[-1],
+                )
+            )
+        median_ms = statistics.median(timings)
+        rows.append(
+            _row(
+                "b1-compaction-median",
+                1,
+                started_at,
+                median_ms / 1000.0,
+                repeats,
+                0,
+                None,
+                {
+                    "p50_ms": round(median_ms, 3),
+                    "p95_ms": round(max(timings), 3),
+                    "p99_ms": round(max(timings), 3),
+                },
+                "<= 120 s",
+                "pass" if median_ms <= 120_000.0 else "partial",
+                f"runs={repeats}; median_ms={median_ms:.3f}; "
+                f"min_ms={min(timings):.3f}; max_ms={max(timings):.3f}; "
+                f"details={' | '.join(details)}",
+            )
+        )
+    except Exception as exc:  # noqa: BLE001 - evidence must record the failure
+        rows.append(
+            _row(
+                "b1-compaction",
+                1,
+                started_at,
+                0.0,
+                1,
+                1,
+                None,
+                {"p50_ms": None, "p95_ms": None, "p99_ms": None},
+                "<= 120 s",
+                "partial",
+                f"{type(exc).__name__}: {exc}",
+            )
+        )
+
+
+def _b3_rows(rows: list[dict[str, Any]], *, repeats: int = 3, row_count: int = 2_000_000) -> None:
+    started_at = _iso()
+    try:
+        import duckdb
+
+        connection = duckdb.connect(":memory:")
+        try:
+            connection.execute(
+                "CREATE TABLE bench AS "
+                f"SELECT i, i % 100 AS bucket, (i * 7919) % 100000 AS value "
+                f"FROM range({row_count}) t(i)"
+            )
+            for threads in (1, 2, 4, 8):
+                connection.execute(f"SET threads={threads}")
+                timings: list[float] = []
+                for _ in range(repeats):
+                    query_started = time.perf_counter()
+                    connection.execute(
+                        "SELECT bucket, avg(value), sum(value) FROM bench GROUP BY bucket"
+                    ).fetchall()
+                    timings.append((time.perf_counter() - query_started) * 1000.0)
+                median_ms = statistics.median(timings)
+                rows.append(
+                    _row(
+                        f"b3-duckdb-threads-{threads}",
+                        1,
+                        started_at,
+                        median_ms / 1000.0,
+                        repeats,
+                        0,
+                        row_count / (median_ms / 1000.0) if median_ms else None,
+                        {
+                            "p50_ms": round(median_ms, 3),
+                            "p95_ms": round(max(timings), 3),
+                            "p99_ms": round(max(timings), 3),
+                        },
+                        "lower is better",
+                        "pass",
+                        f"threads={threads}; rows={row_count}; runs={repeats}; "
+                        f"median_ms={median_ms:.3f}; variance_ms="
+                        f"{statistics.pvariance(timings) if len(timings) > 1 else 0.0:.3f}",
+                    )
+                )
+        finally:
+            connection.close()
+    except Exception as exc:  # noqa: BLE001 - evidence must record the failure
+        rows.append(
+            _row(
+                "b3-duckdb-threads",
+                1,
+                started_at,
+                0.0,
+                1,
+                1,
+                None,
+                {"p50_ms": None, "p95_ms": None, "p99_ms": None},
+                "lower is better",
+                "partial",
+                f"{type(exc).__name__}: {exc}",
+            )
+        )
+
+
+def _b4_rows(rows: list[dict[str, Any]], *, repeats: int = 3) -> None:
+    from decimal import Decimal
+
+    from bmip.transform.market import MarketTrade, aggregate_ohlcv
+
+    started_at = _iso()
+    base = datetime.now(UTC) - timedelta(seconds=1)
+    for batch_size in (100, 1_000, 10_000):
+        timings: list[float] = []
+        bars = 0
+        try:
+            for _ in range(repeats):
+                trades = [
+                    MarketTrade(
+                        symbol="BTCUSDT",
+                        trade_id=index + 1,
+                        event_ts=base - timedelta(microseconds=index),
+                        price=Decimal("68000.00") + Decimal(index % 100) / Decimal(100),
+                        qty=Decimal("0.01"),
+                        is_buyer_maker=index % 2 == 0,
+                        ingest_ts=base,
+                        source="benchmark",
+                        payload_hash=f"b4-{batch_size}-{index}",
+                    )
+                    for index in range(batch_size)
+                ]
+                query_started = time.perf_counter()
+                bars = len(aggregate_ohlcv(trades))
+                timings.append((time.perf_counter() - query_started) * 1000.0)
+            median_ms = statistics.median(timings)
+            rate = batch_size / (median_ms / 1000.0) if median_ms else None
+            rows.append(
+                _row(
+                    f"b4-batch-size-{batch_size}",
+                    1,
+                    started_at,
+                    median_ms / 1000.0,
+                    batch_size,
+                    0,
+                    rate,
+                    {
+                        "p50_ms": round(median_ms, 3),
+                        "p95_ms": round(max(timings), 3),
+                        "p99_ms": round(max(timings), 3),
+                    },
+                    ">= 1000 trade/s",
+                    "pass" if rate is not None and rate >= 1000.0 else "partial",
+                    f"batch_size={batch_size}; bars={bars}; runs={repeats}; "
+                    f"median_ms={median_ms:.3f}; trades_per_s={rate or 0.0:.3f}",
+                )
+            )
+        except Exception as exc:  # noqa: BLE001 - evidence must record the failure
+            rows.append(
+                _row(
+                    f"b4-batch-size-{batch_size}",
+                    1,
+                    started_at,
+                    0.0,
+                    batch_size,
+                    1,
+                    None,
+                    {"p50_ms": None, "p95_ms": None, "p99_ms": None},
+                    ">= 1000 trade/s",
+                    "partial",
+                    f"{type(exc).__name__}: {exc}",
+                )
+            )
+
+
 def _last_stream_result(text: str) -> dict[str, Any]:
     decoder = json.JSONDecoder()
     found: dict[str, Any] | None = None
@@ -947,8 +1164,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="W2-D benchmark matrix (T-42)")
     parser.add_argument(
         "--steps",
-        default="api,dq,training,inference,cadvisor,b2,throughput",
-        help="Comma-separated: api,dq,training,inference,cadvisor,b2,throughput",
+        default="api,dq,training,inference,cadvisor,b2,throughput,b1,b3,b4",
+        help="Comma-separated: api,dq,training,inference,cadvisor,b2,throughput,b1,b3,b4",
     )
     parser.add_argument("--api-url", default=DEFAULT_API)
     parser.add_argument("--cadvisor-url", default=DEFAULT_CADVISOR)
@@ -1031,6 +1248,12 @@ def main(argv: list[str] | None = None) -> int:
                     warmup=args.throughput_warmup,
                     timeout=args.timeout,
                 )
+        if "b1" in steps:
+            _b1_rows(rows, repeats=args.repeats)
+        if "b3" in steps:
+            _b3_rows(rows, repeats=args.repeats)
+        if "b4" in steps:
+            _b4_rows(rows, repeats=args.repeats)
     finally:
         client.close()
 
@@ -1057,3 +1280,4 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
