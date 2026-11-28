@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | C3-D sweep, benchmark B1-B4, and 10-fault matrix complete; clean-clone and tag pending |
+| Status | C3-D sweep, B1-B4 benchmark, 10-fault matrix, source clean clone, and rehearsal complete; tag pending |
 | Commit | `b1b5dce` plus working-tree C3-D evidence |
 | Owner | Lois |
 | Last updated | 2026-11-28 |
@@ -134,9 +134,12 @@ ACL context sits with Vio. PNG screenshots remain missing.
 | T-39 | [`../alerts/T39.md`](../alerts/T39.md) | PASS: W2-B drill pointer |
 | T-42 | [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PARTIAL: B1/B3/B4 measured; dq/training/inference limited by live data/model |
 | FAULT-01..10 | [`../recovery/rto.csv`](../recovery/rto.csv), [`../faults/`](../faults/) | 8 PASS, 2 PARTIAL: disk fill skipped, N2 simulated by MLflow |
+| T-25 | [`../deploy/clean-clone-c3d_20261128T015306Z.md`](../deploy/clean-clone-c3d_20261128T015306Z.md) | PASS (source/tests/config); full fresh-volume rebuild remains documented from W2-D |
+| REHEARSAL | [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md) | PASS with two gaps: no champion, catalog UI not running |
 
-Still pending for CP2/CP3:
-final clean clone, Loki runtime, live Tailscale ACL, and the `v1.0-demo` tag.
+Still pending for CP3: Loki runtime and live Tailscale ACL. The C3-D source/test
+clean clone and rehearsal are recorded; the full fresh-volume rebuild remains
+documented from W2-D.
 
 
 
