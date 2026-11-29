@@ -3,22 +3,22 @@
 - Owner: Vio
 - Branch: `slot/c3-c-vio`
 - Base: `slot/c3-b-dhea` (`eedb5ee`, one commit after the `c3-b-ok` tag)
-- Status: CP2/CP3 PASS; CP1 PARTIAL (live Tailscale deferred to C3-D, Loki image pull blocked)
-- Tag: none - `c3-c-ok` is withheld until the live ACL check is closed with C3-D
-- Date: 2026-11-28
+- Status: CP1/CP2/CP3 PASS after C3-D close-out (live ACL, Loki, Prefect, docs, PNG)
+- Tag: `c3-c-ok` pending review; live ACL is closed
+- Date: 2026-11-28 (C3-D addendum 2026-11-29)
 
 ## Status
 
-- CP1: PARTIAL - node profiles, 3/4-node config, ACL offline validation, the
-  N1+N2 live check, and `e2e-smoke` PASS. Live Tailscale ACL is deferred to
-  C3-D (joint work). Loki/Promtail runtime is still blocked by a Docker Hub
-  image pull timeout; the configuration is committed.
+- CP1: PASS - node profiles, 3/4-node config, ACL offline + live validation, the
+  N1+N2 live check, and `e2e-smoke` PASS. Live test: 443 allow, 8000/5432 deny
+  (`evidence/security/tailscale-status_20261129T121252Z.json`). Loki/Promtail
+  runtime PASS (`evidence/logs/loki_20261128T035618Z.json`).
 - CP2: PASS - catalog migration, five views, tsvector/pg_trgm search,
-  governance workflow, metadata consistency, data dictionary. PNG screenshots
-  are the only evidence gap; JSON/text evidence is complete.
+  governance workflow, metadata consistency, data dictionary, and PNG
+  screenshots (`evidence/deploy/catalog-c3d_20261128T034206Z.png`).
 - CP3: PASS - docs hosting (local + S3 upload), lifecycle compaction/expiry,
-  retention fixture, orphan removal, and the `compact_iceberg` Prefect flow.
-  PNG screenshots are the only evidence gap.
+  retention fixture, orphan removal, `compact_iceberg` Prefect deployment, and
+  PNG screenshots (`evidence/deploy/docs-c3d_20261128T034206Z.png`).
 
 ## Yang sudah jalan
 
@@ -54,51 +54,34 @@
   `DeleteObject` on the table prefixes.
 - Prefect `compact_iceberg` flow executed with compact + expiry + fixture
   retention (`evidence/storage/prefect-compact-iceberg_20261127T185626Z.json`);
-  the deployment is declared in `prefect.yaml` (daily 01:00 UTC). The
-  deployment was **not registered** in the Prefect server: `prefect deploy`
-  timed out, and the evidence above comes from running the flow object
-  locally. C3-D must register it and confirm it appears in the Prefect UI
-  before claiming a scheduled job.
+  C3-D registered the deployment in the Prefect server with an active
+  01:00 UTC schedule (`evidence/deploy/prefect-deploy_20261128T033528Z_53fe04a.json`).
 - Documentation hosting: dbt docs, static GX Data Docs, nginx on 8089, HTTP 200
   (`evidence/deploy/docs-hosting_20261127T132119Z.json`) and S3 upload of 9
   keys to `s3://docs/`
-  (`evidence/deploy/docs-hosting_20261127T185821Z.json`). The direct
-  `http://127.0.0.1:8089/` check passed; **`https://docs.bmip.local` through
-  Traefik was not verified** in this slot. C3-D must prove the Traefik route.
+  (`evidence/deploy/docs-hosting_20261127T185821Z.json`). C3-D verified the
+  Traefik route: `https://docs.bmip.local`, `/gx/`, and `/dbt/` all return 200
+  (`evidence/deploy/docs-route-c3d_20261128T034436Z.json`).
 - GX Data Docs is a **static HTML renderer** of `evidence/dq/dq_report.json`,
   not the official GX 1.x Data Docs output. This is a documented deviation; if
   the grading requires the official Data Docs, C3-D must generate them.
 
 ## Yang belum jalan / gap
 
-- **Live Tailscale ACL (deferred to C3-D, joint work with Vio).**
-  `tailscale status` = `NeedsLogin`. ACL is final and validated offline
-  (`offline_validation: PASS`), but there is no live deny-by-default test.
-  This is not a code gap and not Lois's task alone: Vio holds the ACL context,
-  Lois holds the close-out.
-  Steps:
-  1. Log in to a tailnet (team tailnet if available; otherwise a personal test
-     tailnet, labelled as such).
-  2. Tag at least two devices: `tag:bmip-n1` and `tag:bmip-n2` or
-     `tag:bmip-user`.
-  3. Paste `deploy/tailscale/acl.json` into Tailscale Access Controls.
-  4. From the second device run `tailscale status`, `Test-NetConnection` to
-     port 443 (allow) and port 5432 from `tag:bmip-user` (deny).
-  5. Save `tailscale status --json` and the test output to
-     `evidence/security/tailscale-status_<ts>.json`.
-  CP1 stays PARTIAL and F-17 is not fully PASS until this runs.
-- **Loki/Promtail runtime** - `grafana/loki:3.3.2` and
-  `grafana/promtail:3.3.2` cannot be resolved from Docker Hub
-  (`context deadline exceeded`). Configs are committed; C3-D must pull the
-  images and run `make c3c-loki`.
+- **Live Tailscale ACL — RESOLVED in C3-D.** `nixia` is tagged
+  `tag:bmip-user`, the laptop is tagged `tag:bmip-n1`, and the live check passes:
+  443 allow, 8000/5432 deny (`evidence/security/tailscale-status_20261129T121252Z.json`).
+  The ACL file was also cleaned of non-Tailscale `"//"` fields before apply.
+- **Loki/Promtail runtime — RESOLVED in C3-D.** The images were pulled,
+  `make c3c-loki` passed, and the evidence records 13 stream-processor `run_id`
+  lines (`evidence/logs/loki_20261128T035618Z.json`).
 - Four-node profile is `docker compose config` only; N1+N2 were started live on
   one laptop, not two physical hosts.
 - Production retention stays `apply_retention: []` (dry-run) so demo history is
   not deleted before C3-D close-out. The delete path is proven on
   `silver.c3c_retention_probe`.
-- PNG screenshots are missing. Playwright Chromium launches, but the Streamlit
-  page never finishes loading in the sandboxed browser; JSON/text evidence is
-  complete. C3-D may capture the images with a normal browser.
+- PNG screenshots — RESOLVED in C3-D. Catalog, docs, and dashboard PNGs were
+  captured with a normal browser (`evidence/deploy/*-c3d_20261128T034206Z.png`).
 - PyIceberg 0.12 has no `rewrite_data_files`; compaction uses
   `table.overwrite`. The gold tables already had one file per partition, so the
   compaction pass was a no-op; orphan removal and retention are real. The
@@ -147,13 +130,17 @@
 - `evidence/deploy/docs-hosting_20261127T185821Z.json`
 - `docs/data-dictionary.md`
 
-## Langkah berikutnya untuk C3-D
+## C3-D close-out status
 
-1. Do the joint Tailscale login/tag/live ACL test with Vio; attach
-   `evidence/security/tailscale-status_<ts>.json`.
-2. Pull the Loki/Promtail images, run `make c3c-loki`, and attach the JSON/TXT
-   evidence.
-3. Capture the missing catalog/docs screenshots with a normal browser.
-4. Decide whether to enable production retention (`apply_retention`), starting
-   with bronze only, after confirming the close-out window.
-5. Do not rewrite C3-C evidence; add new files and update the compliance index.
+1. Live Tailscale ACL: **PASS**. N1 + Nixia tagged; 443 allow, 8000/5432 deny
+   (`evidence/security/tailscale-status_20261129T121252Z.json`).
+2. Loki/Promtail: **PASS**. Images pulled and `make c3c-loki` passed
+   (`evidence/logs/loki_20261128T035618Z.json`).
+3. Catalog/docs screenshots: **PASS**
+   (`evidence/deploy/*-c3d_20261128T034206Z.png`).
+4. Prefect deployment: **PASS**, `compact_iceberg` registered with 01:00 UTC
+   schedule.
+5. Production retention: **dry-run decision retained**; fixture delete path
+   proven.
+6. PR/review and `c3-c-ok`: pending.
+7. Do not rewrite C3-C evidence; add new files and update the compliance index.

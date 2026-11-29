@@ -238,9 +238,11 @@ Respons memuat `meta.freshness` (`ok`/`warn`/`stale`/`unknown`) dan header
 C3-C selesai di branch `slot/c3-c-vio` (base `slot/c3-b-dhea`): profil
 `n1`..`n4`, ACL final, katalog lima view dengan `tsvector` + `pg_trgm`,
 governance workflow, lifecycle Iceberg, dan hosting docs. Loki/Promtail sudah
-dikonfigurasi tetapi image-nya belum bisa di-pull dari Docker Hub; uji live
-Tailscale juga belum dijalankan (`NeedsLogin`). Keduanya dicatat sebagai gap di
-[docs/handoff/c3-c.md](docs/handoff/c3-c.md).
+berjalan, Prefect `compact_iceberg` sudah terdaftar, dan ACL Tailscale sudah
+diuji live: `tag:bmip-user` boleh ke `tag:bmip-n1:443`, tetapi ditolak ke
+8000/5432. Evidence ada di
+[evidence/security/tailscale-status_20261129T121252Z.json](evidence/security/tailscale-status_20261129T121252Z.json)
+dan [docs/handoff/c3-c.md](docs/handoff/c3-c.md).
 
 ## Model branch
 

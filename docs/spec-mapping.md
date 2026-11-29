@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Status | C3-D evidence plus Loki, Prefect, docs, and screenshots complete; live Tailscale ACL, PR, and tag pending |
+| Status | C3-D evidence plus Loki, Prefect, docs, screenshots, and live Tailscale ACL complete; PR and tag pending |
 | Source of truth | `ARCHITECTURE.md` v2.0, `workplan.md`, `README.md` |
 | Missing source | `Spek.md` tidak ada di repository ini |
 | Owner | Lois |
-| Last updated | 2026-11-28 |
+| Last updated | 2026-11-29 |
 
 > Catatan: file `Spek.md` yang dirujuk workplan tidak tersedia di repository.
 > Karena itu ID F-01 sampai F-20 di bawah ini direkonstruksi dari
@@ -38,10 +38,10 @@
 | F-14 | Analisis sentimen | `src/bmip/transform/sentiment.py`, `dbt/models/silver/silver_social_sentiment.sql` | `evidence/tests/T10.txt`, `evidence/dq/mart-counts_20261113T2223.csv` | PASS |
 | F-15 | Training, registry, inference, drift, retraining | `src/bmip/ml/`, `scripts/w2a_train.py`, `scripts/w2a_drift.py` | `evidence/ml/train_20261118T143530Z.json`, `evidence/ml/registry-metadata_20261118T154807Z.json`, `evidence/ml/T20.txt`, `evidence/ml/T21.json`, `evidence/ml/drift_20261118T092731Z.json` | PARTIAL: evidence W2-A pass untuk model pooled lima symbol; registry saat freeze kosong dan retrain sekarang gagal karena kurang dari tiga event date berlabel |
 | F-16 | Observability, metrics, structured logs, alerting | `src/bmip/observability/`, `deploy/prometheus/`, `deploy/alertmanager/`, `deploy/observability/` | `evidence/observability/CP1_20261120T0323_c9ef99a.json`, `evidence/alerts/CP2_20261120T0323_c9ef99a.json`, `evidence/alerts/T39_20261120T0304_e5369f6.md`, `evidence/logs/loki_20261128T035618Z.json` | PASS: Loki runtime + stream-processor query |
-| F-17 | Security: auth API, RBAC, TLS, secret/PII scan, ACL | `src/bmip/api/security.py`, `deploy/traefik/`, `scripts/w2c_scan.py` | `evidence/security/api-401.txt`, `evidence/security/rbac-matrix.md`, `evidence/security/tls.txt`, `evidence/security/gitleaks.txt`, `evidence/security/pii-scan.txt`, `evidence/security/tailscale-acl_20261127T092149Z.json` | PARTIAL: offline ACL PASS; live Tailscale test pending |
+| F-17 | Security: auth API, RBAC, TLS, secret/PII scan, ACL | `src/bmip/api/security.py`, `deploy/traefik/`, `scripts/w2c_scan.py`, `deploy/tailscale/acl.json` | `evidence/security/api-401.txt`, `evidence/security/rbac-matrix.md`, `evidence/security/tls.txt`, `evidence/security/gitleaks.txt`, `evidence/security/pii-scan.txt`, `evidence/security/tailscale-acl_20261129T121152Z.json`, `evidence/security/tailscale-status_20261129T121252Z.json` | PASS: offline + live ACL; 443 allow, 8000/5432 deny |
 | F-18 | Governance, catalog, lineage | `src/bmip/catalog/`, `scripts/w2c_*`, `dbt` OpenLineage | `evidence/catalog/CP2_20261121T101633.md`, `evidence/catalog/registry_20261121T101633.csv`, `evidence/lineage/CP1_20261121T101507.md`, `evidence/lineage/T30.md` | PASS |
 | F-19 | Recovery, restart persistence, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py`, `scripts/w2d_restart.py`, `scripts/c3d_faults.py`, `scripts/w2d_benchmark.py` | `evidence/recovery/T19.txt`, `evidence/recovery/T40.json`, `evidence/recovery/rto.csv`, `evidence/faults/C3D_*`, `evidence/benchmark/matrix_c3d_20261128T005603Z.csv` | PASS/partial: 10 fault rows (8 PASS, 2 PARTIAL); B1-B4 complete, ML rows limited by live data |
-| F-20 | Dokumentasi, evidence index, laporan/demo | `README.md`, `ARCHITECTURE.md`, `evidence/README.md`, `evidence/compliance/index.md` | `evidence/README.md`, `evidence/compliance/index.md`, `evidence/deploy/clean-clone-c3d_20261128T015306Z.md`, `evidence/deploy/rehearsal_20261128T015340Z.md`, `evidence/deploy/docs-route-c3d_20261128T034436Z.json`, `docs/spec-mapping.md` | PARTIAL: docs/screenshots/rehearsal PASS; live ACL, PR, tag final belum |
+| F-20 | Dokumentasi, evidence index, laporan/demo | `README.md`, `ARCHITECTURE.md`, `evidence/README.md`, `evidence/compliance/index.md` | `evidence/README.md`, `evidence/compliance/index.md`, `evidence/deploy/clean-clone-c3d_20261128T015306Z.md`, `evidence/deploy/rehearsal_20261128T015340Z.md`, `evidence/deploy/docs-route-c3d_20261128T034436Z.json`, `docs/spec-mapping.md` | PARTIAL: docs/screenshots/rehearsal/live ACL PASS; PR dan tag final belum |
 
 ## 2. Sebelas aspek penilaian
 
