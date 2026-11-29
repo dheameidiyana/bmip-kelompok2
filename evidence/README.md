@@ -69,7 +69,7 @@ C3-D menambahkan:
 | RETENTION | storage | `storage/retention-decision-c3d_20261128T034406Z.md` | PASS (decision) | production retention tetap dry-run |
 | LOKI | logs | `logs/loki_20261128T035618Z.json` | PASS | label + 13 baris stream-processor dengan `run_id` |
 | TAILSCALE | security | `security/tailscale-status_20261129T121252Z.json` | PASS | N1 + Nixia bertag; 443 allow, 8000/5432 deny |
-| T-25 | deploy | `deploy/clean-clone-c3d_20261128T015306Z.md` | PASS (scope) | clone bersih, 216 test, compose config, health stack dev; rebuild volume penuh tetap dari W2-D |
+| T-25 | deploy | `deploy/clean-clone-final_20261129T200208Z.md` | PASS (deviasi) | clone bersih, volume baru `bmip-t25-c3d`, replay 2 jam, dashboard/catalog/docs, doctor PASS |
 | REHEARSAL | deploy | `deploy/rehearsal_20261128T015340Z.md` | PASS with gaps | 15 menit; gap: champion kosong dan catalog UI 8502 tidak berjalan |
 
 ## Indeks

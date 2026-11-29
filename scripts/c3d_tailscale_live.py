@@ -100,7 +100,11 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"tailscale-status_{stamp}.json"
     path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"result": document["result"], "evidence": str(path.relative_to(ROOT))}, indent=2))
+    summary = {
+        "result": document["result"],
+        "evidence": str(path.relative_to(ROOT)),
+    }
+    print(json.dumps(summary, indent=2))
     return 0 if passed else 1
 
 

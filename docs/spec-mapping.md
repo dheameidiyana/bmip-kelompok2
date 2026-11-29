@@ -41,7 +41,7 @@
 | F-17 | Security: auth API, RBAC, TLS, secret/PII scan, ACL | `src/bmip/api/security.py`, `deploy/traefik/`, `scripts/w2c_scan.py`, `deploy/tailscale/acl.json` | `evidence/security/api-401.txt`, `evidence/security/rbac-matrix.md`, `evidence/security/tls.txt`, `evidence/security/gitleaks.txt`, `evidence/security/pii-scan.txt`, `evidence/security/tailscale-acl_20261129T121152Z.json`, `evidence/security/tailscale-status_20261129T121252Z.json` | PASS: offline + live ACL; 443 allow, 8000/5432 deny |
 | F-18 | Governance, catalog, lineage | `src/bmip/catalog/`, `scripts/w2c_*`, `dbt` OpenLineage | `evidence/catalog/CP2_20261121T101633.md`, `evidence/catalog/registry_20261121T101633.csv`, `evidence/lineage/CP1_20261121T101507.md`, `evidence/lineage/T30.md` | PASS |
 | F-19 | Recovery, restart persistence, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py`, `scripts/w2d_restart.py`, `scripts/c3d_faults.py`, `scripts/w2d_benchmark.py` | `evidence/recovery/T19.txt`, `evidence/recovery/T40.json`, `evidence/recovery/rto.csv`, `evidence/faults/C3D_*`, `evidence/benchmark/matrix_c3d_20261128T005603Z.csv` | PASS/partial: 10 fault rows (8 PASS, 2 PARTIAL); B1-B4 complete, ML rows limited by live data |
-| F-20 | Dokumentasi, evidence index, laporan/demo | `README.md`, `ARCHITECTURE.md`, `evidence/README.md`, `evidence/compliance/index.md` | `evidence/README.md`, `evidence/compliance/index.md`, `evidence/deploy/clean-clone-c3d_20261128T015306Z.md`, `evidence/deploy/rehearsal_20261128T015340Z.md`, `evidence/deploy/docs-route-c3d_20261128T034436Z.json`, `docs/spec-mapping.md` | PARTIAL: docs/screenshots/rehearsal/live ACL PASS; PR dan tag final belum |
+| F-20 | Dokumentasi, evidence index, laporan/demo | `README.md`, `ARCHITECTURE.md`, `evidence/README.md`, `evidence/compliance/index.md` | `evidence/README.md`, `evidence/compliance/index.md`, `evidence/deploy/clean-clone-final_20261129T200208Z.md`, `evidence/deploy/rehearsal_20261128T015340Z.md`, `evidence/deploy/docs-route-c3d_20261128T034436Z.json`, `docs/spec-mapping.md` | PARTIAL: docs/screenshots/rehearsal/live ACL/T-25 PASS; PR dan tag final belum |
 
 ## 2. Sebelas aspek penilaian
 
@@ -66,7 +66,7 @@
 | `Spek.md` tidak ada | ID F-01..F-20 tidak dapat diverifikasi terhadap teks asli | partial | C3-D menyalin `Spek.md` atau menandai rekonstruksi ini sebagai final |
 | Registry ML kosong dan data berlabel hanya dua event date | Inference mengembalikan `not_available`; training gagal | partial | C3-B / Dhea memperluas snapshot atau memilih model market-only |
 | DQ `gold-market-lag` critical | Gate gold penuh tidak hijau pada snapshot live yang sparse | pass (matrix) / partial (live) | C3-D DQ-01..DQ-08 8/8 sesuai harapan; snapshot live tetap dicatat sebagai keterbatasan |
-| Clean clone T-25 | Clone bersih, 216 test, compose config, dan health stack dev PASS; rebuild volume penuh tetap mengacu W2-D | pass | Ulangi rebuild volume penuh setelah tag bila reviewer meminta screenshot baru |
+| Clean clone T-25 | Clone bersih + volume baru `bmip-t25-c3d`: 168k replay, stream lag 0, gold/serving terisi, dashboard/catalog/docs PASS | pass | Evidence `deploy/clean-clone-final_20261129T200208Z.md`; deviasi dicatat |
 | Coverage T-41 | Gate 40% lulus | pass | 51.36%, 188 test, `evidence/tests/coverage.json` |
 | Benchmark throughput hanya satu laptop | Angka tidak mewakili profil empat node | partial | C3-D menjalankan B1-B4 dan mencatat variance |
 

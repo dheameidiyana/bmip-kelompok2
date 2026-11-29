@@ -2,10 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | W2-D close-out; T-25 PASS dengan deviasi yang tercatat di `evidence/deploy/clean-clone.log` |
+| Status | C3-D close-out; T-25 final PASS dengan deviasi di `evidence/deploy/clean-clone-final_20261129T200208Z.md` |
 | Target | Windows 11 + Docker Desktop/WSL2, Python 3.11 |
-| Terakhir diuji | 2026-11-25 pada laptop pengembang |
-| Catatan | Clean clone final tetap diulang di C3-D setelah semua perubahan C3 |
+| Terakhir diuji | 2026-11-29 pada laptop pengembang (clean clone `d7efe7a`) |
+| Catatan | Full fresh-volume clean clone sudah diulang di C3-D |
 
 Dokumen ini adalah jalur instalasi minimum dari repository kosong sampai stack
 dev sehat. Perintah PowerShell memakai `.\scripts\make.ps1`; di Linux/macOS
@@ -14,10 +14,12 @@ ganti dengan `make`.
 ## 1. Prasyarat
 
 - Windows 11 dengan WSL2 aktif dan Docker Desktop berjalan.
-- Python 3.11 tersedia sebagai `py -3.11` (di mesin ini `python` menunjuk 3.14;
-  venv proyek harus dibuat dengan 3.11).
+- Python 3.11 tersedia sebagai `python` (T-25 memakai Python 3.11.8).
+  Jika `py` launcher tidak ada, buat venv dengan `python -m venv .venv`.
 - Git for Windows (menyediakan `sh.exe` untuk `scripts/make.ps1`).
-- GNU Make: `winget install ezwinports.make`.
+- GNU Make: `winget install ezwinports.make`. Jika `make` tidak tersedia,
+  jalankan perintah Python/Docker Compose ekuivalen seperti pada
+  `evidence/deploy/clean-clone-final_20261129T200208Z.log`.
 - RAM minimal 16 GB; 32 GB disarankan untuk menjalankan seluruh profil.
 - Port host yang harus kosong: 80, 443, 8000, 8501, 8502, 9000, 9001, 19092,
   5000, 5433, 5434, 5435, 8181, 8080, 8088, 9090, 9093, 3100, 8089.
@@ -53,6 +55,26 @@ Lakekeeper, lalu menulis evidence health. `governance-up` menyalakan
 `governance` menjalankan migrasi `ops`, seed registry 11 dataset, seed API
 key RBAC, dan migrasi katalog C3-C. Tanpa dua langkah itu, lineage UI, katalog
 database, dan key viewer/operator/admin tidak tersedia.
+
+Untuk stack penuh dengan MLflow container, sertakan overlay
+`deploy/compose.ml.yml`. Tanpa overlay itu API menunggu `mlflow:5000` dan
+`/health/ready` tetap 503 meskipun layanan lain sehat.
+
+Pada volume benar-benar baru, jalankan juga `lakekeeper-bootstrap` setelah
+`minio-init` (Make target `bootstrap` saat ini hanya menjalankan
+`minio-init`):
+
+```powershell
+docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml `
+  -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 `
+  --profile bootstrap run --rm minio-init
+docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml `
+  -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 `
+  --profile bootstrap run --rm lakekeeper-bootstrap
+```
+
+`c3a_roles` harus dijalankan setelah `serving` membuat schema `serving`, lalu
+recreate `api-2`. Tanpa grant read-only, replica kedua tetap unhealthy.
 
 Profil node C3-C memakai overlay yang sama:
 
@@ -193,6 +215,10 @@ terbatas, gunakan `--smoke`; jangan mencampur hasil smoke dengan matriks final.
 | --- | --- | --- |
 | `host.docker.internal:5000` connection refused | MLflow host mati | Jalankan ulang MLflow host; cek `/health`; recreate API dengan override host-ml |
 | API `/health/ready` 503 | Lake atau MLflow tidak siap | Cek `docker ps`, `curl http://127.0.0.1:5000/health`, lalu `doctor` |
+| API menunggu `mlflow:5000` / `Failed to resolve 'mlflow'` | Overlay `deploy/compose.ml.yml` tidak disertakan | Tambahkan `-f deploy/compose.ml.yml` atau jalankan MLflow host sesuai bagian 4 |
+| `lake=false` walau Lakekeeper healthy | Namespace Lakekeeper belum dibuat di volume baru | Jalankan `lakekeeper-bootstrap` seperti bagian 3 |
+| `api-2` unhealthy, `serving=false` | Role `bmip_api_ro` belum ada / schema `serving` belum dibuat | Jalankan `gold`, `serving`, lalu `scripts/c3a_roles.py`; recreate `api-2` |
+| `GNU Make not found` | `make` belum terpasang | `winget install ezwinports.make`, atau jalankan perintah Python/Compose ekuivalen |
 | `Connect to ipv6#[::1]:19092 failed` | Redpanda advertise `localhost`, Windows resolve ke `::1` | Pastikan `broker.address.family=v4` pada producer/consumer; set `REDPANDA_BROKERS=127.0.0.1:19092` |
 | `lakekeeper-migrate` gagal `password authentication failed` | Compose top-level `name: bmip` memakai volume lama dengan secret baru | Untuk clean clone di mesin yang sudah punya stack, set `COMPOSE_PROJECT_NAME=bmip-clean` (volume terpisah) atau hentikan stack lama; jangan pakai volume lama dengan `.env` baru |
 | `psycopg` menggantung di `localhost` | resolve IPv6/Windows; connect tanpa timeout | Kode sekarang menambahkan `connect_timeout=5` ke `POSTGRES_CORE_DSN`; jika memanggil psycopg manual, tambahkan parameter yang sama |
@@ -210,15 +236,33 @@ terbatas, gunakan `--smoke`; jangan mencampur hasil smoke dengan matriks final.
 
 ## 9. Status T-25
 
-T-25 close-out W2 dijalankan pada 2026-11-25 dari commit `b2eceb1`
-(`evidence/deploy/clean-clone.log`). Hasil: PASS dengan dua deviasi yang
-tercatat — isolasi `COMPOSE_PROJECT_NAME` dan seed window replay dua jam untuk
-dashboard. C3-D tetap mengulang clean clone final setelah semua perubahan C3.
+T-25 final dijalankan pada 2026-11-29 dari commit `d7efe7a` di clone bersih
+`C:\Users\Asus\AppData\Local\Temp\opencode\bmip-c3d-final` dengan project
+terisolasi `COMPOSE_PROJECT_NAME=bmip-t25-c3d`. Hasil: PASS dengan deviasi
+tercatat di `evidence/deploy/clean-clone-final_20261129T200208Z.md`.
+
+Bukti utama:
+
+- `doctor` PASS untuk seluruh service, S3 bucket, Lakekeeper namespace, ops
+  table, dan Lakekeeper DB.
+- `/health/ready` = 200, `lake=true`, `serving=true`.
+- Replay 2 jam 168.153 baris; stream final lag 0; gold/serving terisi.
+- Dashboard menampilkan harga BTCUSDT dan volatilitas; catalog 11 dataset;
+  docs HTTP 200.
+- `quality` PASS 7 suite.
+
+Deviasi yang perlu diketahui:
+
+- `make` tidak tersedia di mesin uji; perintah Python/Compose ekuivalen dipakai.
+- MLflow container memerlukan overlay `deploy/compose.ml.yml`.
+- Volume baru memerlukan `minio-init` + `lakekeeper-bootstrap`.
+- `c3a_roles` dijalankan setelah schema `serving` ada, lalu `api-2` direcreate.
+- Stream pertama terkena timeout shell 30 menit pada 137.000 event; run kedua
+  menyelesaikan 31.156 event sisanya.
 
 Batas yang masih berlaku:
 
-- Registry/champion ML kosong sampai C3-B; panel prediksi menampilkan
-  "belum ada model".
+- Registry/champion ML kosong; panel prediksi menampilkan "belum ada model".
 - Replay historis membuat status freshness `stale`; ini bukan kegagalan health.
 - Hanya pair yang ada di window replay yang memiliki bar; API tetap menerima
   kelima symbol allowlist.

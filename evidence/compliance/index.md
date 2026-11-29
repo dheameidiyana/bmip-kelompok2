@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | C3-D evidence plus Loki, Prefect, docs, screenshots, and live Tailscale ACL complete; PR and tag pending |
-| Commit | `4532cf1` plus close-out evidence |
+| Commit | `d7efe7a` plus T-25 close-out evidence |
 | Owner | Lois |
 | Last updated | 2026-11-29 |
 | Mapping detail | [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md) |
@@ -80,7 +80,7 @@
 | T-40 | [`../recovery/T40.json`](../recovery/T40.json) | PASS |
 | T-41 | [`../tests/coverage_c3d_20261128T004717Z.json`](../tests/coverage_c3d_20261128T004717Z.json), [`../tests/C3D_pytest_20261128T004717Z.txt`](../tests/C3D_pytest_20261128T004717Z.txt) | PASS (47.65%, 216 tests) |
 | T-42 | [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PARTIAL: B1-B4 complete; live DQ/training/inference blocked by sparse gold and no champion |
-| T-25 | [`../deploy/clean-clone.log`](../deploy/clean-clone.log) | PASS with documented deviations (stack, catalog, dashboard, API) |
+| T-25 | [`../deploy/clean-clone-final_20261129T200208Z.md`](../deploy/clean-clone-final_20261129T200208Z.md) | PASS with documented deviations (fresh volume, MLflow overlay, bootstrap, stream resume) |
 | T-16 | [`../tests/T16.txt`](../tests/T16.txt) | PASS (15 + 15 requests to two replicas) |
 | T-17 | [`../tests/T17.txt`](../tests/T17.txt) | PASS (0 5xx with `api-2` stopped) |
 | T-18 | [`../tests/T18.txt`](../tests/T18.txt) | PASS (latency -> circuit 503 -> recovery) |
@@ -134,7 +134,7 @@ because the ACL context sits with Vio.
 | T-39 | [`../alerts/T39.md`](../alerts/T39.md) | PASS: W2-B drill pointer |
 | T-42 | [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PARTIAL: B1/B3/B4 measured; dq/training/inference limited by live data/model |
 | FAULT-01..10 | [`../recovery/rto.csv`](../recovery/rto.csv), [`../faults/`](../faults/) | 8 PASS, 2 PARTIAL: disk fill skipped, N2 simulated by MLflow |
-| T-25 | [`../deploy/clean-clone-c3d_20261128T015306Z.md`](../deploy/clean-clone-c3d_20261128T015306Z.md) | PASS (source/tests/config); full fresh-volume rebuild remains documented from W2-D |
+| T-25 | [`../deploy/clean-clone-final_20261129T200208Z.md`](../deploy/clean-clone-final_20261129T200208Z.md) | PASS: fresh volumes, 168k replay, dashboard/catalog/docs, doctor PASS |
 | REHEARSAL | [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md) | PASS with two gaps: no champion, catalog UI not running |
 | PREFECT | [`../deploy/prefect-deploy_20261128T033528Z_53fe04a.json`](../deploy/prefect-deploy_20261128T033528Z_53fe04a.json) | PASS: `compact_iceberg` registered, active 01:00 UTC schedule |
 | DOCS | [`../deploy/docs-route-c3d_20261128T034436Z.json`](../deploy/docs-route-c3d_20261128T034436Z.json), [`../deploy/docs-hosting_20261128T034155Z.json`](../deploy/docs-hosting_20261128T034155Z.json) | PASS: local and Traefik routes 200; `/gx/`, `/dbt/` 200 |
