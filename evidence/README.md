@@ -48,8 +48,9 @@ C3-D menambahkan:
 - Branch: `slot/c3-d-lois`, basis `slot/c3-c-vio` (`07429ef`).
 - Commit awal close-out: `5cc2b6c` (recovered verification logs dan alert
   deliveries) dan `66e1028` (W2-D recap deck).
-- Commit kode/evidence final: close-out 2026-11-30 on `dev` (T-42 matrix,
-  cold cache, gitleaks fix, MLflow 3.18 compatibility).
+- Commit final: `a452725` (merge PR #5) plus the manifest commit on `dev`
+  (T-42 matrix, cold cache, gitleaks fix, MLflow 3.18 compatibility).
+- Tag final: `v1.0-demo` dan `c3-d-ok` pada manifest commit.
 - Tanggal mulai: 2026-11-28; evidence diverifikasi ulang 2026-11-30.
 - Baseline Phase 0 dijalankan dari branch ini; seluruh evidence C3-D ditambahkan
   sebagai file baru tanpa mengubah evidence W2/C3 yang sudah ditandatangani.

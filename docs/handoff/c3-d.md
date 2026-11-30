@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | C3-D PASS; merged to `dev` 2026-11-30; CI green; tags `c3-d-ok` + `v1.0-demo` dibuat |
-| Commit | final close-out commit on `dev` (T-42 matrix, cold cache, gitleaks fix) |
+| Commit | `a452725` (merge PR #5) + manifest commit; tag `v1.0-demo` |
 | Owner | Lois |
 | Date | 2026-11-30 |
 | Branch | `slot/c3-d-lois` |

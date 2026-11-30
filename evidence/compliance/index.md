@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | C3-D PASS; PR, merge, CI, and final tags completed 2026-11-30 |
-| Commit | final close-out commit on `dev` (T-42 matrix, cold cache, gitleaks fix) |
+| Commit | `a452725` (merge PR #5) + manifest commit; tag `v1.0-demo` |
 | Owner | Lois |
 | Last updated | 2026-11-30 |
 | Mapping detail | [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md) |
