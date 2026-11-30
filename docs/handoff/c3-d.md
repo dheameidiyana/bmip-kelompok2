@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | C3-D PASS; merged to `dev` 2026-11-30; CI green; tags `c3-d-ok` + `v1.0-demo` dibuat |
+| Status | C3-D PASS; merged to `dev` 2026-11-30; CI green; tags `c3-d-ok` + `v1.0-demo` dibuat; review approval PR #5 masih diminta |
 | Commit | `a452725` (merge PR #5) + manifest commit; tag `v1.0-demo` |
 | Owner | Lois |
 | Date | 2026-11-30 |
@@ -86,3 +86,5 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
   fixture dan T-21.
 - `Spek.md` tidak ada; F-01..F-20 adalah rekonstruksi yang didokumentasikan.
 - Cold-cache adalah cold process cache; OS page cache tidak di-flush.
+- Review approval PR #5 sudah diminta ke Dhea/Vio/Lois tetapi belum masuk
+  saat freeze; ini satu-satunya item DoD §3.1 yang belum tertutup.

@@ -51,6 +51,8 @@ C3-D menambahkan:
 - Commit final: `a452725` (merge PR #5) plus the manifest commit on `dev`
   (T-42 matrix, cold cache, gitleaks fix, MLflow 3.18 compatibility).
 - Tag final: `v1.0-demo` dan `c3-d-ok` pada manifest commit.
+- PR #5 sudah merged ke `dev`; review approval diminta ke Dhea/Vio/Lois dan
+  belum masuk saat freeze (satu-satunya item proses yang terbuka).
 - Tanggal mulai: 2026-11-28; evidence diverifikasi ulang 2026-11-30.
 - Baseline Phase 0 dijalankan dari branch ini; seluruh evidence C3-D ditambahkan
   sebagai file baru tanpa mengubah evidence W2/C3 yang sudah ditandatangani.

@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Status | C3-D PASS; PR, merge, CI, and final tags completed 2026-11-30 |
-| Commit | `a452725` (merge PR #5) + manifest commit; tag `v1.0-demo` |
+| Commit | `a452725` (merge PR #5) + manifest + final notes; tag `v1.0-demo` |
 | Owner | Lois |
 | Last updated | 2026-11-30 |
 | Mapping detail | [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md) |
@@ -35,7 +35,7 @@
 | F-17 | Security, RBAC, TLS, scan | [`../security/api-401.txt`](../security/api-401.txt), [`../security/rbac-matrix.md`](../security/rbac-matrix.md), [`../security/tls.txt`](../security/tls.txt), [`../security/gitleaks.txt`](../security/gitleaks.txt), [`../security/pii-scan.txt`](../security/pii-scan.txt), [`../security/tailscale-acl_20261129T121152Z.json`](../security/tailscale-acl_20261129T121152Z.json), [`../security/tailscale-status_20261129T121252Z.json`](../security/tailscale-status_20261129T121252Z.json) | PASS: offline + live ACL; 443 allow, 8000/5432 deny |
 | F-18 | Catalog, lineage, governance | [`../catalog/CP2_20261121T101633.md`](../catalog/CP2_20261121T101633.md), [`../lineage/CP1_20261121T101507.md`](../lineage/CP1_20261121T101507.md), [`../lineage/T30.md`](../lineage/T30.md) | PASS |
 | F-19 | Recovery, fault, benchmark | [`../recovery/T19.txt`](../recovery/T19.txt), [`../recovery/T40.json`](../recovery/T40.json), [`../recovery/rto.csv`](../recovery/rto.csv), [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv), [`../benchmark/closeout_20261130T0715/matrix.csv`](../benchmark/closeout_20261130T0715/matrix.csv), [`../benchmark/cold-cache_20261130T071931Z.json`](../benchmark/cold-cache_20261130T071931Z.json) | PASS/partial: 8/10 fault rows PASS; disk fill intentionally skipped and N2 simulated (written reasons); B1-B4 + throughput PASS; T-42 closeout PASS for DQ/training/inference/API + cold cache |
-| F-20 | Dokumentasi, evidence, demo | [`../README.md`](../README.md), [`index.md`](index.md), [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md), [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md), [`../deploy/rehearsal_20261130T0723Z.md`](../deploy/rehearsal_20261130T0723Z.md) | PASS (closeout 2026-11-30): docs/screenshots/rehearsal/live ACL PASS; PR dan tag final dibuat di closeout |
+| F-20 | Dokumentasi, evidence, demo | [`../README.md`](../README.md), [`index.md`](index.md), [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md), [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md), [`../deploy/rehearsal_20261130T0723Z.md`](../deploy/rehearsal_20261130T0723Z.md) | PASS/partial: docs/screenshots/rehearsal/live ACL/PR #5/tag `v1.0-demo` selesai; review approval PR #5 masih diminta (belum ada saat freeze) |
 
 ## 2. Test and checkpoint evidence
 
@@ -97,7 +97,8 @@ evidence file is untracked. This index was last verified on 2026-11-30 after
 the close-out. There are no `pending` links. Remaining partials are limited to
 two fault rows (disk fill intentionally skipped, N2 simulated by MLflow),
 production retention kept dry-run, and official GX Data Docs not claimed; each
-has a written reason.
+has a written reason. The only open process item is the review approval on
+PR #5, requested from Dhea/Vio/Lois but not yet submitted at freeze time.
 
 ## 4. C3-C
 
