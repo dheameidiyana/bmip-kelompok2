@@ -1,0 +1,12 @@
+scenario,run,started_at,duration_s,requests,errors,throughput_per_s,p50_ms,p95_ms,p99_ms,target,status,detail
+dq-runtime,1,2026-11-30T07:14:11Z,41.217,1,0,,41216.688900021836,41216.688900021836,41216.688900021836,<= 120 s,pass,"{""report_status"":""pass"",""critical"":0,""critical_rules"":[],""warnings"":0,""suites"":7}"
+training,1,2026-11-30T07:14:52Z,46.165,1,0,,46165.409399895,46165.409399895,46165.409399895,<= 300 s,pass,"exit=0; warnings.warn( | Registered model 'volatility_model' already exists. Creating a new version of this model... | 2026/11/30 14:15:20 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: volatility_model, version 2 | Created version '2' of model 'volatility_model'."
+api-latest,1,2026-11-30T07:17:15Z,2.457,100,0,40.697,22.874,36.779,38.887,p95 < 300 ms,pass,requests=100; errors=0
+api-latest,2,2026-11-30T07:17:18Z,2.854,100,0,35.038,24.216,44.689,79.083,p95 < 300 ms,pass,requests=100; errors=0
+api-latest,3,2026-11-30T07:17:21Z,2.798,100,0,35.739,25.509,40.005,67.565,p95 < 300 ms,pass,requests=100; errors=0
+api-range-14d,1,2026-11-30T07:17:23Z,14.199,100,0,7.043,130.225,212.405,382.943,p95 < 2000 ms,pass,rows=20800; sources=['lake']; actual data may be sparse
+api-range-14d,2,2026-11-30T07:17:37Z,13.814,100,0,7.239,117.966,239.609,383.18,p95 < 2000 ms,pass,rows=20800; sources=['lake']; actual data may be sparse
+api-range-14d,3,2026-11-30T07:17:51Z,15.052,100,0,6.644,135.058,251.557,381.16,p95 < 2000 ms,pass,rows=20800; sources=['lake']; actual data may be sparse
+inference,1,2026-11-30T07:18:06Z,3.271,100,0,30.575,30.722,42.337,57.702,status=ok,pass,statuses={'ok': 100}; no champion yields not_available
+cadvisor-host-cpu,1,2026-11-30T07:18:10Z,2.008,2,0,,,,,resource sample,pass,cpu_percent=0.000; source=http://127.0.0.1:8088
+cadvisor-host-memory,1,2026-11-30T07:18:10Z,2.008,2,0,,,,,resource sample,pass,memory_mib=7281.000; source=http://127.0.0.1:8088

@@ -60,6 +60,11 @@ Untuk stack penuh dengan MLflow container, sertakan overlay
 `deploy/compose.ml.yml`. Tanpa overlay itu API menunggu `mlflow:5000` dan
 `/health/ready` tetap 503 meskipun layanan lain sehat.
 
+MLflow 3.18 menolak deserialisasi model tanpa izin eksplisit; overlay
+menyetel `MLFLOW_ALLOW_MODEL_CODE_EXECUTION=true` untuk `api` dan `api-2`.
+Training sklearn juga memakai `skops_trusted_types=["numpy.dtype"]` di
+`scripts/w2a_train.py`. Jika memakai MLflow host, set kedua hal itu manual.
+
 Pada volume benar-benar baru, Make target `bootstrap` sudah menjalankan
 `minio-init` lalu `lakekeeper-bootstrap`. Jika ingin menjalankannya manual,
 gunakan urutan berikut:

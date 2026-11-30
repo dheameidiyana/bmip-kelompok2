@@ -48,7 +48,8 @@ C3-D menambahkan:
 - Branch: `slot/c3-d-lois`, basis `slot/c3-c-vio` (`07429ef`).
 - Commit awal close-out: `5cc2b6c` (recovered verification logs dan alert
   deliveries) dan `66e1028` (W2-D recap deck).
-- Commit kode/evidence final: `0090b81` (T-25 final clean clone).
+- Commit kode/evidence final: close-out 2026-11-30 on `dev` (T-42 matrix,
+  cold cache, gitleaks fix, MLflow 3.18 compatibility).
 - Tanggal mulai: 2026-11-28; evidence diverifikasi ulang 2026-11-30.
 - Baseline Phase 0 dijalankan dari branch ini; seluruh evidence C3-D ditambahkan
   sebagai file baru tanpa mengubah evidence W2/C3 yang sudah ditandatangani.
@@ -60,8 +61,11 @@ C3-D menambahkan:
 | DQ-01..DQ-08 | dq | `dq/DQ-01_20261128T004354Z.json` .. `dq/DQ-08_20261128T004354Z.json` | PASS | satu file per kasus: mutasi, rule, status, gate, quarantine action |
 | QUARANTINE | dq | `dq/quarantine_c3d_20261128T004354Z.jsonl` | PASS | record DQ-01 (schema), DQ-03 (ohlc), DQ-05 (label leakage) |
 | DQ-RUNNER | scripts | `scripts/c3d_dq_matrix.py` | PASS | runner deterministik untuk fixtures dan evidence; tidak menimpa `dq_report.json` W1-D |
-| T-01..T-42 | tests | `tests/C3D_sweep_20261128T005958Z.json` | 41 PASS, 1 PARTIAL | seluruh test dicoba; T-42 tetap partial karena data/model live | 
-| T-42 | benchmark | `benchmark/matrix_c3d_20261128T005603Z.csv` | PARTIAL | B1-B4 terukur; dq-runtime, training, inference terblokir sparse gold dan champion kosong |
+| T-01..T-42 | tests | `tests/C3D_sweep_20261128T005958Z.json` | 41 PASS, 1 PARTIAL | sweep 2026-11-28; T-42 ditutup 2026-11-30 dengan closeout matrix |
+| T-42 | benchmark | `benchmark/matrix_c3d_20261128T005603Z.csv`, `benchmark/closeout_20261130T0715/matrix.csv` | PASS | B1-B4 + throughput PASS; rerun 2026-11-30: DQ 41 s, training 46 s, inference 100/100 `ok`, API PASS |
+| T-42-COLD | benchmark | `benchmark/cold-cache_20261130T071931Z.json` | PASS | restart 12,4 s; latest 29 ms cold vs 31 ms p50 warm; range 95 ms vs 106 ms; OS page cache tidak di-flush |
+| SECRETS | security | `security/gitleaks.txt` | PASS | rerun 2026-11-30; allowlist false positive `dilengkapi:`; 0 findings |
+| MLFLOW | ml | `scripts/w2a_train.py`, `deploy/compose.ml.yml` | PASS | MLflow 3.18: `skops_trusted_types` + `MLFLOW_ALLOW_MODEL_CODE_EXECUTION=true`; champion load dan inference `ok` |
 | FAULT-01..10 | recovery | `recovery/rto.csv`, `faults/C3D_*` | 8 PASS, 2 PARTIAL | 10 skenario ARCHITECTURE 20.3; disk fill dilewati, N2 disimulasikan lewat MLflow |
 | PREFECT | deploy | `deploy/prefect-deploy_20261128T033528Z_53fe04a.json` | PASS | `compact_iceberg` terdaftar, schedule aktif 01:00 UTC |
 | DOCS | deploy | `deploy/docs-route-c3d_20261128T034436Z.json` | PASS | `docs.bmip.local` 200 via Traefik; `/gx/` dan `/dbt/` 200 |

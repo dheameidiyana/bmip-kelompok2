@@ -2,8 +2,8 @@
 
 | Field | Value |
 | --- | --- |
-| Status | C3-D PASS locally; PR/review and final tags remain |
-| Commit | `0090b81` plus final evidence close-out |
+| Status | C3-D PASS; merged to `dev` 2026-11-30; CI green; tags `c3-d-ok` + `v1.0-demo` dibuat |
+| Commit | final close-out commit on `dev` (T-42 matrix, cold cache, gitleaks fix) |
 | Owner | Lois |
 | Date | 2026-11-30 |
 | Branch | `slot/c3-d-lois` |
@@ -35,6 +35,25 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
   - `evidence/stream/T25-stream-final_20261129T200208Z.log`
   - `evidence/deploy/*-c3d_20261129T200006Z.png`
 
+## Penutupan 2026-11-30
+
+- CI merah di semua branch C3 karena satu false positive gitleaks: kata
+  Indonesia `dilengkapi:` di `docs/handoff/c3-b.md` dibaca sebagai API key.
+  Diperbaiki dengan allowlist path+regex di `.gitleaks.toml`, reword baris
+  handoff, dan refresh `evidence/security/gitleaks.txt`.
+- `dev` belum menerima C3-B/C/D. Merge `dev` -> `slot/c3-d-lois` bersih;
+  perbaikan `libzstd1` dan evidence C3-A terbaru tetap terbawa.
+- MLflow 3.18 menolak model sklearn tanpa `skops_trusted_types` dan menolak
+  deserialisasi tanpa `MLFLOW_ALLOW_MODEL_CODE_EXECUTION=true`. Keduanya
+  ditambahkan di `scripts/w2a_train.py` dan `deploy/compose.ml.yml`.
+- T-42 ditutup dengan run 2026-11-30:
+  `evidence/benchmark/closeout_20261130T0715/matrix.csv` (DQ, training,
+  inference, API, cAdvisor) dan
+  `evidence/benchmark/cold-cache_20261130T071931Z.json`.
+  Inference 100/100 `ok`, training 46 s, DQ 41 s tanpa critical.
+- Cold cache diukur dengan restart container `bmip-api-1` (12,4 s); OS page
+  cache tidak di-flush, jadi angka ini adalah cold process cache.
+
 ## Temuan T-25 / deviasi
 
 1. `make` tidak terpasang di mesin uji; perintah Python/Compose ekuivalen
@@ -57,13 +76,13 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
   dua baris alert organik dikembalikan ke versi ter-track.
 - `make evidence-check --check` PASS: 342 files, 0 broken links, 0 untracked.
 
-## Belum selesai / pemilik berikutnya
+## Sisa partial yang tercatat
 
-- Push branch dan PR dilakukan oleh pemilik repo (bukan Lois/openCode).
-- PR 1: `slot/c3-d-lois` -> `slot/c3-c-vio`; PR 2: `slot/c3-c-vio` ->
-  `origin/dev`.
-- Tag `c3-c-ok`, `c3-d-ok`, dan retag `v1.0-demo` setelah review.
-- `v1.0-demo` saat ini masih menunjuk `53fe04a`, belum commit final.
-- T-42 tetap PARTIAL: cold-cache belum diukur, ML champion/registry kosong,
-  training butuh minimal tiga event date. GX official tidak diklaim; retention
-  produksi tetap dry-run.
+- Dua fault row tetap PARTIAL: disk fill sengaja tidak dijalankan (destruktif)
+  dan N2 disimulasikan oleh MLflow di satu host.
+- Retention produksi tetap dry-run; delete path dibuktikan di fixture.
+- GX Data Docs tetap static renderer; official GX tidak diklaim.
+- Live champion accept/archive tetap deferred; jalur reject/accept dibuktikan
+  fixture dan T-21.
+- `Spek.md` tidak ada; F-01..F-20 adalah rekonstruksi yang didokumentasikan.
+- Cold-cache adalah cold process cache; OS page cache tidak di-flush.

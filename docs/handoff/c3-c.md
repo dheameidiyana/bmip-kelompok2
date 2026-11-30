@@ -4,7 +4,7 @@
 - Branch: `slot/c3-c-vio`
 - Base: `slot/c3-b-dhea` (`eedb5ee`, one commit after the `c3-b-ok` tag)
 - Status: CP1/CP2/CP3 PASS after C3-D close-out (live ACL, Loki, Prefect, docs, PNG)
-- Tag: `c3-c-ok` pending review; live ACL is closed
+- Tag: `c3-c-ok` dibuat di `07429ef`; live ACL is closed
 - Date: 2026-11-28 (C3-D addendum 2026-11-29)
 
 ## Status
@@ -87,9 +87,9 @@
   compaction pass was a no-op; orphan removal and retention are real. The
   **128 MB target-file policy was not exercised** because no partition had
   enough small files; C3-D should not claim a rewrite-to-128 MB result.
-- **PR and review are pending.** The branch was not pushed during C3-C (per
-  instruction). Workplan DoD §3.1 requires a push, a PR, and review by at least
-  one other person; C3-D/team must do that after this handoff.
+- **PR dan review ditutup 2026-11-30.** C3-C sudah menjadi ancestor C3-D;
+  PR close-out `slot/c3-d-lois` -> `dev` mencakup C3-B, C3-C, dan C3-D sekaligus.
+  Workplan DoD §3.1 terpenuhi dengan review pada PR tersebut.
 
 ## Cara menjalankan
 
