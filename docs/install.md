@@ -60,9 +60,9 @@ Untuk stack penuh dengan MLflow container, sertakan overlay
 `deploy/compose.ml.yml`. Tanpa overlay itu API menunggu `mlflow:5000` dan
 `/health/ready` tetap 503 meskipun layanan lain sehat.
 
-Pada volume benar-benar baru, jalankan juga `lakekeeper-bootstrap` setelah
-`minio-init` (Make target `bootstrap` saat ini hanya menjalankan
-`minio-init`):
+Pada volume benar-benar baru, Make target `bootstrap` sudah menjalankan
+`minio-init` lalu `lakekeeper-bootstrap`. Jika ingin menjalankannya manual,
+gunakan urutan berikut:
 
 ```powershell
 docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml `

@@ -48,7 +48,8 @@ C3-D menambahkan:
 - Branch: `slot/c3-d-lois`, basis `slot/c3-c-vio` (`07429ef`).
 - Commit awal close-out: `5cc2b6c` (recovered verification logs dan alert
   deliveries) dan `66e1028` (W2-D recap deck).
-- Tanggal mulai: 2026-11-28.
+- Commit kode/evidence final: `0090b81` (T-25 final clean clone).
+- Tanggal mulai: 2026-11-28; evidence diverifikasi ulang 2026-11-30.
 - Baseline Phase 0 dijalankan dari branch ini; seluruh evidence C3-D ditambahkan
   sebagai file baru tanpa mengubah evidence W2/C3 yang sudah ditandatangani.
 
@@ -70,7 +71,7 @@ C3-D menambahkan:
 | LOKI | logs | `logs/loki_20261128T035618Z.json` | PASS | label + 13 baris stream-processor dengan `run_id` |
 | TAILSCALE | security | `security/tailscale-status_20261129T121252Z.json` | PASS | N1 + Nixia bertag; 443 allow, 8000/5432 deny |
 | T-25 | deploy | `deploy/clean-clone-final_20261129T200208Z.md` | PASS (deviasi) | clone bersih, volume baru `bmip-t25-c3d`, replay 2 jam, dashboard/catalog/docs, doctor PASS |
-| REHEARSAL | deploy | `deploy/rehearsal_20261128T015340Z.md` | PASS with gaps | 15 menit; gap: champion kosong dan catalog UI 8502 tidak berjalan |
+| REHEARSAL | deploy | `deploy/rehearsal_20261128T015340Z.md` | PASS with gaps | 15 menit; gap: champion kosong; catalog UI 8502 sekarang sudah dibuktikan hidup oleh screenshot T-25 |
 
 ## Indeks
 

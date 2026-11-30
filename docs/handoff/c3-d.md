@@ -2,10 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | C3-D PASS; PR/review and final tags remain |
-| Commit | `d7efe7a` + T-25 evidence commit |
+| Status | C3-D PASS locally; PR/review and final tags remain |
+| Commit | `0090b81` plus final evidence close-out |
 | Owner | Lois |
-| Date | 2026-11-29 |
+| Date | 2026-11-30 |
 | Branch | `slot/c3-d-lois` |
 
 ## Ringkasan
@@ -41,8 +41,9 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
    dipakai. Ini sudah dicatat di `docs/install.md`.
 2. Clean clone membutuhkan overlay `deploy/compose.ml.yml`; tanpa MLflow
    container API menunggu `mlflow:5000` dan unhealthy.
-3. Volume baru membutuhkan `minio-init` + `lakekeeper-bootstrap`. Make target
-   `bootstrap` saat ini hanya menjalankan `minio-init`; docs sudah diperbarui.
+3. Volume baru membutuhkan `minio-init` + `lakekeeper-bootstrap`. Koreksi
+   2026-11-30: `Makefile` sebenarnya sudah menjalankan keduanya; klaim lama
+   bahwa target `bootstrap` hanya menjalankan `minio-init` tidak akurat.
 4. `c3a_roles` harus dijalankan setelah `gold`/`serving` membuat schema
    `serving`, lalu `api-2` direcreate. Sebelum itu `api-2` unhealthy.
 5. Stream pertama terkena timeout shell 30 menit setelah 137.000 event; run
@@ -52,8 +53,9 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
 
 - Clean project `bmip-t25-c3d` sudah di-`down -v` (volume bersih dihapus).
 - Stack developer utama sudah dihidupkan kembali (26 container).
-- Working tree berisi evidence/docs T-25 yang belum di-commit saat handoff ini
-  ditulis.
+- Evidence/docs T-25 sudah di-commit pada `0090b81`; working tree bersih setelah
+  dua baris alert organik dikembalikan ke versi ter-track.
+- `make evidence-check --check` PASS: 342 files, 0 broken links, 0 untracked.
 
 ## Belum selesai / pemilik berikutnya
 
@@ -62,5 +64,6 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
   `origin/dev`.
 - Tag `c3-c-ok`, `c3-d-ok`, dan retag `v1.0-demo` setelah review.
 - `v1.0-demo` saat ini masih menunjuk `53fe04a`, belum commit final.
-- T-42 tetap PARTIAL; ML champion/registry kosong; GX official tidak diklaim;
-  retention produksi tetap dry-run.
+- T-42 tetap PARTIAL: cold-cache belum diukur, ML champion/registry kosong,
+  training butuh minimal tiga event date. GX official tidak diklaim; retention
+  produksi tetap dry-run.

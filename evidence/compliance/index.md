@@ -2,10 +2,10 @@
 
 | Field | Value |
 | --- | --- |
-| Status | C3-D evidence plus Loki, Prefect, docs, screenshots, and live Tailscale ACL complete; PR and tag pending |
-| Commit | `d7efe7a` plus T-25 close-out evidence |
+| Status | C3-D evidence plus Loki, Prefect, docs, screenshots, live Tailscale ACL, and T-25 final complete; PR and final tags pending |
+| Commit | `0090b81` plus final evidence close-out |
 | Owner | Lois |
-| Last updated | 2026-11-29 |
+| Last updated | 2026-11-30 |
 | Mapping detail | [`../../docs/spec-mapping.md`](../../docs/spec-mapping.md) |
 
 > `Spek.md` tidak ada di repository. ID F-01..F-20 di sini mengikuti
@@ -91,10 +91,9 @@
 
 ## 3. Known dead-link policy
 
-`make evidence-check` and CI now fail when a linked file is missing or when an
-evidence file is untracked. This index was last verified on 2026-11-25. Rows
-marked `pending` intentionally point to files that do not exist yet and must be
-updated before the final C3-D freeze.
+`make evidence-check` and CI fail when a linked file is missing or when an
+evidence file is untracked. This index was last verified on 2026-11-30. There
+are no `pending` rows left; only PR review and final tagging remain.
 
 ## 4. C3-C
 
@@ -135,19 +134,19 @@ because the ACL context sits with Vio.
 | T-42 | [`../benchmark/matrix_c3d_20261128T005603Z.csv`](../benchmark/matrix_c3d_20261128T005603Z.csv) | PARTIAL: B1/B3/B4 measured; dq/training/inference limited by live data/model |
 | FAULT-01..10 | [`../recovery/rto.csv`](../recovery/rto.csv), [`../faults/`](../faults/) | 8 PASS, 2 PARTIAL: disk fill skipped, N2 simulated by MLflow |
 | T-25 | [`../deploy/clean-clone-final_20261129T200208Z.md`](../deploy/clean-clone-final_20261129T200208Z.md) | PASS: fresh volumes, 168k replay, dashboard/catalog/docs, doctor PASS |
-| REHEARSAL | [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md) | PASS with two gaps: no champion, catalog UI not running |
+| REHEARSAL | [`../deploy/rehearsal_20261128T015340Z.md`](../deploy/rehearsal_20261128T015340Z.md) | PASS with gaps: champion still empty; catalog UI 8502 is now proven live by T-25 screenshots |
 | PREFECT | [`../deploy/prefect-deploy_20261128T033528Z_53fe04a.json`](../deploy/prefect-deploy_20261128T033528Z_53fe04a.json) | PASS: `compact_iceberg` registered, active 01:00 UTC schedule |
 | DOCS | [`../deploy/docs-route-c3d_20261128T034436Z.json`](../deploy/docs-route-c3d_20261128T034436Z.json), [`../deploy/docs-hosting_20261128T034155Z.json`](../deploy/docs-hosting_20261128T034155Z.json) | PASS: local and Traefik routes 200; `/gx/`, `/dbt/` 200 |
 | SCREENSHOTS | [`../deploy/catalog-c3d_20261128T034206Z.png`](../deploy/catalog-c3d_20261128T034206Z.png), [`../deploy/docs-c3d_20261128T034206Z.png`](../deploy/docs-c3d_20261128T034206Z.png), [`../deploy/dashboard-c3d_20261128T034206Z.png`](../deploy/dashboard-c3d_20261128T034206Z.png) | PASS: catalog (11 datasets), docs index, dashboard non-empty |
 | GX-DOCS | [`../dq/gx-docs-decision-c3d_20261128T034406Z.md`](../dq/gx-docs-decision-c3d_20261128T034406Z.md) | PASS (decision): static renderer retained; official GX not claimed |
 | RETENTION | [`../storage/retention-decision-c3d_20261128T034406Z.md`](../storage/retention-decision-c3d_20261128T034406Z.md) | PASS (decision): production retention stays dry-run |
 | LOKI | [`../logs/loki_20261128T035618Z.json`](../logs/loki_20261128T035618Z.json) | PASS: labels + 13 stream-processor lines with run_id |
-| TAILSCALE | `deploy/tailscale/acl.json`, offline evidence | PARTIAL: live tag/allow/deny test still needs second device |
+| TAILSCALE | [`../security/tailscale-acl_20261129T121152Z.json`](../security/tailscale-acl_20261129T121152Z.json), [`../security/tailscale-status_20261129T121252Z.json`](../security/tailscale-status_20261129T121252Z.json) | PASS: live `nixia`/laptop tags, 443 allow, 8000/5432 deny |
 
-Still pending for CP3: live Tailscale ACL (needs a tagged second device), PR
-review, and the final tag. Loki runtime, Prefect registration, docs route, and
-screenshots are recorded; the full fresh-volume rebuild remains documented from
-W2-D.
+Still pending for CP3: PR review and the final tags. Live Tailscale ACL is now
+recorded as PASS, and the full fresh-volume rebuild is documented by T-25.
+`make evidence-check --check` passes with 342 files, 0 broken links, and 0
+untracked evidence.
 
 
 
