@@ -49,7 +49,7 @@
 - Injeksi drift sintetis: `scripts/c3b_drift_synthetic.py` menulis
   `evidence/ml/drift-synthetic_20261127T040246Z.json` (`trigger_required=true`,
   PSI top-5 0.06 -> ~8, MAE 0.00024 -> 0.00052).
-- Format evidence CP1/CP2 dilengkapi: `feast-apply_20261126T165830Z.txt`,
+- Format evidence CP1/CP2 ditambahkan: `feast-apply_20261126T165830Z.txt`,
   `online-latency_20261126T165830Z.txt`, `feature-age_20261126T230427Z.png`.
 
 ## Yang sudah jalan
