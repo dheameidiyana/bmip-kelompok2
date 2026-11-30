@@ -48,9 +48,10 @@ C3-D menambahkan:
 - Branch: `slot/c3-d-lois`, basis `slot/c3-c-vio` (`07429ef`).
 - Commit awal close-out: `5cc2b6c` (recovered verification logs dan alert
   deliveries) dan `66e1028` (W2-D recap deck).
-- Commit final: `a452725` (merge PR #5) plus the manifest commit on `dev`
-  (T-42 matrix, cold cache, gitleaks fix, MLflow 3.18 compatibility).
-- Tag final: `v1.0-demo` dan `c3-d-ok` pada manifest commit.
+- Commit final: tag `v1.0-demo` (setelah manifest + probe B1/B2); merge PR #5
+  di `a452725`. Isinya: T-42 matrix, cold cache, B1/B2 probe, gitleaks fix,
+  dan kompatibilitas MLflow 3.18.
+- Tag final: `v1.0-demo` dan `c3-d-ok` pada commit final tersebut.
 - PR #5 sudah merged ke `dev`; review approval diminta ke Dhea/Vio/Lois dan
   belum masuk saat freeze (satu-satunya item proses yang terbuka).
 - Tanggal mulai: 2026-11-28; evidence diverifikasi ulang 2026-11-30.
@@ -67,6 +68,8 @@ C3-D menambahkan:
 | T-01..T-42 | tests | `tests/C3D_sweep_20261128T005958Z.json` | 41 PASS, 1 PARTIAL | sweep 2026-11-28; T-42 ditutup 2026-11-30 dengan closeout matrix |
 | T-42 | benchmark | `benchmark/matrix_c3d_20261128T005603Z.csv`, `benchmark/closeout_20261130T0715/matrix.csv` | PASS | B1-B4 + throughput PASS; rerun 2026-11-30: DQ 41 s, training 46 s, inference 100/100 `ok`, API PASS |
 | T-42-COLD | benchmark | `benchmark/cold-cache_20261130T071931Z.json` | PASS | restart 12,4 s; latest 29 ms cold vs 31 ms p50 warm; range 95 ms vs 106 ms; OS page cache tidak di-flush |
+| T-42-B1 | benchmark | `benchmark/b1-compaction-probe_20261130T074543Z.json` | PASS | 12 small file -> 1 file, 12 baris utuh, 491 ms; target 128 MB belum tercapai di probe |
+| T-42-B2 | benchmark | `benchmark/b2-partition-probe_20261130T074543Z.json` | PASS | 10 partisi x 5.000 baris; full 97 ms vs pruned 31 ms (3,1x) |
 | SECRETS | security | `security/gitleaks.txt` | PASS | rerun 2026-11-30; allowlist false positive `dilengkapi:`; 0 findings |
 | MLFLOW | ml | `scripts/w2a_train.py`, `deploy/compose.ml.yml` | PASS | MLflow 3.18: `skops_trusted_types` + `MLFLOW_ALLOW_MODEL_CODE_EXECUTION=true`; champion load dan inference `ok` |
 | FAULT-01..10 | recovery | `recovery/rto.csv`, `faults/C3D_*` | 8 PASS, 2 PARTIAL | 10 skenario ARCHITECTURE 20.3; disk fill dilewati, N2 disimulasikan lewat MLflow |

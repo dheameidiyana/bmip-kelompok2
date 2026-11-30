@@ -53,6 +53,12 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
   Inference 100/100 `ok`, training 46 s, DQ 41 s tanpa critical.
 - Cold cache diukur dengan restart container `bmip-api-1` (12,4 s); OS page
   cache tidak di-flush, jadi angka ini adalah cold process cache.
+- B1 probe: 12 small file -> 1 file, 12 baris tetap utuh, 491 ms
+  (`evidence/benchmark/b1-compaction-probe_20261130T074543Z.json`). Ini
+  membuktikan jalur rewrite; target 128 MB belum tercapai di probe kecil.
+- B2 probe: 10 partisi x 5.000 baris; full scan 97 ms vs pruned 31 ms (3,1x),
+  5.000 baris dikembalikan
+  (`evidence/benchmark/b2-partition-probe_20261130T074543Z.json`).
 
 ## Temuan T-25 / deviasi
 
@@ -71,15 +77,18 @@ utama sudah ada dan `doctor`/`quality`/`e2e-smoke` PASS.
 ## Kondisi akhir
 
 - Clean project `bmip-t25-c3d` sudah di-`down -v` (volume bersih dihapus).
-- Stack developer utama sudah dihidupkan kembali (26 container).
+- Stack developer utama sudah dihidupkan kembali (23 container; Loki/Promtail/
+  docs profile tidak dinyalakan untuk close-out ini).
 - Evidence/docs T-25 sudah di-commit pada `0090b81`; working tree bersih setelah
   dua baris alert organik dikembalikan ke versi ter-track.
-- `make evidence-check --check` PASS: 342 files, 0 broken links, 0 untracked.
+- `make evidence-check --check` PASS: 350 files, 0 broken links, 0 untracked.
 
 ## Sisa partial yang tercatat
 
 - Dua fault row tetap PARTIAL: disk fill sengaja tidak dijalankan (destruktif)
   dan N2 disimulasikan oleh MLflow di satu host.
+- B1 membuktikan rewrite 12->1 file, tetapi target 128 MB belum tercapai pada
+  probe kecil.
 - Retention produksi tetap dry-run; delete path dibuktikan di fixture.
 - GX Data Docs tetap static renderer; official GX tidak diklaim.
 - Live champion accept/archive tetap deferred; jalur reject/accept dibuktikan
