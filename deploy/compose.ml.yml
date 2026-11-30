@@ -91,6 +91,9 @@ services:
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
       MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      # MLflow 3.18 refuses to deserialize models unless explicitly allowed;
+      # the champion artifact is produced by this repository's own pipeline.
+      MLFLOW_ALLOW_MODEL_CODE_EXECUTION: "true"
       ML_FEATURE_CACHE: /app/data/ml/latest_features.json
       FEATURE_SOURCE: ${FEATURE_SOURCE:-feast}
       FEAST_REPO_PATH: /app/feature_repo
@@ -110,3 +113,9 @@ services:
         condition: service_healthy
       feast-db-init:
         condition: service_completed_successfully
+
+  api-2:
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      MLFLOW_ALLOW_MODEL_CODE_EXECUTION: "true"

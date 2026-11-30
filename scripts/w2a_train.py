@@ -199,6 +199,9 @@ def log_best(candidate: Candidate, snapshot, frame: pd.DataFrame) -> dict[str, A
                 signature=signature,
                 input_example=example,
                 registered_model_name=REGISTERED_MODEL,
+                # scikit-learn 1.9 persists numpy dtypes inside the skops payload;
+                # the model is produced in-process, so the type is expected.
+                skops_trusted_types=["numpy.dtype"],
             )
         mlflow.log_metrics(candidate_metrics("validation", candidate.validation))
         mlflow.log_metrics(candidate_metrics("test", candidate.test))
