@@ -1,15 +1,15 @@
 id        : SECRETS
-timestamp : 2026-11-25T04:13:50.046869+00:00
-commit    : 31d53bf
+timestamp : 2026-11-30T06:49:01.245430+00:00
+commit    : 11db4ca
 command   : gitleaks git + gitleaks dir
 result    : PASS
 owner     : anin
 
-11:13AM INF 73 commits scanned.
-11:13AM INF scanned ~3493828 bytes (3.49 MB) in 565ms
-11:13AM INF no leaks found
-11:13AM INF scanned ~3211701 bytes (3.21 MB) in 910ms
-11:13AM INF no leaks found
+1:48PM INF 100 commits scanned.
+1:48PM INF scanned ~6360565 bytes (6.36 MB) in 636ms
+1:48PM INF no leaks found
+1:49PM INF scanned ~4817027 bytes (4.82 MB) in 2.95s
+1:49PM INF no leaks found
 git exit=0
 dir exit=0
 findings: 0

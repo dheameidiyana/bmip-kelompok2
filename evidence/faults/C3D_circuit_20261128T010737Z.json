@@ -1,0 +1,46 @@
+{
+  "id": "C3D-FAULT-CIRCUIT",
+  "scenario": "circuit",
+  "fault": "2 s API latency / circuit breaker",
+  "started_at": "2026-11-28T01:07:00Z",
+  "commit": "b1b5dce",
+  "command": "python scripts/c3d_faults.py --only circuit",
+  "owner": "lois",
+  "status": "PASS",
+  "timeline": [
+    {
+      "at": "2026-11-28T01:07:12Z",
+      "step": "latency 2000ms injected"
+    },
+    {
+      "at": "2026-11-28T01:07:14Z",
+      "step": "circuit opened",
+      "statuses": {
+        "503": 30
+      }
+    },
+    {
+      "at": "2026-11-28T01:07:37Z",
+      "step": "recovered",
+      "healthy": true
+    }
+  ],
+  "toxiproxy_up": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.chaos.yml --profile chaos up -d toxiproxy",
+    "exit_code": 0,
+    "seconds": 10.48,
+    "output": "Image ghcr.io/shopify/toxiproxy:2.12.0 Pulling \n db1cf8f01afb Pulling fs layer \n 115ddf12879d Pulling fs layer \n 115ddf12879d Downloading [==============>                                    ]  1.049MB/3.536MB\n 115ddf12879d Downloading [==============>                                    ]  1.049MB/3.536MB\n 115ddf12879d Downloading [==============>                                    ]  1.049MB/3.536MB\n 115ddf12879d Downloading [==============>                                    ]  1.049MB/3.536MB\n 115ddf12879d Downloading [==============>                                    ]  1.049MB/3.536MB\n 115ddf12879d Downloading [=============================>                     ]  2.097MB/3.536MB\n 115ddf12879d Downloading [=============================>                     ]  2.097MB/3.536MB\n 115ddf12879d Downloading [=============================>                     ]  2.097MB/3.536MB\n 115ddf12879d Downloading [=============================>                     ]  2.097MB/3.536MB\n 115ddf12879d Downloading [=============================>                     ]  2.097MB/3.536MB\n 115ddf12879d Downloading [=============================>                     ]  2.097MB/3.536MB\n 115ddf12879d Downloading [=============================>                     ]  2.097MB/3.536MB\n 115ddf12879d Downloading [============================================>      ]  3.146MB/3.536MB\n 115ddf12879d Downloading [============================================>      ]  3.146MB/3.536MB\n 115ddf12879d Downloading [============================================>      ]  3.146MB/3.536MB\n 115ddf12879d Downloading [============================================>      ]  3.146MB/3.536MB\n 115ddf12879d Download complete \n 115ddf12879d Extracting 1 s\n 115ddf12879d Pull complete \n db1cf8f01afb Downloading [=============>                                     ]  1.049MB/4.015MB\n db1cf8f01afb Downloading [=============>                                     ]  1.049MB/4.015MB\n db1cf8f01afb Downloading [=============>                                     ]  1.049MB/4.015MB\n db1cf8f01afb Downloading [=============>                                     ]  1.049MB/4.015MB\n db1cf8f01afb Downloading [=============>                                     ]  1.049MB/4.015MB\n db1cf8f01afb Downloading [=============>                                     ]  1.049MB/4.015MB\n db1cf8f01afb Downloading [==========================>                        ]  2.097MB/4.015MB\n db1cf8f01afb Downloading [==========================>                        ]  2.097MB/4.015MB\n db1cf8f01afb Downloading [==========================>                        ]  2.097MB/4.015MB\n db1cf8f01afb Downloading [==========================>                        ]  2.097MB/4.015MB\n db1cf8f01afb Downloading [=============================>                     ]  2.339MB/4.015MB\n db1cf8f01afb Downloading [=======================================>           ]  3.146MB/4.015MB\n db1cf8f01afb Downloading [=======================================>           ]  3.146MB/4.015MB\n db1cf8f01afb Downloading [=======================================>           ]  3.146MB/4.015MB\n db1cf8f01afb Downloading [=======================================>           ]  3.146MB/4.015MB\n db1cf8f01afb Download complete \n db1cf8f01afb Extracting 1 s\n db1cf8f01afb Pull complete \n Image ghcr.io/shopify/toxiproxy:2.12.0 Pulled \ntime=\"2026-11-28T08:07:10+07:00\" level=warning msg=\"Found orphan containers ([bmip-mlflow-1 bmip-mlflow-db-init-1]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up.\"\n Container bmip-toxiproxy-1 Creating \n Container bmip-toxiproxy-1 Created \n Container bmip-toxiproxy-1 Starting \n Container bmip-toxiproxy-1 Started"
+  },
+  "create_proxy_status": 201,
+  "add_latency_status": 200,
+  "during": {
+    "503": 30
+  },
+  "detected_at": "2026-11-28T01:07:14Z",
+  "recovered_at": "2026-11-28T01:07:37Z",
+  "rto_seconds": 25.06,
+  "detail": {
+    "note": "Toxiproxy latency opens the circuit; removing the toxic restores 200."
+  },
+  "evidence": "evidence/faults/C3D_circuit_20261128T010737Z.json"
+}

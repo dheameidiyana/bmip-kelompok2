@@ -1,0 +1,33 @@
+id        : C3D-FAULT-CIRCUIT
+scenario  : circuit
+timestamp : 2026-11-28T01:07:00Z
+commit    : b1b5dce
+command   : python scripts/c3d_faults.py --only circuit
+result    : PASS
+owner     : lois
+rto_s     : 25.06
+
+--- timeline ---
+[
+  {
+    "at": "2026-11-28T01:07:12Z",
+    "step": "latency 2000ms injected"
+  },
+  {
+    "at": "2026-11-28T01:07:14Z",
+    "step": "circuit opened",
+    "statuses": {
+      "503": 30
+    }
+  },
+  {
+    "at": "2026-11-28T01:07:37Z",
+    "step": "recovered",
+    "healthy": true
+  }
+]
+
+--- detail ---
+{
+  "note": "Toxiproxy latency opens the circuit; removing the toxic restores 200."
+}

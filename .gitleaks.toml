@@ -16,3 +16,13 @@ paths = ['''evidence/security/pii-columns_[0-9T]+\.txt''']
 description = "Historical tailscale status evidence before redaction: node public keys and device names, not credentials"
 commits = ["74957001d0d5cd9e8ab8f545ca26e0096b1919d0"]
 paths = ['''evidence/security/tailscale-acl\.json''']
+
+# The Indonesian word "dilengkapi:" contains the substring "api", so the
+# generic-api-key rule reads the filename that follows it as a credential.
+# This is a documentation false positive, not a secret store.
+[[allowlists]]
+description = "C3-B handoff: Indonesian word 'dilengkapi:' looks like an api key"
+condition = "AND"
+paths = ['''docs/handoff/c3-b\.md''']
+regexTarget = "match"
+regexes = ['''dilengkapi:''']

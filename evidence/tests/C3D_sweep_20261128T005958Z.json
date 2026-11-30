@@ -1,0 +1,361 @@
+{
+  "generated_at": "2026-11-28T00:59:58.134538+00:00",
+  "commit": "b1b5dce",
+  "owner": "lois",
+  "pytest": {
+    "command": "python -m pytest -q --cov=bmip",
+    "exit_code": 0,
+    "log": "evidence/tests/C3D_pytest_20261128T004717Z.txt",
+    "tests": 216
+  },
+  "coverage": {
+    "file": "evidence\\tests\\coverage_c3d_20261128T004717Z.json",
+    "percent": 47.65,
+    "covered_lines": 3372,
+    "statements": 7076
+  },
+  "tests": [
+    {
+      "id": "T-01",
+      "title": "Social contract accepts a valid post",
+      "evidence": "evidence/tests/T01.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-02",
+      "title": "Market contract rejects a negative price",
+      "evidence": "evidence/tests/T02.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-03",
+      "title": "Social deduplication",
+      "evidence": "evidence/tests/T03.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-04",
+      "title": "Market deduplication",
+      "evidence": "evidence/tests/T04.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-05",
+      "title": "Idempotent replay",
+      "evidence": "evidence/replay/T05.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-06",
+      "title": "Late event correction",
+      "evidence": "evidence/tests/T06.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-07",
+      "title": "Malformed quarantine",
+      "evidence": "evidence/tests/T07.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-08",
+      "title": "OHLC correctness",
+      "evidence": "evidence/tests/T08.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-09",
+      "title": "No feature leakage",
+      "evidence": "evidence/tests/T09.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-10",
+      "title": "Sentiment range",
+      "evidence": "evidence/tests/T10.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-11",
+      "title": "Critical DQ gate",
+      "evidence": "evidence/tests/T11.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-12",
+      "title": "Warning DQ path",
+      "evidence": "evidence/tests/T12.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-13",
+      "title": "API authentication",
+      "evidence": "evidence/security/api-401.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-14",
+      "title": "API pagination",
+      "evidence": "evidence/tests/T14.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-15",
+      "title": "Stale fallback",
+      "evidence": "evidence/tests/T15.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-16",
+      "title": "Load balancing across two replicas",
+      "evidence": "evidence/tests/T16.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-17",
+      "title": "Health removal without 5xx",
+      "evidence": "evidence/tests/T17.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-18",
+      "title": "Circuit breaker and recovery",
+      "evidence": "evidence/tests/T18.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-19",
+      "title": "Backup and restore",
+      "evidence": "evidence/recovery/T19.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-20",
+      "title": "Model reproducibility",
+      "evidence": "evidence/ml/T20.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-21",
+      "title": "Promotion gate",
+      "evidence": "evidence/ml/T21.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-22",
+      "title": "PII scan",
+      "evidence": "evidence/security/pii-scan.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-23",
+      "title": "Lineage event screenshot",
+      "evidence": "evidence/lineage/T23.png",
+      "exists": true,
+      "status": "PASS",
+      "note": "W2-C screenshot copied to the workplan path; see T23.md."
+    },
+    {
+      "id": "T-24",
+      "title": "End-to-end freshness",
+      "evidence": "evidence/tests/T24.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-25",
+      "title": "Clean-clone redeploy",
+      "evidence": "evidence/deploy/clean-clone.log",
+      "exists": true,
+      "status": "PASS",
+      "note": "Final C3-D clean clone is still a separate CP3 gate."
+    },
+    {
+      "id": "T-26",
+      "title": "Batch idempotence",
+      "evidence": "evidence/batch/T26.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-27",
+      "title": "Failed job retry without duplicates",
+      "evidence": "evidence/batch/T27.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-28",
+      "title": "Consumer restart",
+      "evidence": "evidence/stream/T28.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-29",
+      "title": "DLQ capture and replay",
+      "evidence": "evidence/stream/T29.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-30",
+      "title": "Raw-to-gold trace",
+      "evidence": "evidence/lineage/T30.md",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-31",
+      "title": "Schema evolution",
+      "evidence": "evidence/storage/T31.txt",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-32",
+      "title": "Merge policy, changed source",
+      "evidence": "evidence/storage/T32.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-33",
+      "title": "Merge policy, same source",
+      "evidence": "evidence/storage/T33.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-34",
+      "title": "Invalid API parameters",
+      "evidence": "evidence/api/T34.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-35",
+      "title": "Two experiments E1/E2",
+      "evidence": "evidence/experiments/E1_vs_E2.md",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-36",
+      "title": "Inference payload validation",
+      "evidence": "evidence/ml/T36.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-37",
+      "title": "Dashboard reconciliation",
+      "evidence": "evidence/dashboard/reconciliation.json",
+      "exists": true,
+      "status": "PASS",
+      "note": "Fresh C3-D run: 42 API/serving/gold keys, 0 mismatches."
+    },
+    {
+      "id": "T-38",
+      "title": "RBAC matrix",
+      "evidence": "evidence/security/rbac-matrix.md",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-39",
+      "title": "Alert drill",
+      "evidence": "evidence/alerts/T39.md",
+      "exists": true,
+      "status": "PASS",
+      "note": "Canonical pointer to the W2-B drill capture."
+    },
+    {
+      "id": "T-40",
+      "title": "Restart and restore",
+      "evidence": "evidence/recovery/T40.json",
+      "exists": true,
+      "status": "PASS",
+      "note": ""
+    },
+    {
+      "id": "T-41",
+      "title": "Coverage gate",
+      "evidence": "evidence/tests/coverage_c3d_20261128T004717Z.json",
+      "exists": true,
+      "status": "PASS",
+      "note": "216 tests, 47.65% coverage."
+    },
+    {
+      "id": "T-42",
+      "title": "Benchmark before/after",
+      "evidence": "evidence/benchmark/matrix_c3d_20261128T005603Z.csv",
+      "exists": true,
+      "status": "PARTIAL",
+      "note": "B1-B4 complete in matrix_c3d_20261128T005603Z.csv; dq-runtime, training, and inference remain partial because live gold is sparse and no champion is promoted."
+    }
+  ],
+  "summary": {
+    "total": 42,
+    "pass": 41,
+    "partial": 1,
+    "fail": 0
+  }
+}

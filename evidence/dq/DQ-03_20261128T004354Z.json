@@ -1,0 +1,46 @@
+{
+  "id": "DQ-03",
+  "title": "Impossible OHLC bounds",
+  "generated_at": "2026-11-28T00:43:54.658272+00:00",
+  "commit": "b1b5dce",
+  "owner": "lois",
+  "suite": "gold_market",
+  "dataset": "gold.mart_market",
+  "mutation": "Raise the first gold.mart_market low above its open.",
+  "expected": {
+    "rule": "gold-market-ohlc-bounds",
+    "severity": "critical",
+    "status": "fail",
+    "gate_blocked": true
+  },
+  "observed": {
+    "rule": {
+      "id": "gold-market-ohlc-bounds",
+      "kind": "expression",
+      "severity": "critical",
+      "status": "fail",
+      "observed": {
+        "failing_rows": 1,
+        "rows": 3
+      },
+      "expected": "low <= open and open <= high and low <= close and close <= high and volume >= 0 and trade_count > 0",
+      "detail": ""
+    },
+    "suite_status": "fail",
+    "checkpoint_status": "fail",
+    "gate_blocked": true
+  },
+  "quarantine_action": "quarantine",
+  "quarantine_records": [
+    {
+      "case": "DQ-03",
+      "reason": "ohlc",
+      "source": "gold.mart_market",
+      "event_ts": "2026-11-27 00:00:00+00:00",
+      "ingest_ts": "2026-11-28T00:43:54.658272+00:00",
+      "payload_hash": "f29b559795de24af1b848b6998ac9f3178dbc6fdfdf7a226373a7b1abcff21ac",
+      "raw_ref": "quarantine/market/reason=ohlc/DQ-03/f29b559795de24af1b848b6998ac9f3178dbc6fdfdf7a226373a7b1abcff21ac.json"
+    }
+  ],
+  "as_expected": true
+}

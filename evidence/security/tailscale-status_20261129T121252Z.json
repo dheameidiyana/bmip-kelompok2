@@ -1,0 +1,77 @@
+{
+  "id": "C3D-live-tailscale-acl",
+  "timestamp": "2026-11-29T12:12:52.510752+00:00",
+  "commit": "4532cf1",
+  "command": "python scripts/c3d_tailscale_live.py",
+  "result": "PASS",
+  "acl_file": "deploy/tailscale/acl.json",
+  "acl_sha256": "719d6140fc78af161fed3021db560927a8cb85d6ddd34c825e7bd4646c5a8464",
+  "source": "nixia (tag:bmip-user)",
+  "destination": "laptop-sccd4168-1 (100.88.107.16, tag:bmip-n1)",
+  "nodes": {
+    "windows": {
+      "hostname": "LAPTOP-SCCD4168",
+      "dns_name": "laptop-sccd4168-1.tail5daef0.ts.net.",
+      "online": true,
+      "tags": [
+        "tag:bmip-n1"
+      ],
+      "tailscale_ips": [
+        "100.88.107.16",
+        "fd7a:115c:a1e0::3f30:6b11"
+      ],
+      "key_expiry": "2027-05-28T09:49:08Z",
+      "tailnet": {
+        "Name": "loisryannareta09@gmail.com",
+        "StableID": "TmH6MB7DKE11CNTRL",
+        "MagicDNSSuffix": "tail5daef0.ts.net",
+        "MagicDNSEnabled": true
+      }
+    },
+    "nixia": {
+      "hostname": "nixia",
+      "dns_name": "nixia.tail5daef0.ts.net.",
+      "online": true,
+      "tags": [
+        "tag:bmip-user"
+      ],
+      "tailscale_ips": [
+        "100.85.88.22",
+        "fd7a:115c:a1e0::6c30:5817"
+      ],
+      "key_expiry": null,
+      "tailnet": {
+        "Name": "loisryannareta09@gmail.com",
+        "StableID": "TmH6MB7DKE11CNTRL",
+        "MagicDNSSuffix": "tail5daef0.ts.net",
+        "MagicDNSEnabled": true
+      }
+    }
+  },
+  "checks": [
+    {
+      "port": 443,
+      "expected": "allow",
+      "actual": "allow",
+      "result": "PASS",
+      "returncode": 0,
+      "output": "Connection to 100.88.107.16 443 port [tcp/https] succeeded!"
+    },
+    {
+      "port": 8000,
+      "expected": "deny",
+      "actual": "deny",
+      "result": "PASS",
+      "returncode": 1,
+      "output": "nc: connect to 100.88.107.16 port 8000 (tcp) timed out: Operation now in progress"
+    },
+    {
+      "port": 5432,
+      "expected": "deny",
+      "actual": "deny",
+      "result": "PASS",
+      "returncode": 1,
+      "output": "nc: connect to 100.88.107.16 port 5432 (tcp) timed out: Operation now in progress"
+    }
+  ]
+}

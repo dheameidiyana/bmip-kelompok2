@@ -77,6 +77,12 @@ balancer `wrr`, circuit breaker, HSTS, retry/rate limit, Toxiproxy, Trivy,
 port/TLS/429/audit evidence, tiga runbook, dan T-16/T-17/T-18. Detail ada di
 [docs/handoff/c3-a.md](docs/handoff/c3-a.md).
 
+C3-B selesai di branch `slot/c3-b-dhea`: Feast online/offline sources,
+point-in-time parity, feature-age lookup + metrik `bmip_feature_age_seconds`,
+drift report ke `serving.drift_metrics`, drift-trigger retraining otomatis,
+promotion/archive logic, dan E3 per-symbol comparison. Detail dan evidence ada
+di [docs/handoff/c3-b.md](docs/handoff/c3-b.md).
+
 Dashboard v2 memakai delapan tab: Ringkasan, Market, Volatilitas, Korelasi,
 Sentimen, Kualitas, Katalog, dan Lineage. Tab Korelasi memakai return/volatilitas
 lima symbol dan menampilkan jumlah jam sampel; tidak ada klaim kausalitas.
@@ -229,6 +235,15 @@ Respons memuat `meta.freshness` (`ok`/`warn`/`stale`/`unknown`) dan header
 `BMIP_AS_OF` mengaktifkan jam replay yang selalu dilaporkan sebagai
 `clock: replay`, bukan waktu dinding.
 
+C3-C selesai di branch `slot/c3-c-vio` (base `slot/c3-b-dhea`): profil
+`n1`..`n4`, ACL final, katalog lima view dengan `tsvector` + `pg_trgm`,
+governance workflow, lifecycle Iceberg, dan hosting docs. Loki/Promtail sudah
+berjalan, Prefect `compact_iceberg` sudah terdaftar, dan ACL Tailscale sudah
+diuji live: `tag:bmip-user` boleh ke `tag:bmip-n1:443`, tetapi ditolak ke
+8000/5432. Evidence ada di
+[evidence/security/tailscale-status_20261129T121252Z.json](evidence/security/tailscale-status_20261129T121252Z.json)
+dan [docs/handoff/c3-c.md](docs/handoff/c3-c.md).
+
 ## Model branch
 
 | Branch | Fungsi |
@@ -244,6 +259,8 @@ Respons memuat `meta.freshness` (`ok`/`warn`/`stale`/`unknown`) dan header
 | `slot/w2-c-anin` | Pekerjaan W2-C |
 | `slot/w2-d-lois` | Pekerjaan W2-D |
 | `slot/c3-a-anin` | Pekerjaan C3-A |
+| `slot/c3-b-dhea` | Pekerjaan C3-B |
+| `slot/c3-c-vio` | Pekerjaan C3-C |
 | `fix/w2-closeout` | Perbaikan evidence, gitleaks, dan dokumentasi 5 symbol |
 
 Alur: branch slot -> PR ke `dev` (review minimal 1 orang) -> PR `dev` ke `main` saat

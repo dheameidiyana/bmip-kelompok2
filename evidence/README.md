@@ -43,6 +43,40 @@ W1-C menambahkan:
   14:00-17:00 UTC, plus dua post fixture W1-A.
 - Tag `w1-c-ok` menunjuk commit final W1-C setelah evidence di-commit.
 
+C3-D menambahkan:
+
+- Branch: `slot/c3-d-lois`, basis `slot/c3-c-vio` (`07429ef`).
+- Commit awal close-out: `5cc2b6c` (recovered verification logs dan alert
+  deliveries) dan `66e1028` (W2-D recap deck).
+- Commit kode/evidence final: close-out 2026-11-30 on `dev` (T-42 matrix,
+  cold cache, gitleaks fix, MLflow 3.18 compatibility).
+- Tanggal mulai: 2026-11-28; evidence diverifikasi ulang 2026-11-30.
+- Baseline Phase 0 dijalankan dari branch ini; seluruh evidence C3-D ditambahkan
+  sebagai file baru tanpa mengubah evidence W2/C3 yang sudah ditandatangani.
+
+| ID | Area | File | Status | Catatan |
+| --- | --- | --- | --- | --- |
+| CP1 | deploy | `deploy/health_20261128T0045_b1b5dce.md` | PASS | dev stack: traefik, redpanda, postgres-core, minio, lakekeeper, api, api-2, dashboard |
+| DQ-01..DQ-08 | dq | `dq/dq_report_c3d_20261128T004354Z.json` | PASS | 8/8 kasus sesuai harapan; baseline 7 suite hijau; 7 critical diblokir, 1 warning lanjut |
+| DQ-01..DQ-08 | dq | `dq/DQ-01_20261128T004354Z.json` .. `dq/DQ-08_20261128T004354Z.json` | PASS | satu file per kasus: mutasi, rule, status, gate, quarantine action |
+| QUARANTINE | dq | `dq/quarantine_c3d_20261128T004354Z.jsonl` | PASS | record DQ-01 (schema), DQ-03 (ohlc), DQ-05 (label leakage) |
+| DQ-RUNNER | scripts | `scripts/c3d_dq_matrix.py` | PASS | runner deterministik untuk fixtures dan evidence; tidak menimpa `dq_report.json` W1-D |
+| T-01..T-42 | tests | `tests/C3D_sweep_20261128T005958Z.json` | 41 PASS, 1 PARTIAL | sweep 2026-11-28; T-42 ditutup 2026-11-30 dengan closeout matrix |
+| T-42 | benchmark | `benchmark/matrix_c3d_20261128T005603Z.csv`, `benchmark/closeout_20261130T0715/matrix.csv` | PASS | B1-B4 + throughput PASS; rerun 2026-11-30: DQ 41 s, training 46 s, inference 100/100 `ok`, API PASS |
+| T-42-COLD | benchmark | `benchmark/cold-cache_20261130T071931Z.json` | PASS | restart 12,4 s; latest 29 ms cold vs 31 ms p50 warm; range 95 ms vs 106 ms; OS page cache tidak di-flush |
+| SECRETS | security | `security/gitleaks.txt` | PASS | rerun 2026-11-30; allowlist false positive `dilengkapi:`; 0 findings |
+| MLFLOW | ml | `scripts/w2a_train.py`, `deploy/compose.ml.yml` | PASS | MLflow 3.18: `skops_trusted_types` + `MLFLOW_ALLOW_MODEL_CODE_EXECUTION=true`; champion load dan inference `ok` |
+| FAULT-01..10 | recovery | `recovery/rto.csv`, `faults/C3D_*` | 8 PASS, 2 PARTIAL | 10 skenario ARCHITECTURE 20.3; disk fill dilewati, N2 disimulasikan lewat MLflow |
+| PREFECT | deploy | `deploy/prefect-deploy_20261128T033528Z_53fe04a.json` | PASS | `compact_iceberg` terdaftar, schedule aktif 01:00 UTC |
+| DOCS | deploy | `deploy/docs-route-c3d_20261128T034436Z.json` | PASS | `docs.bmip.local` 200 via Traefik; `/gx/` dan `/dbt/` 200 |
+| SCREENSHOTS | deploy | `deploy/*-c3d_20261128T034206Z.png` | PASS | catalog 11 dataset, docs index, dashboard tidak kosong |
+| GX-DOCS | dq | `dq/gx-docs-decision-c3d_20261128T034406Z.md` | PASS (decision) | static GX renderer dipertahankan; official GX tidak diklaim |
+| RETENTION | storage | `storage/retention-decision-c3d_20261128T034406Z.md` | PASS (decision) | production retention tetap dry-run |
+| LOKI | logs | `logs/loki_20261128T035618Z.json` | PASS | label + 13 baris stream-processor dengan `run_id` |
+| TAILSCALE | security | `security/tailscale-status_20261129T121252Z.json` | PASS | N1 + Nixia bertag; 443 allow, 8000/5432 deny |
+| T-25 | deploy | `deploy/clean-clone-final_20261129T200208Z.md` | PASS (deviasi) | clone bersih, volume baru `bmip-t25-c3d`, replay 2 jam, dashboard/catalog/docs, doctor PASS |
+| REHEARSAL | deploy | `deploy/rehearsal_20261128T015340Z.md` | PASS with gaps | 15 menit; gap: champion kosong; catalog UI 8502 sekarang sudah dibuktikan hidup oleh screenshot T-25 |
+
 ## Indeks
 
 | ID | Area | File | Status | Catatan |
@@ -252,3 +286,71 @@ Python 3.11.9, Traefik 3.7.18, Toxiproxy 2.12.0, Trivy 0.76.2.
 | DASH | dashboard | `dashboard/w3_*.png` | PASS | 8 tab + korelasi 5 symbol |
 | DATA | ml | `ml/backfill_20261125T050308Z.json` | PASS | 108.000 bar, 15 hari, 5 symbol |
 
+
+### C3-B
+
+Environment: branch `slot/c3-b-dhea`, base `c3-a-ok` (`c8e362b`). Feast 0.68.0,
+PostgreSQL online store, MLflow 3.18.0, Prefect 3.9.x. T-20/T-21 rerun and
+synthetic drift evidence added 2026-11-27.
+
+| ID | Area | File | Status | Catatan |
+| --- | --- | --- | --- | --- |
+| CP1 | ml | `ml/feast-apply_20261125T143300Z.json` | PASS | 3 feature views, materialized, online probe ~3.8 ms |
+| CP2 | ml | `ml/pit-parity_20261125T143348Z.json` | PASS | 7.190 rows, identical feature hash |
+| CP2 | ml | `ml/feature-age_20261125T143446Z.json` | PASS | 5 symbols, 3.600 s at replay as-of |
+| CP3 | ml | `ml/drift_20261125T143419Z.json` | PASS | PSI + KS + rolling MAE persisted, trigger required |
+| CP3 | ml | `ml/promotion_20261125T143430Z.json` | PASS | controlled accept/archive and reject paths |
+| CP2 | ml | `ml/feature-age_20261126T230427Z.json` | PASS | feast source, 5 symbols, 3.600 s |
+| CP3 | ml | `ml/drift_20261126T222406Z.json` | PASS | trigger_required true (PSI rv_60m 1.45) |
+| CP3 | ml | `ml/train_20261126T223855Z.json` | PASS | retrain run; challenger rejected |
+| CP3 | ml | `ml/retrain-schedule_20261127T060822Z.png` | PASS | weekly Sunday 02:00 schedule + retrain run |
+| CP3 | ml | `ml/drift-trigger_20261127T061011Z.png` | PASS | drift triggers train (early bug run, fixed) |
+| DRIFT | dashboard | `dashboard/w3_drift.png` | PASS | Grafana BMIP - Drift panels |
+| E3 | ml | `ml/per-symbol_20261125T143428Z.json` | PASS | pooled wins MAE; comparison-only |
+| E3 | ml | `ml/inference-compare_20261125T143428Z.csv` | PASS | latest per-symbol inference comparison |
+| E3 | ml | `ml/inference-compare_20261125T143428Z.png` | PASS | inference bar chart |
+| SUM | experiments | `experiments/E3_vs_pooled.md` | PASS | pooled vs per-symbol table |
+| CP1 | ml | `ml/feast-apply_20261126T165830Z.txt` | PASS | feast apply + materialize; online read 35 ms |
+| CP1 | ml | `ml/online-latency_20261126T165830Z.txt` | PASS | online latency 35.06 ms < 50 ms |
+| CP2 | ml | `ml/feature-age_20261126T230427Z.png` | PASS | 5 symbols, 3600 s < 7200 s |
+| CP3 | ml | `ml/T20.txt` | PASS | rerun 2026-11-27; delta 0.00000000% |
+| CP3 | ml | `ml/T21.json` | PASS | rerun 2026-11-27; challenger v9 rejected, champion v2 |
+| CP3 | ml | `ml/drift-synthetic_20261127T040246Z.json` | PASS | synthetic drift; trigger_required true; PSI ~8 |
+| BATCH | ml | `ml/predictions_20261118T093616Z.json` | PASS | stale age 120962 s > 7200 s rejected (`status=error`) |
+
+### C3-C
+
+Environment: branch `slot/c3-c-vio`, base `slot/c3-b-dhea` (`eedb5ee`).
+Windows 11 / Docker Desktop 29.7.2, Python 3.11.9, PyIceberg 0.12.0,
+Streamlit 1.67.0, dbt 1.12.7.
+
+| ID | Area | File | Status | Catatan |
+| --- | --- | --- | --- | --- |
+| CP1 | deploy | `deploy/compose-3node.yml` | PASS | `docker compose config` 3 node |
+| CP1 | deploy | `deploy/compose-4node.yml` | PASS | `docker compose config` 4 node |
+| CP1 | deploy | `deploy/nodes_20261127T164629Z.json` | PASS | placement + four node configs |
+| CP1 | deploy | `deploy/two-node-live_20261127T165614Z.json` | PASS | N1+N2 services live; N1 host-port proxy gap recorded |
+| CP1 | security | `security/tailscale-acl_20261129T121152Z.json`, `security/tailscale-status_20261129T121252Z.json` | PASS | offline + live: 443 allow, 8000/5432 deny |
+| CP1 | logs | `logs/loki_20261128T035618Z.json` | PASS | Loki/Promtail runtime; labels + 13 stream-processor `run_id` lines |
+| CP1 | e2e | `e2e/SMOKE-W1A_20261127T1833_8d1f7c3.txt` | PASS | health + replay + bronze + ledger + idempotence |
+| CP2 | catalog | `catalog/migration_20261127T121956Z.json` | PASS | pg_trgm + tsvector + governance columns |
+| CP2 | catalog | `catalog/governance_20261127T123615Z.json` | PASS | register/change/deprecate/delete + audit |
+| CP2 | catalog | `catalog/metadata-test_20261127T123931Z.txt` | PASS | 11 datasets, serving parity |
+| CP2 | catalog | `catalog/search_20261127T124116Z.txt` | PASS | 5 search queries, 11 datasets |
+| CP2 | catalog | `catalog/views_20261127T124116Z.json` | PASS | five views, quality pass |
+| CP3 | deploy | `deploy/docs-hosting_20261127T132119Z.json` | PASS | nginx 8089 + dbt/GX HTTP 200 |
+| CP3 | deploy | `deploy/docs-hosting_20261127T185821Z.json` | PASS | 9 keys uploaded to `s3://docs/` |
+| CP3 | storage | `storage/compaction_20261127T155958Z.json`, `storage/retention_20261127T155958Z.txt` | PASS | 3 gold tables, fixture retention 3 -> 2 |
+| CP3 | storage | `storage/orphans_20261127T195321Z.json`, `storage/orphans_20261127T195612Z.json` | PASS | 103 + 3 orphan files removed; 0 remaining |
+| CP3 | storage | `storage/prefect-compact-iceberg_20261127T185626Z.json` | PASS | flow Completed with compact + expiry + fixture |
+| DOC | docs | `../docs/data-dictionary.md` | PASS | 11 dataset, live schemas |
+
+Loki/Promtail runtime evidence is now complete: the images were pulled,
+`make c3c-loki` passed, and the evidence records 13 stream-processor lines with
+`run_id` (`logs/loki_20261128T035618Z.json`).
+
+The live Tailscale ACL check is also complete. `nixia` is tagged
+`tag:bmip-user`, the laptop is tagged `tag:bmip-n1`, and the live test allows
+443 while denying 8000 and 5432
+(`security/tailscale-status_20261129T121252Z.json`). Catalog/docs PNG
+screenshots were captured in C3-D (`deploy/*-c3d_20261128T034206Z.png`).

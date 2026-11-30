@@ -1,0 +1,70 @@
+{
+  "id": "C3D-FAULT-MINIO",
+  "scenario": "minio",
+  "fault": "kill MinIO",
+  "started_at": "2026-11-28T01:07:45Z",
+  "commit": "b1b5dce",
+  "command": "python scripts/w2d_faults.py --only minio",
+  "owner": "lois",
+  "status": "PASS",
+  "timeline": [
+    {
+      "at": "2026-11-28T01:07:47Z",
+      "step": "minio stopped"
+    },
+    {
+      "at": "2026-11-28T01:07:55Z",
+      "step": "stale fallback"
+    },
+    {
+      "at": "2026-11-28T01:08:17Z",
+      "step": "minio started"
+    },
+    {
+      "at": "2026-11-28T01:08:24Z",
+      "step": "minio healthy"
+    },
+    {
+      "at": "2026-11-28T01:08:28Z",
+      "step": "api recovered"
+    }
+  ],
+  "detected_at": "2026-11-28T01:07:55Z",
+  "recovered_at": "2026-11-28T01:08:28Z",
+  "rto_seconds": 41.05,
+  "detail": {
+    "fallback_checks": [
+      {
+        "path": "/v1/market/volatility/range",
+        "status": 200,
+        "x_data_stale": "true",
+        "x_data_source": "serving",
+        "meta_source": "serving",
+        "rows": 5,
+        "elapsed_seconds": 7.078,
+        "pass": true
+      },
+      {
+        "path": "/v1/sentiment/hourly",
+        "status": 200,
+        "x_data_stale": "true",
+        "x_data_source": "serving",
+        "meta_source": "serving",
+        "rows": 5,
+        "elapsed_seconds": 7.141,
+        "pass": true
+      },
+      {
+        "path": "/v1/market/ohlc",
+        "status": 200,
+        "x_data_stale": "true",
+        "x_data_source": "serving",
+        "meta_source": "serving",
+        "rows": 5,
+        "elapsed_seconds": 7.062,
+        "pass": true
+      }
+    ]
+  },
+  "evidence": "evidence/faults/C3D_minio_20261128T010828Z.json"
+}
