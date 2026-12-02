@@ -35,9 +35,11 @@ values.
 .\scripts\make.ps1 node4-up
 ```
 
-N1 includes a one-shot MinIO/Lakekeeper bootstrap. N3 needs the `governance`
-and `docs` profiles; the Make target passes them. N4 starts Loki and Promtail
-through the `loki` profile.
+N1 includes a one-shot MinIO/Lakekeeper bootstrap. N2 loads
+`deploy/compose.ml.yml` before `deploy/compose.node2.yml`; the order matters so
+the node overlay can remove the local MinIO dependency from MLflow. N3 needs
+the `governance` and `docs` profiles; the Make target passes them. N4 starts
+Loki and Promtail through the `loki` profile.
 
 Tailscale tags: `tag:bmip-n1` … `tag:bmip-n4`; users are `tag:bmip-user`.
 

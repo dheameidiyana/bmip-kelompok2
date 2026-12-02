@@ -54,6 +54,28 @@ services:
     cpus: 1.00
     environment:
       MARQUEZ_URL: http://${BMIP_N3_HOST}:${BMIP_MARQUEZ_PORT:-5002}
+      # N2 owns MLflow, Postgres ML, and the Feast online store. Keep the API
+      # on N1 free of the compose.ml services: it only needs these addresses.
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      MLFLOW_ALLOW_MODEL_CODE_EXECUTION: "true"
+      ML_FEATURE_CACHE: /app/data/ml/latest_features.json
+      FEATURE_SOURCE: ${FEATURE_SOURCE:-feast}
+      FEAST_REPO_PATH: /app/feature_repo
+      FEAST_OFFLINE_PATH: /app/data/feast/offline.parquet
+      FEAST_REGISTRY_PATH: /app/data/feast/registry.db
+      FEAST_POSTGRES_HOST: postgres-ml
+      FEAST_POSTGRES_PORT: "5432"
+      FEAST_POSTGRES_DATABASE: feast
+      FEAST_POSTGRES_SCHEMA: public
+      FEAST_POSTGRES_USER: ${PREFECT_DB_USER:-prefect}
+      FEAST_POSTGRES_PASSWORD: ${PREFECT_DB_PASSWORD:?set PREFECT_DB_PASSWORD in .env}
+    volumes:
+      - ../data/ml:/app/data/ml:ro
+      - ../data/feast:/app/data/feast:ro
+    extra_hosts:
+      - "mlflow:${BMIP_N2_HOST}"
+      - "postgres-ml:${BMIP_N2_HOST}"
 
   cadvisor:
     mem_limit: 256m

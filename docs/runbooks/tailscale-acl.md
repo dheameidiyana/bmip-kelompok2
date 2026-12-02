@@ -28,7 +28,11 @@ Tag each device in the Tailscale admin console:
 | n4 | n1 | 8000, 5432, 8080, 9000, 9101, 9644 |
 | n4 | n2 | 8000, 5432, 8080 |
 | n4 | n3 | 5432, 8080 |
-| n1/n2/n3 | n4 | 3100, 9091 |
+| n1 | n4 | 3000, 3100, 9090, 9091 |
+| n2/n3 | n4 | 3100, 9091 |
+
+N1 needs `3000` and `9090` because Traefik on N1 proxies the Grafana and
+Prometheus host routes to N4. Without those ports the UI routes return 502.
 
 Everything else is denied.
 

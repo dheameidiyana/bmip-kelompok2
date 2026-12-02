@@ -58,14 +58,14 @@ services:
           --backend-store-uri "postgresql://${PREFECT_DB_USER:-prefect}:${PREFECT_DB_PASSWORD}@postgres-ml:5432/mlflow" \
           --serve-artifacts \
           --artifacts-destination "s3://artifacts/mlflow" \
-          --allowed-hosts "mlflow:5000,localhost:5000,127.0.0.1:5000,mlflow,localhost"
+          --allowed-hosts "mlflow:5000,mlflow.bmip.local,mlflow.bmip.local:5000,localhost:5000,127.0.0.1:5000,mlflow,localhost"
     environment:
       MLFLOW_S3_ENDPOINT_URL: http://minio:9000
       AWS_ACCESS_KEY_ID: ${MINIO_SVC_ML_ACCESS_KEY:-svc-ml}
       AWS_SECRET_ACCESS_KEY: ${MINIO_SVC_ML_SECRET_KEY:?set MINIO_SVC_ML_SECRET_KEY in .env}
       AWS_DEFAULT_REGION: ${MINIO_S3_REGION:-local}
     ports:
-      - "5000:5000"
+      - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_MLFLOW_PORT:-5000}:5000"
     networks:
       - data
       - edge

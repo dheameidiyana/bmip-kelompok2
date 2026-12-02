@@ -14,6 +14,17 @@ services:
     environment:
       PREFECT_UI_API_URL: http://${BMIP_N2_HOST}:${BMIP_PREFECT_PORT:-4200}/api
 
+  mlflow:
+    # MinIO lives on N1 and is not part of the N2 compose project. Override the
+    # compose.ml dependency list so N2 never waits for a local MinIO service.
+    depends_on: !override
+      postgres-ml:
+        condition: service_healthy
+      mlflow-db-init:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "minio:${BMIP_N1_HOST}"
+
   api-2:
     # postgres-core, minio, and lakekeeper live on N1; a node-local compose
     # project must not require them at start. The API retries its reads.

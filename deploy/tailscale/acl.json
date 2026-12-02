@@ -54,7 +54,12 @@
     },
     {
       "action": "accept",
-      "src": ["tag:bmip-n1", "tag:bmip-n2", "tag:bmip-n3"],
+      "src": ["tag:bmip-n1"],
+      "dst": ["tag:bmip-n4:3000,3100,9090,9091"]
+    },
+    {
+      "action": "accept",
+      "src": ["tag:bmip-n2", "tag:bmip-n3"],
       "dst": ["tag:bmip-n4:3100,9091"]
     }
   ]

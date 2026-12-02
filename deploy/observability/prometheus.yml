@@ -25,14 +25,25 @@ scrape_configs:
         labels:
           service: api
           layer: serving
+          replica: api-1
 
-  # The stream processor runs on the host (`make stream`), so Prometheus
-  # reaches it through the Docker host gateway. The target is DOWN whenever the
-  # processor is not running; BmipStreamDown says so instead of hiding it.
+  - job_name: api-2
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["api-2:8000"]
+        labels:
+          service: api
+          layer: serving
+          replica: api-2
+
+  # The stream processor runs on N1 (`make stream`). On the dev stack it is on
+  # the Docker host; on N4 the node overlay maps `stream-processor` to N1.
+  # The target is DOWN whenever the processor is not running; BmipStreamDown
+  # says so instead of hiding it.
   - job_name: stream
     metrics_path: /metrics
     static_configs:
-      - targets: ["host.docker.internal:9101"]
+      - targets: ["stream-processor:9101"]
         labels:
           service: stream-processor
           layer: silver

@@ -14,6 +14,7 @@ services:
       - "postgres-gov:${BMIP_N3_HOST}"
       - "redpanda:${BMIP_N1_HOST}"
       - "minio:${BMIP_N1_HOST}"
+      - "stream-processor:${BMIP_N1_HOST}"
 
   alertmanager:
     ports:

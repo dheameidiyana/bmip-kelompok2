@@ -30,6 +30,7 @@ load_dotenv(ROOT / ".env")
 
 NODE_FILES = [ROOT / "deploy" / f"compose.node{n}.yml" for n in (1, 2, 3, 4)]
 BASE = ROOT / "deploy" / "compose.base.yml"
+ML = ROOT / "deploy" / "compose.ml.yml"
 ENV_FILES = [ROOT / ".env", ROOT / "deploy" / "env" / "node1.env"]
 ALL_PROFILES = [
     "--profile",
@@ -81,7 +82,7 @@ def _compose(
     command = ["docker", "compose", "--env-file", str(ROOT / ".env")]
     for env_file in ENV_FILES[1:]:
         command += ["--env-file", str(env_file)]
-    for path in [BASE, *files]:
+    for path in [BASE, ML, *files]:
         command += ["-f", str(path)]
     command += profiles
     return command
@@ -169,7 +170,10 @@ def static() -> dict[str, Any]:
         command = ["docker", "compose"]
         for env_file in env_files:
             command += ["--env-file", str(env_file)]
-        command += ["-f", str(BASE), "-f", str(NODE_FILES[index - 1])]
+        command += ["-f", str(BASE)]
+        if name == "node2":
+            command += ["-f", str(ML)]
+        command += ["-f", str(NODE_FILES[index - 1])]
         command += node_profiles[name]
         quiet = subprocess.run(
             [*command, "config", "--quiet"],
