@@ -5,8 +5,8 @@ port-level least privilege: only the ports in the file are allowed.
 
 ## Tags
 
-Tag each device in the Tailscale admin console. As of 2026-12-02, N1, N3, and
-N4 are tagged and have key expiry disabled; N2 is still pending:
+Tag each device in the Tailscale admin console. As of 2026-12-02, all four
+nodes are tagged and have key expiry disabled:
 
 | Tag | Device |
 | --- | --- |
@@ -52,8 +52,8 @@ Writes `evidence/security/tailscale-acl_<ts>.json` with:
 
 ## Live test (C3-D)
 
-The tailnet is now up: N1, N3, and N4 are tagged. N2 is absent from the
-tailnet, so tests that need N2 stay blocked. From a `tag:bmip-user` device run:
+The tailnet is now up and all four nodes are tagged. N2 is online, but its
+application stack is not fully running yet. From a `tag:bmip-user` device run:
 
 ```powershell
 tailscale status

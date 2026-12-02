@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fase 0 selesai; Fase 1 sebagian (N1/N3/N4 siap, N2 absen); Fase 2 config selesai, firewall/hosts pending |
+| Status | Fase 0 selesai; Fase 1 selesai (tailnet); Fase 2 config selesai, firewall/hosts pending; Fase 3 blocked |
 | Branch | `feat/four-node-tailnet` |
 | Base | `dev` (`0bf5a53`) |
 | Tanggal | 2026-12-02 |
@@ -19,24 +19,26 @@ bukan membuat storage HA.
 | Node | Peran | Device | IP | Status | Layanan |
 | --- | --- | --- | --- | --- | --- |
 | N1 | edge, storage, query | `ANIN` / `bmip-n1` | `100.104.169.88` | online | Traefik, API, Postgres core, MinIO, Lakekeeper, Redpanda |
-| N2 | processing, ML | `vioouw` / `bmip-n2` | `100.104.204.42` (last known) | absen dari tailnet; tag belum | API-2, Postgres ML, MLflow, Prefect |
+| N2 | processing, ML | `vioouw` / `bmip-n2` | `100.104.204.42` | online via DERP(sin); tagged | API-2, Postgres ML, MLflow, Prefect |
 | N3 | governance, UI, docs | `DESKTOP-IKTCBU6` / `bmip-n3` | `100.95.187.46` | online via DERP(sin) | Dashboard, catalog, Postgres gov, Marquez, docs |
 | N4 | observability, security | `LAPTOP-SCCD4168` / `bmip-n4` | `100.82.255.109` | online via DERP(sin) | Prometheus, Grafana, Loki, Alertmanager, exporter |
 
-Keempat device sudah join dan rename per 2026-12-02. IP di atas adalah hasil
-`tailscale status`, bukan tebakan. Nilai `100.64.0.11`-`100.64.0.14` di repo
-masih placeholder dan baru diganti di Fase 2. Perhatikan N4 memakai
-`100.82.255.109`, di luar rentang placeholder.
+Keempat device sudah join, rename, dan bertag per 2026-12-02. IP di atas adalah
+hasil `tailscale status`, bukan tebakan. Placeholder `100.64.0.11`-`100.64.0.14`
+sudah diganti di Fase 2. Perhatikan N4 memakai `100.82.255.109`, di luar
+rentang placeholder lama.
 
 Status per 2026-12-02:
 
-- N1, N3, N4 sudah bertag dan key expiry-nya disabled.
-- N2 `vioouw` tidak muncul di `tailscale status` dari N1. `tailscale ping
-  bmip-n2` gagal dengan `no such host` dan tidak ada record MagicDNS. Di admin
-  console device terlihat connected tetapi belum bertag, jadi kemungkinan
-  device berada di tailnet lain atau screenshot-nya sudah basi.
-- N3 dan N4 hanya reachable lewat DERP(sin), belum direct. N4 sekitar 310 ms
-  sampai 1,8 s; cukup untuk scrape 15 detik, tidak untuk Postgres lintas node.
+- N1, N2, N3, N4 sudah bertag dan key expiry-nya disabled.
+- `tailscale ping` ke N2, N3, dan N4 berhasil. Semua lewat DERP(sin), belum ada
+  jalur direct. N2 sekitar 55-60 ms; N4 sekitar 310 ms sampai 1,8 s.
+- Container di N1 bisa ping N2, N3, dan N4.
+- Port 5432 N2 terbuka, tetapi kredensial `prefect`/`postgres`/`bmip` dari
+  `.env` repo ditolak. Port 8000, 5000, dan 4200 N2 tertutup. Artinya stack N2
+  belum lengkap atau `.env` di N2 berbeda.
+- N3 dan N4 belum menjalankan stack aplikasi; port 8501/8502/9090/3000 masih
+  tertutup.
 - ACL live test belum dijalankan. Screenshot admin baru menunjukkan
   `tagOwners`; belum ada bukti seluruh aturan ACL tersimpan.
 
@@ -113,12 +115,9 @@ Keempat device sudah join dan memakai nama yang benar:
 | N3 | `bmip-n3` | `100.95.187.46` |
 | N4 | `bmip-n4` | `100.82.255.109` |
 
-Status: N1, N3, dan N4 sudah bertag serta key expiry-nya disabled. Yang masih
-harus dilakukan:
-
-1. Pastikan N2 login ke tailnet `tail73910b.ts.net`, bukan tailnet lain.
-2. Beri N2 tag `tag:bmip-n2` setelah device benar-benar terlihat dari N1.
-3. Pastikan ACL sudah disimpan, bukan hanya `tagOwners` yang terlihat di editor.
+Status: keempat device sudah bertag dan key expiry-nya disabled. Yang masih
+harus dipastikan hanya ACL benar-benar tersimpan, bukan sekadar `tagOwners`
+yang terlihat di editor.
 
 Tag tidak bisa hanya di-rename. Pasang lewat admin console atau ulangi
 `tailscale up` dengan auth key bertag:
@@ -127,9 +126,7 @@ Tag tidak bisa hanya di-rename. Pasang lewat admin console atau ulangi
 tailscale up --auth-key=tskey-auth-... --hostname=bmip-n1 --advertise-tags=tag:bmip-n1
 ```
 
-Auth key tidak boleh di-commit. Khusus N2, admin console menampilkan expiry
-disabled, tetapi device tidak terlihat dari N1. Vio harus login ulang dan
-memastikan tailnet-nya `tail73910b.ts.net` sebelum tag dipasang.
+Auth key tidak boleh di-commit.
 
 ### 1.3 Catat alamat (SELESAI)
 
@@ -166,11 +163,15 @@ Test-NetConnection 100.95.187.46 -Port 8501
 Test-NetConnection 100.82.255.109 -Port 3000
 ```
 
-Catatan 2026-12-02: `tailscale ping bmip-n2` gagal karena device tidak ada di
-tailnet; ini expected sampai Vio login ulang. `tailscale ping bmip-n3` dan
-`bmip-n4` berhasil, tetapi hanya lewat DERP(sin). N4 sekitar 310 ms sampai
-1,8 s; masih cukup untuk scrape Prometheus 15 detik, tetapi jangan menaruh
-koneksi Postgres lintas N1-N4 di jalur itu.
+Catatan 2026-12-02: `tailscale ping` ke N2, N3, dan N4 berhasil, dan container
+di N1 juga bisa ping ketiganya. Semua jalur masih lewat DERP(sin), belum
+direct. N2 sekitar 55-60 ms; N4 sekitar 310 ms sampai 1,8 s. Masih cukup untuk
+scrape Prometheus 15 detik, tetapi jangan menaruh koneksi Postgres lintas
+N1-N4 di jalur itu.
+
+Port aplikasi belum bisa dipakai sebagai gate karena stack belum lengkap:
+N2 `8000/5000/4200` tertutup (hanya `5432` terbuka), N3 `8501/8502` dan N4
+`9090/3000` tertutup.
 
 Dari perangkat `tag:bmip-user`:
 
@@ -321,7 +322,17 @@ sebelum split.
 
 ### 3.1 Restore N2
 
-Setelah `postgres-ml` sehat:
+Prasyarat 2026-12-02: port 5432 N2 terbuka, tetapi kredensial `prefect`,
+`postgres`, `bmip`, dan `marquez` dari `.env` repo semuanya ditolak. Samakan
+`.env` di N2 dengan `.env` repo (jangan jalankan `make secrets` di N2), lalu
+pastikan koneksi ini berhasil sebelum restore:
+
+```powershell
+docker run --rm -e PGPASSWORD=<PREFECT_DB_PASSWORD> postgres:16.15-alpine `
+  psql -h 100.104.204.42 -U prefect -d postgres -tAc "select 1"
+```
+
+Setelah `postgres-ml` sehat dan kredensial cocok:
 
 ```powershell
 docker cp backups/mlflow.dump bmip-postgres-ml-1:/tmp/mlflow.dump
@@ -494,7 +505,7 @@ Kalau cross-node gagal:
 ## Definisi selesai
 
 - [x] Empat device join dan rename menjadi `bmip-n1`-`bmip-n4`.
-- [ ] Empat device online, bertag, key expiry disabled (N1/N3/N4 selesai; N2 absen).
+- [x] Empat device online, bertag, key expiry disabled.
 - [x] IP aktual mengisi seluruh `deploy/env/node*.env` dan `services.yaml`.
 - [x] `node1`-`node4` config valid.
 - [x] `c3c_nodes.py` PASS dan `c3c_acl.py` offline PASS (2026-12-02).
@@ -507,11 +518,12 @@ Kalau cross-node gagal:
 
 ## Keputusan yang masih terbuka
 
-1. Kapan N2 (`vioouw`) login ulang dan masuk ke tailnet `tail73910b.ts.net`?
-   Saat ini device tidak terlihat dari N1, jadi IP `100.104.204.42` masih
-   last known dan harus dicek ulang.
-2. Apakah RAM/disk N3 (`DESKTOP-IKTCBU6`) dan N4 (`LAPTOP-SCCD4168`) cukup
+1. Mengapa kredensial Postgres N2 ditolak oleh `.env` repo? Kemungkinan N2
+   memakai `.env` hasil `make secrets` sendiri. Samakan `.env` sebelum restore.
+2. Kapan stack N2 lengkap? Saat ini hanya port 5432 yang terbuka; API-2,
+   MLflow, dan Prefect belum jalan.
+3. Apakah RAM/disk N3 (`DESKTOP-IKTCBU6`) dan N4 (`LAPTOP-SCCD4168`) cukup
    untuk perannya? Minimal 16 GB; N1 disarankan 32 GB.
-3. Apakah histori MLflow/Feast/Prefect/Marquez wajib dibawa?
-4. Apakah ada perangkat kelima untuk `tag:bmip-user`, atau demo cukup dari
+4. Apakah histori MLflow/Feast/Prefect/Marquez wajib dibawa?
+5. Apakah ada perangkat kelima untuk `tag:bmip-user`, atau demo cukup dari
    laptop N3?
