@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fase 0 selesai; Fase 1-6 belum dijalankan |
+| Status | Fase 0 selesai; Fase 1 sebagian (N1/N3/N4 siap, N2 absen); Fase 2 config selesai, firewall/hosts pending |
 | Branch | `feat/four-node-tailnet` |
 | Base | `dev` (`0bf5a53`) |
 | Tanggal | 2026-12-02 |
@@ -16,16 +16,29 @@ bukan membuat storage HA.
 
 ## Topologi target
 
-| Node | Peran | Device | IP aktual | Layanan |
-| --- | --- | --- | --- | --- |
-| N1 | edge, storage, query | `ANIN` | `100.104.169.88` | Traefik, API, Postgres core, MinIO, Lakekeeper, Redpanda |
-| N2 | processing, ML | `vioouw` | `100.104.204.42` | API-2, Postgres ML, MLflow, Prefect |
-| N3 | governance, UI, docs | TBD | TBD | Dashboard, catalog, Postgres gov, Marquez, docs |
-| N4 | observability, security | TBD | TBD | Prometheus, Grafana, Loki, Alertmanager, exporter |
+| Node | Peran | Device | IP | Status | Layanan |
+| --- | --- | --- | --- | --- | --- |
+| N1 | edge, storage, query | `ANIN` / `bmip-n1` | `100.104.169.88` | online | Traefik, API, Postgres core, MinIO, Lakekeeper, Redpanda |
+| N2 | processing, ML | `vioouw` / `bmip-n2` | `100.104.204.42` (last known) | absen dari tailnet; tag belum | API-2, Postgres ML, MLflow, Prefect |
+| N3 | governance, UI, docs | `DESKTOP-IKTCBU6` / `bmip-n3` | `100.95.187.46` | online via DERP(sin) | Dashboard, catalog, Postgres gov, Marquez, docs |
+| N4 | observability, security | `LAPTOP-SCCD4168` / `bmip-n4` | `100.82.255.109` | online via DERP(sin) | Prometheus, Grafana, Loki, Alertmanager, exporter |
 
-IP Tailscale tidak bisa dipilih. Nilai `100.64.0.11`-`100.64.0.14` di repo
-adalah placeholder dan harus diganti dengan hasil `tailscale ip -4` setelah
-keempat laptop join.
+Keempat device sudah join dan rename per 2026-12-02. IP di atas adalah hasil
+`tailscale status`, bukan tebakan. Nilai `100.64.0.11`-`100.64.0.14` di repo
+masih placeholder dan baru diganti di Fase 2. Perhatikan N4 memakai
+`100.82.255.109`, di luar rentang placeholder.
+
+Status per 2026-12-02:
+
+- N1, N3, N4 sudah bertag dan key expiry-nya disabled.
+- N2 `vioouw` tidak muncul di `tailscale status` dari N1. `tailscale ping
+  bmip-n2` gagal dengan `no such host` dan tidak ada record MagicDNS. Di admin
+  console device terlihat connected tetapi belum bertag, jadi kemungkinan
+  device berada di tailnet lain atau screenshot-nya sudah basi.
+- N3 dan N4 hanya reachable lewat DERP(sin), belum direct. N4 sekitar 310 ms
+  sampai 1,8 s; cukup untuk scrape 15 detik, tidak untuk Postgres lintas node.
+- ACL live test belum dijalankan. Screenshot admin baru menunjukkan
+  `tagOwners`; belum ada bukti seluruh aturan ACL tersimpan.
 
 ## Fase 0 - Freeze dan backup (SELESAI)
 
@@ -89,37 +102,45 @@ Catat untuk setiap laptop:
 
 Minimal 16 GB RAM per laptop. N1 disarankan 32 GB.
 
-### 1.2 Join dan penamaan
+### 1.2 Join dan penamaan (SELESAI)
 
-Di setiap laptop:
+Keempat device sudah join dan memakai nama yang benar:
 
-```powershell
-tailscale up --hostname=bmip-n1 --advertise-tags=tag:bmip-n1
-```
+| Node | Hostname | IP |
+| --- | --- | --- |
+| N1 | `bmip-n1` | `100.104.169.88` |
+| N2 | `bmip-n2` | `100.104.204.42` |
+| N3 | `bmip-n3` | `100.95.187.46` |
+| N4 | `bmip-n4` | `100.82.255.109` |
 
-Gunakan auth key bertag dari admin console agar tidak perlu login interaktif:
+Status: N1, N3, dan N4 sudah bertag serta key expiry-nya disabled. Yang masih
+harus dilakukan:
+
+1. Pastikan N2 login ke tailnet `tail73910b.ts.net`, bukan tailnet lain.
+2. Beri N2 tag `tag:bmip-n2` setelah device benar-benar terlihat dari N1.
+3. Pastikan ACL sudah disimpan, bukan hanya `tagOwners` yang terlihat di editor.
+
+Tag tidak bisa hanya di-rename. Pasang lewat admin console atau ulangi
+`tailscale up` dengan auth key bertag:
 
 ```powershell
 tailscale up --auth-key=tskey-auth-... --hostname=bmip-n1 --advertise-tags=tag:bmip-n1
 ```
 
-Auth key tidak boleh di-commit. Di admin console:
+Auth key tidak boleh di-commit. Khusus N2, admin console menampilkan expiry
+disabled, tetapi device tidak terlihat dari N1. Vio harus login ulang dan
+memastikan tailnet-nya `tail73910b.ts.net` sebelum tag dipasang.
 
-1. Rename device menjadi `bmip-n1`, `bmip-n2`, `bmip-n3`, `bmip-n4`.
-2. Pastikan tag sesuai: `tag:bmip-n1` sampai `tag:bmip-n4`.
-3. Disable key expiry untuk keempat device.
-4. Aktifkan MagicDNS.
+### 1.3 Catat alamat (SELESAI)
 
-### 1.3 Catat alamat
-
-Jalankan di setiap laptop:
+Alamat sudah dicatat di tabel topologi. Untuk audit ulang kapan saja:
 
 ```powershell
 tailscale ip -4
 tailscale status --json
 ```
 
-Isi tabel topologi di atas. Jangan menebak alamat.
+Jangan menebak alamat; ambil dari output `tailscale status`.
 
 ### 1.4 Terapkan ACL
 
@@ -140,34 +161,85 @@ Dari N1:
 tailscale ping bmip-n2
 tailscale ping bmip-n3
 tailscale ping bmip-n4
-Test-NetConnection <N2_IP> -Port 5000
-Test-NetConnection <N3_IP> -Port 8501
-Test-NetConnection <N4_IP> -Port 3000
+Test-NetConnection 100.104.204.42 -Port 5000
+Test-NetConnection 100.95.187.46 -Port 8501
+Test-NetConnection 100.82.255.109 -Port 3000
 ```
+
+Catatan 2026-12-02: `tailscale ping bmip-n2` gagal karena device tidak ada di
+tailnet; ini expected sampai Vio login ulang. `tailscale ping bmip-n3` dan
+`bmip-n4` berhasil, tetapi hanya lewat DERP(sin). N4 sekitar 310 ms sampai
+1,8 s; masih cukup untuk scrape Prometheus 15 detik, tetapi jangan menaruh
+koneksi Postgres lintas N1-N4 di jalur itu.
 
 Dari perangkat `tag:bmip-user`:
 
 ```powershell
-Test-NetConnection <N1_IP> -Port 443   # harus allow
-Test-NetConnection <N1_IP> -Port 8000  # harus deny
-Test-NetConnection <N1_IP> -Port 5432  # harus deny
+Test-NetConnection 100.104.169.88 -Port 443   # harus allow
+Test-NetConnection 100.104.169.88 -Port 8000  # harus deny
+Test-NetConnection 100.104.169.88 -Port 5432  # harus deny
 ```
 
 Gate tambahan setelah N2 hidup: dari container N1 ke Tailscale IP N2.
 
 ```powershell
-docker run --rm curlimages/curl:8.10.1 -sS --max-time 5 http://<N2_IP>:8000/health/live
+docker run --rm curlimages/curl:8.10.1 -sS --max-time 5 http://100.104.204.42:8000/health/live
 ```
 
 Kalau container tidak bisa reach `100.x`, jangan lanjut. Pilih fallback secara
 sadar: LAN static IP, Tailscale sidecar, atau host networking. Catat sebagai
 partial kalau tidak selesai.
 
+### 1.6 MagicDNS vs IP (keputusan)
+
+MagicDNS aktif dan sudah diuji pada 2026-12-02:
+
+- `Resolve-DnsName bmip-n2` di host mengembalikan `100.104.204.42`.
+- `nslookup bmip-n2` di dalam container Alpine juga resolve, karena Docker
+  Desktop meneruskan DNS ke MagicDNS host.
+- Container di N1 bisa ping `100.82.255.109` (N4), jadi routing tailnet dari
+  container berjalan.
+
+Meski begitu, nama tidak bisa menggantikan IP di semua tempat:
+
+| Pemakaian | Nama bisa? | Alasan |
+| --- | --- | --- |
+| `BMIP_BIND_ADDRESS` / `BMIP_EDGE_BIND_ADDRESS` | Tidak | `ports:` Docker hanya menerima IP literal (`invalid IP address`) |
+| `extra_hosts: "mlflow:${BMIP_N2_HOST}"` | Tidak | `/etc/hosts` butuh IP; Docker menolak `--add-host mlflow:bmip-n2` |
+| Hosts file `*.bmip.local` | Tidak | Baris hosts harus `IP nama` |
+| Firewall `-RemoteAddress` | Tidak | Butuh IP/CIDR |
+| ACL | Tidak | ACL memakai tag, bukan nama device |
+| Akses manusia (`ssh`, browser, `tailscale ping`) | Ya | MagicDNS resolve di host |
+| Env berisi URL penuh (`MLFLOW_TRACKING_URI`) | Ya, dengan syarat | Container harus bisa resolve; sudah terbukti di N1, belum diuji di N2-N4 |
+
+Keputusan: **hybrid**.
+
+- Compose, Traefik, ACL, dan firewall tetap memakai IP.
+- MagicDNS dipakai untuk akses manusia, dokumentasi, dan troubleshooting.
+- Jangan mengganti alias seperti `mlflow`, `dashboard`, atau `api-2` menjadi
+  FQDN tanpa refactor `extra_hosts` dan `--allowed-hosts` MLflow.
+
+IP Tailscale stabil selama device tidak dihapus dari tailnet; rename tidak
+mengubah IP. Jadi risiko IP berubah jauh lebih kecil daripada biaya refactor
+nama di seluruh config.
+
 ## Fase 2 - Samakan alamat dan konfigurasi
 
 Target: semua file memakai IP aktual, bukan placeholder.
 
-### 2.1 Update file
+### 2.1 Update file (SELESAI)
+
+Nilai aktual yang harus dipasang:
+
+| Node | `BMIP_BIND_ADDRESS` / `BMIP_EDGE_BIND_ADDRESS` |
+| --- | --- |
+| N1 | `100.104.169.88` |
+| N2 | `100.104.204.42` |
+| N3 | `100.95.187.46` |
+| N4 | `100.82.255.109` |
+
+`BMIP_N1_HOST`-`BMIP_N4_HOST` di keempat file memakai urutan yang sama:
+`100.104.169.88`, `100.104.204.42`, `100.95.187.46`, `100.82.255.109`.
 
 | File | Yang diubah |
 | --- | --- |
@@ -182,7 +254,13 @@ Jangan mengubah `.env` rahasia menjadi nilai berbeda per node. Satu `.env`
 yang sama harus dipakai di keempat laptop. Jangan jalankan `make secrets` di
 N2/N3/N4.
 
-### 2.2 Validasi
+Opsional: buat `scripts/tailnet-env.ps1` yang membaca `tailscale status --json`
+dan menghasilkan `deploy/env/tailnet.generated.env` (gitignored), lalu dimuat
+setelah node env. Ini menghilangkan copy IP manual dan mencegah placeholder
+lolos. Skrip ini belum dibuat; kerjakan hanya kalau update manual mulai
+menimbulkan kesalahan.
+
+### 2.2 Validasi (PASS)
 
 ```powershell
 docker compose --env-file .env --env-file deploy/env/node1.env `
@@ -208,7 +286,15 @@ Lalu:
 .\.venv\Scripts\python.exe scripts\c3c_nodes.py
 ```
 
-### 2.3 Firewall dan hosts
+Hasil 2026-12-02: config node1-node4 exit 0; `c3c_nodes.py` PASS;
+`c3c_acl.py` PASS (offline, live test `status_only`). Docker juga berhasil
+bind ke `100.104.169.88:18080` (container uji sementara, sudah dihapus).
+
+### 2.3 Firewall dan hosts (SEBAGIAN)
+
+Belum dijalankan karena shell saat ini tidak elevated. Hosts file sudah berisi
+entry MagicDNS yang dikelola Tailscale, tetapi entry `*.bmip.local` belum
+ditambahkan.
 
 Di setiap laptop, buka hanya port yang dibutuhkan dari tailnet:
 
@@ -222,7 +308,7 @@ New-NetFirewallRule -DisplayName "BMIP Tailscale" `
 Di setiap client dan laptop, tambahkan hosts file:
 
 ```text
-<N1_IP> api.bmip.local app.bmip.local catalog.bmip.local grafana.bmip.local prometheus.bmip.local prefect.bmip.local mlflow.bmip.local marquez.bmip.local minio.bmip.local docs.bmip.local
+100.104.169.88 api.bmip.local app.bmip.local catalog.bmip.local grafana.bmip.local prometheus.bmip.local prefect.bmip.local mlflow.bmip.local marquez.bmip.local minio.bmip.local docs.bmip.local
 ```
 
 Install CA `deploy/traefik/certs/bmip-ca.pem` ke Trusted Root. Jangan membuat CA
@@ -259,7 +345,7 @@ docker exec bmip-postgres-gov-1 pg_restore -U marquez -d marquez --clean --if-ex
 
 ### 3.3 Verifikasi
 
-- `http://<N2_IP>:5000/api/2.0/mlflow/registered-models/get?name=volatility_model` mengembalikan champion v2.
+- `http://100.104.204.42:5000/api/2.0/mlflow/registered-models/get?name=volatility_model` mengembalikan champion v2.
 - Prefect `compact_iceberg` masih terdaftar.
 - Marquez menampilkan lineage lama, bukan kosong.
 - Kalau restore gagal, fallback-nya latih ulang champion dan daftarkan ulang
@@ -335,15 +421,15 @@ Target: klaim 4-node punya bukti, bukan hanya `docker compose config`.
 
 | Node | URL | Harapan |
 | --- | --- | --- |
-| N1 | `http://<N1_IP>:8000/health/ready` | 200 |
-| N2 | `http://<N2_IP>:8000/health/ready` | 200 |
-| N2 | `http://<N2_IP>:4200/api/health` | 200 |
-| N2 | `http://<N2_IP>:5000/health` | 200 |
-| N3 | `http://<N3_IP>:8501/_stcore/health` | 200 |
-| N3 | `http://<N3_IP>:8502/_stcore/health` | 200 |
-| N4 | `http://<N4_IP>:9090/-/healthy` | 200 |
-| N4 | `http://<N4_IP>:3000/api/health` | 200 |
-| N4 | `http://<N4_IP>:3100/ready` | 200 |
+| N1 | `http://100.104.169.88:8000/health/ready` | 200 |
+| N2 | `http://100.104.204.42:8000/health/ready` | 200 |
+| N2 | `http://100.104.204.42:4200/api/health` | 200 |
+| N2 | `http://100.104.204.42:5000/health` | 200 |
+| N3 | `http://100.95.187.46:8501/_stcore/health` | 200 |
+| N3 | `http://100.95.187.46:8502/_stcore/health` | 200 |
+| N4 | `http://100.82.255.109:9090/-/healthy` | 200 |
+| N4 | `http://100.82.255.109:3000/api/health` | 200 |
+| N4 | `http://100.82.255.109:3100/ready` | 200 |
 
 ### 5.2 Matriks cross-node
 
@@ -407,9 +493,11 @@ Kalau cross-node gagal:
 
 ## Definisi selesai
 
-- [ ] Empat device online, bertag, key expiry disabled.
-- [ ] IP aktual mengisi seluruh `deploy/env/node*.env` dan `services.yaml`.
-- [ ] `node1`-`node4` config valid.
+- [x] Empat device join dan rename menjadi `bmip-n1`-`bmip-n4`.
+- [ ] Empat device online, bertag, key expiry disabled (N1/N3/N4 selesai; N2 absen).
+- [x] IP aktual mengisi seluruh `deploy/env/node*.env` dan `services.yaml`.
+- [x] `node1`-`node4` config valid.
+- [x] `c3c_nodes.py` PASS dan `c3c_acl.py` offline PASS (2026-12-02).
 - [ ] Container wajib di setiap node healthy.
 - [ ] Matriks cross-node lulus.
 - [ ] Dashboard 200 dari perangkat user.
@@ -419,9 +507,11 @@ Kalau cross-node gagal:
 
 ## Keputusan yang masih terbuka
 
-1. Apakah laptop ini (`ANIN`, `100.104.169.88`) tetap N1?
-2. Apakah `vioouw` (`100.104.204.42`) masih laptop Vio dan siap N2?
-3. Siapa pemilik N3 dan N4, dan apakah spesifikasinya cukup?
-4. Apakah histori MLflow/Feast/Prefect/Marquez wajib dibawa?
-5. Apakah ada perangkat kelima untuk `tag:bmip-user`, atau demo cukup dari
+1. Kapan N2 (`vioouw`) login ulang dan masuk ke tailnet `tail73910b.ts.net`?
+   Saat ini device tidak terlihat dari N1, jadi IP `100.104.204.42` masih
+   last known dan harus dicek ulang.
+2. Apakah RAM/disk N3 (`DESKTOP-IKTCBU6`) dan N4 (`LAPTOP-SCCD4168`) cukup
+   untuk perannya? Minimal 16 GB; N1 disarankan 32 GB.
+3. Apakah histori MLflow/Feast/Prefect/Marquez wajib dibawa?
+4. Apakah ada perangkat kelima untuk `tag:bmip-user`, atau demo cukup dari
    laptop N3?

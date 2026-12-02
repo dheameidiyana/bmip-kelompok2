@@ -5,16 +5,17 @@
 
 nodes:
   n1:
-    address: 100.64.0.11
+    address: 100.104.169.88
     roles: [edge, ingestion, storage, query]
   n2:
-    address: 100.64.0.12
+    # Last known address; N2 must rejoin the tailnet before this is live.
+    address: 100.104.204.42
     roles: [processing, orchestration, ml]
   n3:
-    address: 100.64.0.13
+    address: 100.95.187.46
     roles: [governance, ui, docs]
   n4:
-    address: 100.64.0.14
+    address: 100.82.255.109
     roles: [observability, security]
 
 api:

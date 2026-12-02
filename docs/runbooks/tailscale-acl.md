@@ -5,7 +5,8 @@ port-level least privilege: only the ports in the file are allowed.
 
 ## Tags
 
-Tag each device in the Tailscale admin console:
+Tag each device in the Tailscale admin console. As of 2026-12-02, N1, N3, and
+N4 are tagged and have key expiry disabled; N2 is still pending:
 
 | Tag | Device |
 | --- | --- |
@@ -51,16 +52,21 @@ Writes `evidence/security/tailscale-acl_<ts>.json` with:
 
 ## Live test (C3-D)
 
-The C3-C run had `tailscale status` = `NeedsLogin`, so the live cross-node
-test is **not claimed**. Lois (C3-D) must run:
+The tailnet is now up: N1, N3, and N4 are tagged. N2 is absent from the
+tailnet, so tests that need N2 stay blocked. From a `tag:bmip-user` device run:
 
 ```powershell
 tailscale status
-tailscale ping n1
-Test-NetConnection 100.64.0.11 -Port 443
-Test-NetConnection 100.64.0.11 -Port 5432   # must fail from tag:bmip-user
+tailscale ping bmip-n1
+tailscale ping bmip-n3
+tailscale ping bmip-n4
+Test-NetConnection 100.104.169.88 -Port 443   # must succeed
+Test-NetConnection 100.104.169.88 -Port 8000  # must fail
+Test-NetConnection 100.104.169.88 -Port 5432  # must fail
 tailscale status --json > evidence/security/tailscale-status_<ts>.json
 ```
 
 Then update `docs/handoff/c3-c.md` or the compliance index with the result. Do
-not mark F-17 fully PASS for the live ACL until this runs.
+not mark F-17 fully PASS for the live ACL until this runs. The current runbook
+still uses `tag:bmip-user`; if no fifth device exists, tag N3 with both
+`tag:bmip-n3` and `tag:bmip-user` for the demo and record it as a partial.
