@@ -391,9 +391,9 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=15)"
       interval: 10s
-      timeout: 6s
+      timeout: 20s
       retries: 12
       start_period: 20s
     logging: *default-logging
@@ -447,9 +447,9 @@ services:
         - CMD
         - python
         - -c
-        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=15)"
       interval: 10s
-      timeout: 6s
+      timeout: 20s
       retries: 12
       start_period: 20s
     logging: *default-logging

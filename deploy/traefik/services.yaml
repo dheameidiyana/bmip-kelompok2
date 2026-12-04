@@ -22,7 +22,9 @@ api:
   health_check:
     path: /health/ready
     interval: 10s
-    timeout: 3s
+    # Cross-node readiness includes a lake/MinIO check and can take ~6s on the
+    # Tailscale path; keep the replica in rotation instead of flapping at 3s.
+    timeout: 10s
   replicas:
     - api
     - api-2
