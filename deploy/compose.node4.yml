@@ -4,6 +4,11 @@ services:
   prometheus:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PROMETHEUS_PORT:-9090}:9090"
+    # Docker only publishes host ports for containers that also sit on a
+    # non-internal network, so join edge in addition to data.
+    networks:
+      - edge
+      - data
     mem_limit: 512m
     cpus: 0.50
     extra_hosts:
@@ -19,12 +24,18 @@ services:
   alertmanager:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_ALERTMANAGER_PORT:-9093}:9093"
+    networks:
+      - edge
+      - data
     mem_limit: 128m
     cpus: 0.25
 
   pushgateway:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PUSHGATEWAY_PORT:-9091}:9091"
+    networks:
+      - edge
+      - data
     mem_limit: 128m
     cpus: 0.25
 
@@ -32,6 +43,9 @@ services:
     depends_on: !reset []
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_EXPORTER_PORT:-9187}:9187"
+    networks:
+      - edge
+      - data
     mem_limit: 128m
     cpus: 0.25
     extra_hosts:

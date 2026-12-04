@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fase 0 selesai; Fase 1 selesai (tailnet); Fase 2 config selesai, firewall/hosts pending; Fase 3 blocked |
+| Status | Fase 0 selesai; Fase 1 selesai (tailnet); Fase 2 config selesai, firewall/hosts pending; N1 running 2026-12-04; Fase 3 blocked di N2 |
 | Branch | `feat/four-node-tailnet` |
 | Base | `dev` (`0bf5a53`) |
 | Tanggal | 2026-12-02 |
@@ -41,6 +41,18 @@ Status per 2026-12-02:
   tertutup.
 - ACL live test belum dijalankan. Screenshot admin baru menunjukkan
   `tagOwners`; belum ada bukti seluruh aturan ACL tersimpan.
+
+Status per 2026-12-04:
+
+- Dump diulang dan valid (lihat Fase 0).
+- N1 stack sudah jalan: `traefik`, `postgres-core`, `minio`, `lakekeeper`,
+  `redpanda`, `cadvisor`, `promtail`, dan `api` dalam keadaan `unhealthy`
+  karena menunggu MLflow/Postgres ML N2.
+- Port N1 yang terverifikasi terbuka: `5432`, `9000`, `9001`, `8181`, `19092`,
+  `8000`, `443`.
+- N2 stack belum jalan: hanya `5432` yang terbuka; `8000/5000/4200` masih
+  tertutup.
+- N3/N4 belum menjalankan stack.
 
 ## Fase 0 - Freeze dan backup (SELESAI)
 
@@ -90,6 +102,7 @@ Jangan menjalankan `docker compose down -v` atau `make reset` pada N1. Volume
 | Prometheus hanya scrape satu replica | Job `api-2` ditambahkan; label `replica` ditambahkan | `deploy/observability/prometheus.yml` |
 | Stream target menunjuk host N4 | Target `stream-processor:9101`; dev memakai `host-gateway`, N4 memakai IP N1 | `deploy/observability/prometheus.yml`, `deploy/compose.dev.yml`, `deploy/compose.node4.yml` |
 | Validasi node2 tidak memuat ML | `c3c_nodes.py` memuat `compose.ml.yml` untuk node2 dan config gabungan | `scripts/c3c_nodes.py` |
+| Port host tidak ter-publish untuk service di network `data` (`internal: true`) | Service yang punya `ports` juga di-attach ke `edge`: N1 `postgres-core`/`minio`/`lakekeeper`/`redpanda`, N2 `postgres-ml`, N3 `postgres-gov`, N4 `prometheus`/`alertmanager`/`pushgateway`/`postgres-exporter` | `deploy/compose.node1.yml`, `deploy/compose.node2.yml`, `deploy/compose.node3.yml`, `deploy/compose.node4.yml` |
 
 Urutan overlay N2 penting:
 
@@ -405,6 +418,19 @@ N1:
 ```powershell
 .\scripts\make.ps1 node1-up
 ```
+
+Prasyarat N1 (2026-12-04): port `5432` sempat dipakai service Windows
+`postgresql-x64-18`. Service itu harus di-stop dan startup-nya diubah ke
+Manual dari PowerShell Administrator sebelum `node1-up`:
+
+```powershell
+Stop-Service postgresql-x64-18 -Force
+Set-Service postgresql-x64-18 -StartupType Manual
+```
+
+Kalau service itu dibiarkan jalan, `postgres-core` gagal bind
+`100.104.169.88:5432`. Kalau container sempat dibuat saat bind gagal,
+`docker compose up -d --force-recreate <service>` untuk menerapkan ulang port.
 
 N2:
 

@@ -25,12 +25,20 @@ services:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_REDPANDA_EXTERNAL_PORT:-19092}:19092"
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_REDPANDA_ADMIN_PORT:-9644}:9644"
+    # Docker does not publish host ports for containers that only sit on an
+    # internal network. Attach to edge as well so N2/N4 can reach these ports.
+    networks:
+      - edge
+      - data
     mem_limit: 1536m
     cpus: 1.50
 
   postgres-core:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PG_CORE_PORT:-5432}:5432"
+    networks:
+      - edge
+      - data
     mem_limit: 512m
     cpus: 1.00
 
@@ -38,12 +46,18 @@ services:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_MINIO_PORT:-9000}:9000"
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_MINIO_CONSOLE_PORT:-9001}:9001"
+    networks:
+      - edge
+      - data
     mem_limit: 768m
     cpus: 1.00
 
   lakekeeper:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_LAKEKEEPER_PORT:-8181}:8181"
+    networks:
+      - edge
+      - data
     mem_limit: 512m
     cpus: 1.00
 
