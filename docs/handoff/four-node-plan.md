@@ -58,6 +58,18 @@ Yang sudah dilakukan:
 | `backups/prefect.dump` | 162.129 B | deployment dan run Prefect |
 | `backups/marquez.dump` | 134.473 B | lineage Marquez |
 
+- Dump diulang 2026-12-04 dari `bmip-postgres-ml-1` dan
+  `bmip-postgres-gov-1`; ukuran sama dengan dump 2026-12-02, jadi tidak ada
+  perubahan data. `pg_restore -l` valid untuk keempat file (mlflow 383,
+  prefect 316, marquez 207 entri; feast kosong tanpa tabel).
+- SHA256 dump 2026-12-04:
+  - `mlflow` `7148C260F0E0B52F50AC8D61CC3123C99C1103D4968080B8B6F834AA75EDA849`
+  - `feast` `5EE9B89E1E99160BD8CE4CFF530BD06AC7F0B4E73852154F25B3A656D0B3424B`
+  - `prefect` `C7BCA821E995191A9A7A5458FC8739B344401BB7A95AF9158E08B5BFCACB4C43`
+  - `marquez` `1CC41AD2DDF198C953D77152D495F8A843A041AE121525FB0A8E3588221D256A`
+- Database `feast` memang kosong (0 tabel) karena tabel online store Feast
+  dibuat saat materialize; ini bukan dump gagal.
+
 - `scripts/c3c_nodes.py` static PASS untuk node1-node4, 3-node, dan 4-node.
 - `scripts/c3c_acl.py` offline PASS.
 - Gap sebelum start sudah diperbaiki (lihat bagian berikut).
