@@ -121,8 +121,8 @@ services:
         - CMD
         - python
         - -c
-        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)
-      timeout: 6s
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=15)
+      timeout: 20s
     image: bmip/api:dev
     logging:
       driver: json-file
@@ -197,8 +197,8 @@ services:
         - CMD
         - python
         - -c
-        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)
-      timeout: 6s
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=15)
+      timeout: 20s
     image: bmip/api:dev
     logging:
       driver: json-file
@@ -499,6 +499,7 @@ services:
     mem_limit: 512m
     networks:
       data: null
+      edge: null
     ports:
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_LAKEKEEPER_PORT:-8181}:8181
     profiles:
@@ -690,6 +691,7 @@ services:
     mem_limit: 768m
     networks:
       data: null
+      edge: null
     ports:
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_MINIO_PORT:-9000}:9000
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_MINIO_CONSOLE_PORT:-9001}:9001
@@ -790,7 +792,7 @@ services:
           --backend-store-uri "postgresql://${PREFECT_DB_USER:-prefect}:${PREFECT_DB_PASSWORD}@postgres-ml:5432/mlflow" \
           --serve-artifacts \
           --artifacts-destination "s3://artifacts/mlflow" \
-          --allowed-hosts "mlflow:5000,mlflow.bmip.local,mlflow.bmip.local:5000,localhost:5000,127.0.0.1:5000,mlflow,localhost"
+          --allowed-hosts "mlflow:5000,mlflow.bmip.local,mlflow.bmip.local:5000,localhost:5000,127.0.0.1:5000,mlflow,localhost,${BMIP_N2_HOST:-127.0.0.1}:5000,${BMIP_N2_HOST:-127.0.0.1}"
     depends_on:
       mlflow-db-init:
         condition: service_completed_successfully
@@ -906,6 +908,7 @@ services:
     mem_limit: 512m
     networks:
       data: null
+      edge: null
     ports:
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PG_CORE_PORT:-5432}:5432
     profiles:
@@ -963,6 +966,7 @@ services:
     mem_limit: 256m
     networks:
       data: null
+      edge: null
     ports:
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PG_GOV_PORT:-5432}:5432
     profiles:
@@ -996,6 +1000,7 @@ services:
     mem_limit: 512m
     networks:
       data: null
+      edge: null
     ports:
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PG_ML_PORT:-5432}:5432
     profiles:
@@ -1204,7 +1209,9 @@ services:
     mem_limit: 1536m
     networks:
       data: null
+      edge: null
     ports:
+      - ${BMIP_BIND_ADDRESS:-127.0.0.1}:9092:9092
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_REDPANDA_EXTERNAL_PORT:-19092}:19092
       - ${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_REDPANDA_ADMIN_PORT:-9644}:9644
     profiles:
