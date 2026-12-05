@@ -58,10 +58,21 @@ denied and use N1 `8000,5432,9000,8181,9092,9101` instead. Do not treat a
 failed `n2 -> n1:443` probe as a defect. From a `tag:bmip-user` device run:
 
 ```powershell
+git pull --ff-only
+python scripts/c3c_acl_live.py
+```
+
+The script reads `tailscale status --json`, refuses to run unless this device
+has `tag:bmip-user`, requires `tag:bmip-n1:443` to connect, requires every
+node/storage/ML/governance/observability port to be denied, and writes
+`evidence/security/tailscale-acl-live_<ts>.json`. Exit code `0` means the
+live tailnet matches `deploy/tailscale/acl.json`.
+
+Manual equivalent:
+
+```powershell
 tailscale status
 tailscale ping bmip-n1
-tailscale ping bmip-n3
-tailscale ping bmip-n4
 Test-NetConnection 100.104.169.88 -Port 443   # must succeed
 Test-NetConnection 100.104.169.88 -Port 8000  # must fail
 Test-NetConnection 100.104.169.88 -Port 5432  # must fail
@@ -69,6 +80,10 @@ tailscale status --json > evidence/security/tailscale-status_<ts>.json
 ```
 
 Then update `docs/handoff/c3-c.md` or the compliance index with the result. Do
-not mark F-17 fully PASS for the live ACL until this runs. The current runbook
-still uses `tag:bmip-user`; if no fifth device exists, tag N3 with both
-`tag:bmip-n3` and `tag:bmip-user` for the demo and record it as a partial.
+not mark F-17 fully PASS for the live ACL until this runs. If no fifth device
+exists, tag N3 with both `tag:bmip-n3` and `tag:bmip-user` for the demo and
+record it as a partial.
+
+For a dry run from a node that is not `tag:bmip-user`, pass
+`--skip-tag-check --out <temp path>`; the result will legitimately be `FAIL`
+because node tags can reach more ports than a user device.

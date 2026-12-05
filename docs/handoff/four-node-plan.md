@@ -76,6 +76,10 @@ Status per 2026-12-05:
   `evidence/security/tailscale-status-4node_20261205T065814Z.json`,
   `evidence/observability/logs-four-node_20261205T065807Z.json`
   (commit `7280740`).
+- ACL live test: jalankan `python scripts/c3c_acl_live.py` dari perangkat
+  `tag:bmip-user`; skrip menolak berjalan tanpa tag itu, menguji
+  `n1:443` allow + semua port node/storage/ML/governance/observability deny,
+  lalu menulis `evidence/security/tailscale-acl-live_<ts>.json`.
 - Sisa pekerjaan: ACL live test, firewall/hosts `*.bmip.local`, restore Marquez
   di N3 bila diperlukan, lalu PR ke `dev` dan tag `four-node-ok`.
 
