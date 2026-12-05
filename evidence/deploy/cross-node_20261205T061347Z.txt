@@ -1,0 +1,63 @@
+﻿BMIP four-node cross-node check
+timestamp: 20261205T061347Z
+commit: 9fadfc8
+result: PASS
+
+== ports ==
+n1 100.104.169.88:5432 = True
+n1 100.104.169.88:9000 = True
+n1 100.104.169.88:9001 = True
+n1 100.104.169.88:8181 = True
+n1 100.104.169.88:19092 = True
+n1 100.104.169.88:9092 = True
+n1 100.104.169.88:8000 = True
+n1 100.104.169.88:443 = True
+n2 100.104.204.42:5432 = True
+n2 100.104.204.42:5000 = True
+n2 100.104.204.42:8000 = True
+n2 100.104.204.42:4200 = True
+n3 100.95.187.46:5002 = True
+n3 100.95.187.46:8501 = True
+n3 100.95.187.46:8502 = True
+n3 100.95.187.46:3002 = True
+n3 100.95.187.46:8089 = True
+n4 100.82.255.109:3000 = True
+n4 100.82.255.109:3100 = True
+n4 100.82.255.109:9090 = True
+n4 100.82.255.109:9091 = True
+acl-blocked n1 -> n3:5432 = False (expected blocked; test from n4)
+
+== endpoints ==
+n1 http://100.104.169.88:8000/health/ready = 200
+n2 http://100.104.204.42:8000/health/ready = 200
+n2 http://100.104.204.42:5000/health = 200
+n2 http://100.104.204.42:4200/api/health = 200
+n3 http://100.95.187.46:8501/_stcore/health = 200
+n3 http://100.95.187.46:8502/_stcore/health = 200
+n3 http://100.95.187.46:8089/ = 200
+n3 http://100.95.187.46:3002/ = 200
+n3 http://100.95.187.46:5002/api/v1/namespaces = 200
+n4 http://100.82.255.109:9090/-/healthy = 200
+n4 http://100.82.255.109:3000/api/health = 200
+n4 http://100.82.255.109:3100/ready = 200
+n4 http://100.82.255.109:9091/-/healthy = 200
+
+== load balancer (30 requests) ==
+non_200 = 0
+api-1: count=15 avg=0.134s
+api-2: count=15 avg=5.813s
+
+== tailscale peers ==
+vioouw online=True direct=182.9.2.162:24886 derp=sin tags=tag:bmip-n2 ips=100.104.204.42,fd7a:115c:a1e0::5e01:cc98
+DESKTOP-IKTCBU6 online=True direct=103.23.224.198:13976 derp=sin tags=tag:bmip-n3 ips=100.95.187.46,fd7a:115c:a1e0::ce38:bb31
+LAPTOP-SCCD4168 online=True direct=204.51.42.156:37391 derp=sin tags=tag:bmip-n4 ips=100.82.255.109,fd7a:115c:a1e0::3138:ff6f
+
+== docker ps (N1) ==
+bmip-redpanda-1 Up About an hour (healthy)
+bmip-api-1 Up About an hour (healthy)
+bmip-lakekeeper-1 Up About an hour (healthy)
+bmip-postgres-core-1 Up About an hour (healthy)
+bmip-minio-1 Up About an hour (healthy)
+bmip-traefik-1 Up 53 minutes (healthy)
+bmip-cadvisor-1 Up About an hour (healthy)
+bmip-promtail-1 Up About an hour

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fase 0 selesai; Fase 1 selesai (tailnet); Fase 2 config selesai, firewall/hosts pending; N1 running 2026-12-04; Fase 3 blocked di N2 |
+| Status | Fase 0-2 selesai (firewall/hosts pending); N1-N4 stack running; cross-node + LB PASS 2026-12-05; sisa ACL live test, restore Marquez N3, PR |
 | Branch | `feat/four-node-tailnet` |
 | Base | `dev` (`0bf5a53`) |
 | Tanggal | 2026-12-02 |
@@ -19,9 +19,9 @@ bukan membuat storage HA.
 | Node | Peran | Device | IP | Status | Layanan |
 | --- | --- | --- | --- | --- | --- |
 | N1 | edge, storage, query | `ANIN` / `bmip-n1` | `100.104.169.88` | online | Traefik, API, Postgres core, MinIO, Lakekeeper, Redpanda |
-| N2 | processing, ML | `vioouw` / `bmip-n2` | `100.104.204.42` | online via DERP(sin); tagged | API-2, Postgres ML, MLflow, Prefect |
-| N3 | governance, UI, docs | `DESKTOP-IKTCBU6` / `bmip-n3` | `100.95.187.46` | online via DERP(sin) | Dashboard, catalog, Postgres gov, Marquez, docs |
-| N4 | observability, security | `LAPTOP-SCCD4168` / `bmip-n4` | `100.82.255.109` | online via DERP(sin) | Prometheus, Grafana, Loki, Alertmanager, exporter |
+| N2 | processing, ML | `vioouw` / `bmip-n2` | `100.104.204.42` | online, direct | API-2, Postgres ML, MLflow, Prefect |
+| N3 | governance, UI, docs | `DESKTOP-IKTCBU6` / `bmip-n3` | `100.95.187.46` | online, direct | Dashboard, catalog, Postgres gov, Marquez, docs |
+| N4 | observability, security | `LAPTOP-SCCD4168` / `bmip-n4` | `100.82.255.109` | online, direct | Prometheus, Grafana, Loki, Alertmanager, exporter |
 
 Keempat device sudah join, rename, dan bertag per 2026-12-02. IP di atas adalah
 hasil `tailscale status`, bukan tebakan. Placeholder `100.64.0.11`-`100.64.0.14`
@@ -53,6 +53,21 @@ Status per 2026-12-04:
 - N2 stack belum jalan: hanya `5432` yang terbuka; `8000/5000/4200` masih
   tertutup.
 - N3/N4 belum menjalankan stack.
+
+Status per 2026-12-05:
+
+- Keempat node online dan saling terhubung **direct**, bukan DERP.
+- Keempat stack berjalan. Dari N1, seluruh port aplikasi N1/N2/N3/N4 terbuka
+  dan endpoint kesehatan mengembalikan `200`.
+- Load balancer API: 30 request ke `https://api.bmip.local/health/ready`
+  menghasilkan 30/30 `200`, terbagi 15 `api-1` dan 15 `api-2`.
+- `n1 -> n3:5432` sengaja diblokir ACL; port itu hanya diuji dari N4.
+- Evidence: `evidence/deploy/four-node-live_20261205T061347Z.json`,
+  `evidence/deploy/cross-node_20261205T061347Z.txt`,
+  `evidence/security/tailscale-status-4node_20261205T061347Z.json`
+  (commit `9fadfc8`).
+- Sisa pekerjaan: ACL live test, firewall/hosts `*.bmip.local`, restore Marquez
+  di N3 bila diperlukan, lalu PR ke `dev` dan tag `four-node-ok`.
 
 ## Fase 0 - Freeze dan backup (SELESAI)
 
