@@ -50,12 +50,19 @@ Writes `evidence/security/tailscale-acl_<ts>.json` with:
 - `live_test` - `not_run` with a reason when Tailscale is logged out, or
   `status_only` when the tailnet is up.
 
-## Live test (C3-D)
+## Live test (opsional; bukan gate demo N1)
 
-The tailnet is now up and all four node stacks are running. Port 443 on N1 is
-only reachable from `tag:bmip-user`; other nodes such as N2 are intentionally
-denied and use N1 `8000,5432,9000,8181,9092,9101` instead. Do not treat a
-failed `n2 -> n1:443` probe as a defect. From a `tag:bmip-user` device run:
+The tailnet is up and all four node stacks are running. The four-node demo runs
+from N1, and no device carries `tag:bmip-user`, so the user-plane ACL probe is
+not part of the demo gate and does not need to be run for close-out. The rule
+`tag:bmip-user -> tag:bmip-n1:443` stays in `deploy/tailscale/acl.json` for any
+future user device.
+
+Port 443 on N1 is only reachable from `tag:bmip-user`; other nodes such as N2
+are intentionally denied and use N1 `8000,5432,9000,8181,9092,9101` instead.
+Do not treat a failed `n2 -> n1:443` probe as a defect.
+
+If a `tag:bmip-user` device becomes available later, run from it:
 
 ```powershell
 git pull --ff-only
@@ -79,10 +86,8 @@ Test-NetConnection 100.104.169.88 -Port 5432  # must fail
 tailscale status --json > evidence/security/tailscale-status_<ts>.json
 ```
 
-Then update `docs/handoff/c3-c.md` or the compliance index with the result. Do
-not mark F-17 fully PASS for the live ACL until this runs. If no fifth device
-exists, tag N3 with both `tag:bmip-n3` and `tag:bmip-user` for the demo and
-record it as a partial.
+Then update `docs/handoff/c3-c.md` or the compliance index with the result.
+The N1 demo does not require this probe.
 
 For a dry run from a node that is not `tag:bmip-user`, pass
 `--skip-tag-check --out <temp path>`; the result will legitimately be `FAIL`

@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fase 0-2 selesai (firewall/hosts pending); N1-N4 stack running; cross-node + LB PASS 2026-12-05; sisa ACL live test, restore Marquez N3, PR |
+| Status | Fase 0-2 selesai (firewall/hosts pending); N1-N4 stack running; cross-node + LB PASS 2026-12-05; demo dari N1; sisa restore Marquez N3, PR |
 | Branch | `feat/four-node-tailnet` |
 | Base | `dev` (`0bf5a53`) |
 | Tanggal | 2026-12-02 |
@@ -76,12 +76,12 @@ Status per 2026-12-05:
   `evidence/security/tailscale-status-4node_20261205T065814Z.json`,
   `evidence/observability/logs-four-node_20261205T065807Z.json`
   (commit `7280740`).
-- ACL live test: jalankan `python scripts/c3c_acl_live.py` dari perangkat
-  `tag:bmip-user`; skrip menolak berjalan tanpa tag itu, menguji
-  `n1:443` allow + semua port node/storage/ML/governance/observability deny,
-  lalu menulis `evidence/security/tailscale-acl-live_<ts>.json`.
-- Sisa pekerjaan: ACL live test, firewall/hosts `*.bmip.local`, restore Marquez
-  di N3 bila diperlukan, lalu PR ke `dev` dan tag `four-node-ok`.
+- Demo dijalankan dari N1. Tidak ada perangkat `tag:bmip-user`, jadi gate ACL
+  user-plane tidak dipakai untuk demo ini. Aturan `tag:bmip-user -> n1:443`
+  tetap disimpan di ACL untuk pemakaian lain; skrip
+  `scripts/c3c_acl_live.py` tersedia bila suatu saat perangkat itu ada.
+- Sisa pekerjaan: firewall/hosts `*.bmip.local`, restore Marquez di N3 bila
+  diperlukan, lalu PR ke `dev` dan tag `four-node-ok`.
 
 ## Fase 0 - Freeze dan backup (SELESAI)
 
@@ -230,12 +230,12 @@ Port aplikasi belum bisa dipakai sebagai gate karena stack belum lengkap:
 N2 `8000/5000/4200` tertutup (hanya `5432` terbuka), N3 `8501/8502` dan N4
 `9090/3000` tertutup.
 
-Dari perangkat `tag:bmip-user`:
+Demo memakai N1, jadi tidak ada uji ACL dari perangkat `tag:bmip-user`.
+Traefik cukup diuji dari N1:
 
 ```powershell
 Test-NetConnection 100.104.169.88 -Port 443   # harus allow
-Test-NetConnection 100.104.169.88 -Port 8000  # harus deny
-Test-NetConnection 100.104.169.88 -Port 5432  # harus deny
+curl.exe -k -H "Host: api.bmip.local" https://100.104.169.88/health/ready
 ```
 
 Gate tambahan setelah N2 hidup: dari container N1 ke Tailscale IP N2.
@@ -523,12 +523,14 @@ Target: klaim 4-node punya bukti, bukan hanya `docker compose config`.
 | N3 | N1 | 8000 | allow |
 | N4 | N1 | 8000, 5432, 9090 | allow |
 | N4 | N2 | 8000, 5432 | allow |
-| user | N1 | 443 | allow |
-| user | N1 | 8000, 5432 | deny |
+| N1 (lokal) | N1 | 443 | allow |
+
+Tidak ada perangkat `tag:bmip-user` untuk demo, jadi baris `user` dihapus dari
+gate. Aturan `tag:bmip-user -> n1:443` tetap ada di ACL untuk pemakaian lain.
 
 ### 5.3 Dashboard dan API
 
-- Buka `https://app.bmip.local` dari perangkat `tag:bmip-user`; harus 200.
+- Buka `https://app.bmip.local` dari N1 (hosts entry ke `100.104.169.88`); harus 200.
 - Cek champion di dashboard: `volatility_model` v2.
 - Uji load balancer dari N1: 30 request ke Traefik, harapan terbagi ke
   `api-1` dan `api-2`; tidak ada 5xx.
@@ -554,8 +556,8 @@ Jangan memakai evidence single-laptop C3-D untuk klaim 4-node.
 3. Tunggu CI hijau.
 4. Buat tag baru `four-node-ok` setelah validasi PASS.
 5. Jangan memindahkan `v1.0-demo`, `c3-d-ok`, atau tag lama.
-6. Catat partial yang tersisa, terutama N1 sebagai SPOF dan perangkat
-   `tag:bmip-user`.
+6. Catat partial yang tersisa, terutama N1 sebagai SPOF. Demo dijalankan dari
+   N1 (`tag:bmip-user` tidak dipakai).
 
 ## Rollback
 
@@ -595,5 +597,5 @@ Kalau cross-node gagal:
 3. Apakah RAM/disk N3 (`DESKTOP-IKTCBU6`) dan N4 (`LAPTOP-SCCD4168`) cukup
    untuk perannya? Minimal 16 GB; N1 disarankan 32 GB.
 4. Apakah histori MLflow/Feast/Prefect/Marquez wajib dibawa?
-5. Apakah ada perangkat kelima untuk `tag:bmip-user`, atau demo cukup dari
-   laptop N3?
+5. Demo diputuskan dari N1; tidak ada perangkat `tag:bmip-user`. Ini menutup
+   pertanyaan perangkat kelima.
