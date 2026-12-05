@@ -103,6 +103,8 @@ Jangan menjalankan `docker compose down -v` atau `make reset` pada N1. Volume
 | Stream target menunjuk host N4 | Target `stream-processor:9101`; dev memakai `host-gateway`, N4 memakai IP N1 | `deploy/observability/prometheus.yml`, `deploy/compose.dev.yml`, `deploy/compose.node4.yml` |
 | Validasi node2 tidak memuat ML | `c3c_nodes.py` memuat `compose.ml.yml` untuk node2 dan config gabungan | `scripts/c3c_nodes.py` |
 | Port host tidak ter-publish untuk service di network `data` (`internal: true`) | Service yang punya `ports` juga di-attach ke `edge`: N1 `postgres-core`/`minio`/`lakekeeper`/`redpanda`, N2 `postgres-ml`, N3 `postgres-gov`, N4 `prometheus`/`alertmanager`/`pushgateway`/`postgres-exporter` | `deploy/compose.node1.yml`, `deploy/compose.node2.yml`, `deploy/compose.node3.yml`, `deploy/compose.node4.yml` |
+| `/health/ready` lintas-node memicu circuit breaker | Router `api-health-host` (priority 35) melewati `api-circuit`; health probe tetap kena `api-headers` saja | `deploy/traefik/dynamic/api.yml` |
+| N2 diminta mengakses Redpanda `9092` | Listener internal `9092` ikut di-publish di N1; `19092` tetap untuk klien eksternal | `deploy/compose.node1.yml` |
 
 Urutan overlay N2 penting:
 

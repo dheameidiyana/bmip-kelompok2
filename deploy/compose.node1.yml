@@ -23,6 +23,7 @@ services:
 
   redpanda:
     ports:
+      - "${BMIP_BIND_ADDRESS:-127.0.0.1}:9092:9092"
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_REDPANDA_EXTERNAL_PORT:-19092}:19092"
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_REDPANDA_ADMIN_PORT:-9644}:9644"
     # Docker does not publish host ports for containers that only sit on an
