@@ -1,0 +1,323 @@
+﻿{
+    "id":  "four-node-live",
+    "timestamp":  "20261205T061347Z",
+    "commit":  "9fadfc8",
+    "tailnet":  "tail73910b.ts.net",
+    "ports":  [
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  5432,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  9000,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  9001,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  8181,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  19092,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  9092,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  8000,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n1",
+                      "ip":  "100.104.169.88",
+                      "port":  443,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n2",
+                      "ip":  "100.104.204.42",
+                      "port":  5432,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n2",
+                      "ip":  "100.104.204.42",
+                      "port":  5000,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n2",
+                      "ip":  "100.104.204.42",
+                      "port":  8000,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n2",
+                      "ip":  "100.104.204.42",
+                      "port":  4200,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n3",
+                      "ip":  "100.95.187.46",
+                      "port":  5002,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n3",
+                      "ip":  "100.95.187.46",
+                      "port":  8501,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n3",
+                      "ip":  "100.95.187.46",
+                      "port":  8502,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n3",
+                      "ip":  "100.95.187.46",
+                      "port":  3002,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n3",
+                      "ip":  "100.95.187.46",
+                      "port":  8089,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n4",
+                      "ip":  "100.82.255.109",
+                      "port":  3000,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n4",
+                      "ip":  "100.82.255.109",
+                      "port":  3100,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n4",
+                      "ip":  "100.82.255.109",
+                      "port":  9090,
+                      "open":  true
+                  },
+                  {
+                      "node":  "n4",
+                      "ip":  "100.82.255.109",
+                      "port":  9091,
+                      "open":  true
+                  }
+              ],
+    "acl_blocked":  {
+                        "path":  "n1 -\u003e n3:5432",
+                        "open":  false,
+                        "expected":  "blocked by ACL (only tag:bmip-n4 -\u003e tag:bmip-n3:5432)",
+                        "test_from":  "n4"
+                    },
+    "endpoints":  [
+                      {
+                          "node":  "n1",
+                          "url":  "http://100.104.169.88:8000/health/ready",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n2",
+                          "url":  "http://100.104.204.42:8000/health/ready",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n2",
+                          "url":  "http://100.104.204.42:5000/health",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n2",
+                          "url":  "http://100.104.204.42:4200/api/health",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n3",
+                          "url":  "http://100.95.187.46:8501/_stcore/health",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n3",
+                          "url":  "http://100.95.187.46:8502/_stcore/health",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n3",
+                          "url":  "http://100.95.187.46:8089/",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n3",
+                          "url":  "http://100.95.187.46:3002/",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n3",
+                          "url":  "http://100.95.187.46:5002/api/v1/namespaces",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n4",
+                          "url":  "http://100.82.255.109:9090/-/healthy",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n4",
+                          "url":  "http://100.82.255.109:3000/api/health",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n4",
+                          "url":  "http://100.82.255.109:3100/ready",
+                          "status":  200,
+                          "ok":  true
+                      },
+                      {
+                          "node":  "n4",
+                          "url":  "http://100.82.255.109:9091/-/healthy",
+                          "status":  200,
+                          "ok":  true
+                      }
+                  ],
+    "load_balancer":  {
+                          "target":  "https://api.bmip.local/health/ready via 100.104.169.88:443",
+                          "requests":  30,
+                          "non_200":  0,
+                          "by_instance":  {
+                                              "api-1":  {
+                                                            "count":  15,
+                                                            "avg_seconds":  0.134
+                                                        },
+                                              "api-2":  {
+                                                            "count":  15,
+                                                            "avg_seconds":  5.813
+                                                        }
+                                          }
+                      },
+    "tailscale_peers":  [
+                            {
+                                "host":  "vioouw",
+                                "dns_name":  "bmip-n2.tail73910b.ts.net.",
+                                "online":  true,
+                                "os":  "windows",
+                                "cur_addr":  "182.9.2.162:24886",
+                                "relay":  "sin",
+                                "tailscale_ips":  [
+                                                      "100.104.204.42",
+                                                      "fd7a:115c:a1e0::5e01:cc98"
+                                                  ],
+                                "tags":  [
+                                             "tag:bmip-n2"
+                                         ],
+                                "key_expiry":  null
+                            },
+                            {
+                                "host":  "DESKTOP-IKTCBU6",
+                                "dns_name":  "bmip-n3.tail73910b.ts.net.",
+                                "online":  true,
+                                "os":  "windows",
+                                "cur_addr":  "103.23.224.198:13976",
+                                "relay":  "sin",
+                                "tailscale_ips":  [
+                                                      "100.95.187.46",
+                                                      "fd7a:115c:a1e0::ce38:bb31"
+                                                  ],
+                                "tags":  [
+                                             "tag:bmip-n3"
+                                         ],
+                                "key_expiry":  null
+                            },
+                            {
+                                "host":  "LAPTOP-SCCD4168",
+                                "dns_name":  "bmip-n4.tail73910b.ts.net.",
+                                "online":  true,
+                                "os":  "windows",
+                                "cur_addr":  "204.51.42.156:37391",
+                                "relay":  "sin",
+                                "tailscale_ips":  [
+                                                      "100.82.255.109",
+                                                      "fd7a:115c:a1e0::3138:ff6f"
+                                                  ],
+                                "tags":  [
+                                             "tag:bmip-n4"
+                                         ],
+                                "key_expiry":  null
+                            }
+                        ],
+    "docker_n1":  [
+                      {
+                          "name":  "bmip-redpanda-1",
+                          "status":  "Up About an hour (healthy)"
+                      },
+                      {
+                          "name":  "bmip-api-1",
+                          "status":  "Up About an hour (healthy)"
+                      },
+                      {
+                          "name":  "bmip-lakekeeper-1",
+                          "status":  "Up About an hour (healthy)"
+                      },
+                      {
+                          "name":  "bmip-postgres-core-1",
+                          "status":  "Up About an hour (healthy)"
+                      },
+                      {
+                          "name":  "bmip-minio-1",
+                          "status":  "Up About an hour (healthy)"
+                      },
+                      {
+                          "name":  "bmip-traefik-1",
+                          "status":  "Up 53 minutes (healthy)"
+                      },
+                      {
+                          "name":  "bmip-cadvisor-1",
+                          "status":  "Up About an hour (healthy)"
+                      },
+                      {
+                          "name":  "bmip-promtail-1",
+                          "status":  "Up About an hour"
+                      }
+                  ],
+    "result":  "PASS",
+    "reasons":  [
+
+                ]
+}

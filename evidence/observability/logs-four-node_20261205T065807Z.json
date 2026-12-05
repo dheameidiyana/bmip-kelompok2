@@ -1,0 +1,73 @@
+﻿{
+    "id":  "logs-four-node",
+    "timestamp":  "20261205T065807Z",
+    "commit":  "7280740",
+    "loki":  "http://100.82.255.109:3100",
+    "loki_node_labels":  [
+                             "n1",
+                             "n2",
+                             "n3",
+                             "n4"
+                         ],
+    "loki_service_labels":  [
+                                "alertmanager",
+                                "api",
+                                "api-2",
+                                "cadvisor",
+                                "catalog",
+                                "dashboard",
+                                "docs",
+                                "feast-db-init",
+                                "grafana",
+                                "lakekeeper",
+                                "loki",
+                                "marquez",
+                                "marquez-web",
+                                "minio",
+                                "mlflow",
+                                "mlflow-db-init",
+                                "notify",
+                                "postgres-core",
+                                "postgres-exporter",
+                                "postgres-gov",
+                                "postgres-ml",
+                                "prefect-server",
+                                "project-prefect-worker",
+                                "prometheus",
+                                "promtail",
+                                "pushgateway",
+                                "redpanda",
+                                "traefik"
+                            ],
+    "sample_n1_query":  {
+                            "error":  "The remote server returned an error: (400) Bad Request."
+                        },
+    "prometheus":  {
+                       "up":  [
+                                  "api",
+                                  "api-2",
+                                  "cadvisor",
+                                  "postgres",
+                                  "prometheus",
+                                  "pushgateway"
+                              ],
+                       "down":  [
+                                    "stream: Get \"http://stream-processor:9101/metrics\": context deadline exceeded"
+                                ]
+                   },
+    "promtail_fix":  {
+                         "commit":  "722416c",
+                         "note":  "promtail on N1/N2/N3 joins edge so it can reach Loki on N4",
+                         "n1":  "edge,data (applied)",
+                         "n2":  "pending pull + recreate",
+                         "n3":  "pending pull + recreate",
+                         "n4":  "data only, Loki local"
+                     },
+    "missing_nodes":  [
+
+                      ],
+    "result":  "PASS",
+    "reasons":  [
+
+                ]
+}

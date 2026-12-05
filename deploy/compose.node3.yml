@@ -4,6 +4,11 @@ services:
   postgres-gov:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PG_GOV_PORT:-5432}:5432"
+    # Docker only publishes host ports for containers that also sit on a
+    # non-internal network, so join edge in addition to data.
+    networks:
+      - edge
+      - data
     mem_limit: 256m
     cpus: 0.50
 
@@ -53,5 +58,10 @@ services:
       - data
 
   promtail:
+    # The data network is internal, so a promtail attached only to it has no
+    # route to Loki on N4. Join edge for outbound tailnet access.
+    networks:
+      - edge
+      - data
     extra_hosts:
       - "loki:${BMIP_N4_HOST}"

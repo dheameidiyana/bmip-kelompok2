@@ -122,6 +122,8 @@ services:
       - edge
     mem_limit: 512m
     cpus: 0.50
+    extra_hosts:
+      - "stream-processor:host-gateway"
 
   alertmanager:
     ports:

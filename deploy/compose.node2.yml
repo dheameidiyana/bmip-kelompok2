@@ -3,6 +3,11 @@ services:
   postgres-ml:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PG_ML_PORT:-5432}:5432"
+    # Docker only publishes host ports for containers that also sit on a
+    # non-internal network, so join edge in addition to data.
+    networks:
+      - edge
+      - data
     mem_limit: 512m
     cpus: 1.00
 
@@ -13,6 +18,17 @@ services:
     cpus: 1.50
     environment:
       PREFECT_UI_API_URL: http://${BMIP_N2_HOST}:${BMIP_PREFECT_PORT:-4200}/api
+
+  mlflow:
+    # MinIO lives on N1 and is not part of the N2 compose project. Override the
+    # compose.ml dependency list so N2 never waits for a local MinIO service.
+    depends_on: !override
+      postgres-ml:
+        condition: service_healthy
+      mlflow-db-init:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "minio:${BMIP_N1_HOST}"
 
   api-2:
     # postgres-core, minio, and lakekeeper live on N1; a node-local compose
@@ -39,5 +55,10 @@ services:
       - data
 
   promtail:
+    # The data network is internal, so a promtail attached only to it has no
+    # route to Loki on N4. Join edge for outbound tailnet access.
+    networks:
+      - edge
+      - data
     extra_hosts:
       - "loki:${BMIP_N4_HOST}"

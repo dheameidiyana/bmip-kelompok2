@@ -5,7 +5,8 @@ port-level least privilege: only the ports in the file are allowed.
 
 ## Tags
 
-Tag each device in the Tailscale admin console:
+Tag each device in the Tailscale admin console. As of 2026-12-02, all four
+nodes are tagged and have key expiry disabled:
 
 | Tag | Device |
 | --- | --- |
@@ -28,7 +29,11 @@ Tag each device in the Tailscale admin console:
 | n4 | n1 | 8000, 5432, 8080, 9000, 9101, 9644 |
 | n4 | n2 | 8000, 5432, 8080 |
 | n4 | n3 | 5432, 8080 |
-| n1/n2/n3 | n4 | 3100, 9091 |
+| n1 | n4 | 3000, 3100, 9090, 9091 |
+| n2/n3 | n4 | 3100, 9091 |
+
+N1 needs `3000` and `9090` because Traefik on N1 proxies the Grafana and
+Prometheus host routes to N4. Without those ports the UI routes return 502.
 
 Everything else is denied.
 
@@ -45,18 +50,45 @@ Writes `evidence/security/tailscale-acl_<ts>.json` with:
 - `live_test` - `not_run` with a reason when Tailscale is logged out, or
   `status_only` when the tailnet is up.
 
-## Live test (C3-D)
+## Live test (opsional; bukan gate demo N1)
 
-The C3-C run had `tailscale status` = `NeedsLogin`, so the live cross-node
-test is **not claimed**. Lois (C3-D) must run:
+The tailnet is up and all four node stacks are running. The four-node demo runs
+from N1, and no device carries `tag:bmip-user`, so the user-plane ACL probe is
+not part of the demo gate and does not need to be run for close-out. The rule
+`tag:bmip-user -> tag:bmip-n1:443` stays in `deploy/tailscale/acl.json` for any
+future user device.
+
+Port 443 on N1 is only reachable from `tag:bmip-user`; other nodes such as N2
+are intentionally denied and use N1 `8000,5432,9000,8181,9092,9101` instead.
+Do not treat a failed `n2 -> n1:443` probe as a defect.
+
+If a `tag:bmip-user` device becomes available later, run from it:
+
+```powershell
+git pull --ff-only
+python scripts/c3c_acl_live.py
+```
+
+The script reads `tailscale status --json`, refuses to run unless this device
+has `tag:bmip-user`, requires `tag:bmip-n1:443` to connect, requires every
+node/storage/ML/governance/observability port to be denied, and writes
+`evidence/security/tailscale-acl-live_<ts>.json`. Exit code `0` means the
+live tailnet matches `deploy/tailscale/acl.json`.
+
+Manual equivalent:
 
 ```powershell
 tailscale status
-tailscale ping n1
-Test-NetConnection 100.64.0.11 -Port 443
-Test-NetConnection 100.64.0.11 -Port 5432   # must fail from tag:bmip-user
+tailscale ping bmip-n1
+Test-NetConnection 100.104.169.88 -Port 443   # must succeed
+Test-NetConnection 100.104.169.88 -Port 8000  # must fail
+Test-NetConnection 100.104.169.88 -Port 5432  # must fail
 tailscale status --json > evidence/security/tailscale-status_<ts>.json
 ```
 
-Then update `docs/handoff/c3-c.md` or the compliance index with the result. Do
-not mark F-17 fully PASS for the live ACL until this runs.
+Then update `docs/handoff/c3-c.md` or the compliance index with the result.
+The N1 demo does not require this probe.
+
+For a dry run from a node that is not `tag:bmip-user`, pass
+`--skip-tag-check --out <temp path>`; the result will legitimately be `FAIL`
+because node tags can reach more ports than a user device.

@@ -6,7 +6,7 @@ http:
         healthCheck:
           path: /health/ready
           interval: 10s
-          timeout: 3s
+          timeout: 20s
         servers:
         - url: http://api:8000
         - url: http://api-2:8000
