@@ -16,7 +16,7 @@ groups:
           impact: "Data {{ $labels.job }} tidak diperbarui; gold dan serving bisa memakai data lama."
           first_step: "Cek container dan run terakhir di Prefect, lalu baca log job tersebut."
           runbook: docs/runbooks/alert-job-failure.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-job-failure.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-job-failure.md
 
       - alert: BmipDqCriticalFailures
         expr: bmip_dq_failures_total{severity="critical"} > 0
@@ -33,7 +33,7 @@ groups:
           impact: "Gold dan serving tidak menerima data baru sampai aturan yang gagal diperbaiki."
           first_step: "Buka evidence/dq/dq_report.json dan cari nama suite serta rule yang gagal."
           runbook: docs/runbooks/alert-job-failure.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-job-failure.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-job-failure.md
 
       - alert: BmipGoldRowsMissing
         expr: bmip_gold_rows == 0
@@ -50,7 +50,7 @@ groups:
           impact: "API dan dashboard menampilkan data kosong atau lama untuk tabel itu."
           first_step: "Cek hasil dbt dan gate gold, lalu jalankan ulang build setelah penyebabnya jelas."
           runbook: docs/runbooks/alert-job-failure.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-job-failure.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-job-failure.md
 
       - alert: BmipPredictionsFailed
         expr: bmip_predictions_total{status="error"} > 0
@@ -67,7 +67,7 @@ groups:
           impact: "Prediksi untuk simbol tersebut tidak tersedia; panel prediksi menampilkan data lama atau kosong."
           first_step: "Cek feature_ts di evidence/ml/predictions_*.json dan jadwal infer-volatility."
           runbook: docs/runbooks/alert-job-failure.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-job-failure.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-job-failure.md
 
   - name: stream-lag-freshness
     rules:
@@ -85,7 +85,7 @@ groups:
           impact: "Silver market dan gold akan terlambat; dashboard menampilkan data yang makin basi."
           first_step: "Cek lag per partisi dan pastikan processor benar-benar hidup."
           runbook: docs/runbooks/alert-stream-freshness.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-stream-freshness.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-stream-freshness.md
 
       - alert: BmipStreamIdle
         expr: (up{job="stream"} == 1) and (rate(bmip_ingest_events_total[10m]) == 0)
@@ -101,7 +101,7 @@ groups:
           impact: "Tidak ada bar silver baru; freshness akan naik terus."
           first_step: "Cek koneksi Binance dan topic Redpanda, lalu lihat log processor."
           runbook: docs/runbooks/alert-stream-freshness.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-stream-freshness.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-stream-freshness.md
 
       - alert: BmipSilverFreshnessBreach
         expr: bmip_freshness_seconds{job="stream"} > 5400
@@ -117,7 +117,7 @@ groups:
           impact: "Gold dan dashboard memakai data silver yang sudah lama."
           first_step: "Bandingkan bar silver terbaru dengan event terbaru di market.trades."
           runbook: docs/runbooks/alert-stream-freshness.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-stream-freshness.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-stream-freshness.md
 
       - alert: BmipGoldFreshnessBreach
         expr: bmip_freshness_seconds{layer="gold"} > 5400
@@ -133,7 +133,7 @@ groups:
           impact: "Serving dan API menyajikan gold yang tidak sinkron dengan silver."
           first_step: "Cek run transform-gold terakhir dan langkah publish."
           runbook: docs/runbooks/alert-stream-freshness.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-stream-freshness.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-stream-freshness.md
 
       - alert: BmipSilverBarAgeHigh
         expr: bmip_silver_bar_age_seconds > 3600
@@ -149,7 +149,7 @@ groups:
           impact: "Replay atau stream kemungkinan berhenti; data dashboard membeku."
           first_step: "Cek consumer group dan offset commit processor."
           runbook: docs/runbooks/alert-stream-freshness.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-stream-freshness.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-stream-freshness.md
 
   - name: service-resource
     rules:
@@ -167,7 +167,7 @@ groups:
           impact: "Dashboard dan endpoint /v1 tidak bisa dipakai."
           first_step: "Cek container api dan 50 baris log terakhirnya."
           runbook: docs/runbooks/alert-service-resource.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-service-resource.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-service-resource.md
 
       - alert: BmipStreamDown
         expr: up{job="stream"} == 0
@@ -183,7 +183,7 @@ groups:
           impact: "Tidak ada metrik stream; alert freshness tidak bisa dinilai."
           first_step: "Nyalakan processor jika replay sedang dijalankan."
           runbook: docs/runbooks/alert-service-resource.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-service-resource.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-service-resource.md
 
       - alert: BmipTargetDown
         expr: up{job!~"stream|api"} == 0
@@ -199,7 +199,7 @@ groups:
           impact: "Metrik dari target itu hilang; alert turunannya tidak bisa dinilai."
           first_step: "Cek container dan port target tersebut."
           runbook: docs/runbooks/alert-service-resource.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-service-resource.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-service-resource.md
 
       - alert: BmipApiErrorRate
         expr: >-
@@ -217,7 +217,7 @@ groups:
           impact: "Dashboard dan klien API menerima respons 5xx."
           first_step: "Cari severity=ERROR di log API dan telusuri request_id-nya."
           runbook: docs/runbooks/alert-service-resource.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-service-resource.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-service-resource.md
 
       - alert: BmipApiLatencyHigh
         expr: >-
@@ -235,7 +235,7 @@ groups:
           impact: "Dashboard terasa lambat dan batas waktu klien bisa terlampaui."
           first_step: "Cek bmip_api_fallback_total dan kesehatan MinIO serta Lakekeeper."
           runbook: docs/runbooks/alert-service-resource.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-service-resource.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-service-resource.md
 
       - alert: BmipContainerCpuHigh
         expr: sum by (name) (rate(container_cpu_usage_seconds_total{name=~".+"}[5m])) > 0.8
@@ -251,7 +251,7 @@ groups:
           impact: "Container lain bisa kelaparan CPU dan scrape melambat."
           first_step: "Bandingkan dengan batas cpus di compose dan cek proses di dalam container."
           runbook: docs/runbooks/alert-service-resource.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-service-resource.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-service-resource.md
 
       - alert: BmipContainerMemoryHigh
         expr: container_memory_working_set_bytes{name=~".+"} > 800000000
@@ -267,4 +267,4 @@ groups:
           impact: "Container bisa di-restart oleh kernel atau Docker."
           first_step: "Cek batas memori dan jumlah restart container."
           runbook: docs/runbooks/alert-service-resource.md
-          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/w2-b-ok/docs/runbooks/alert-service-resource.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-service-resource.md
