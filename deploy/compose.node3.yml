@@ -58,5 +58,10 @@ services:
       - data
 
   promtail:
+    # The data network is internal, so a promtail attached only to it has no
+    # route to Loki on N4. Join edge for outbound tailnet access.
+    networks:
+      - edge
+      - data
     extra_hosts:
       - "loki:${BMIP_N4_HOST}"
