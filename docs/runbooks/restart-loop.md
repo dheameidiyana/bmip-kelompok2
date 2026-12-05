@@ -48,4 +48,4 @@ docker stats --no-stream bmip-api-1 bmip-api-2-1
 ## Eskalasi
 
 Kalau restart loop terjadi setelah perubahan config, rollback commit terakhir
-dan catat di `docs/handoff/c3-a.md`.
+dan catat di pesan commit.

@@ -1,11 +1,7 @@
-# N4 - observability and security. Use with compose.base.yml:
-#   ... --profile n4 --profile loki --profile promtail up -d
 services:
   prometheus:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PROMETHEUS_PORT:-9090}:9090"
-    # Docker only publishes host ports for containers that also sit on a
-    # non-internal network, so join edge in addition to data.
     networks:
       - edge
       - data

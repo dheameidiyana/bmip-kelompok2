@@ -1,7 +1,3 @@
-# Promtail ships Docker container logs and BMIP host job logs to Loki.
-# Labels stay low-cardinality: service, node, level (ARCHITECTURE 16.2).
-# `run_id` and `request_id` are intentionally NOT labels; they stay in the
-# JSON line so a query can grep them without exploding the series count.
 server:
   http_listen_port: 9080
   grpc_listen_port: 0

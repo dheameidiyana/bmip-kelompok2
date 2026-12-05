@@ -1,6 +1,3 @@
--- W2-C governance metadata, RBAC, audit, backfill queue, and lineage cache.
--- Idempotent: safe on a fresh postgres-core volume and on an existing one.
-
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE SCHEMA IF NOT EXISTS ops;

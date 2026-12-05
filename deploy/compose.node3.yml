@@ -1,11 +1,7 @@
-# N3 - governance, UI, documentation. Use with compose.base.yml:
-#   ... --profile n3 --profile governance --profile docs --profile promtail
 services:
   postgres-gov:
     ports:
       - "${BMIP_BIND_ADDRESS:-127.0.0.1}:${BMIP_PG_GOV_PORT:-5432}:5432"
-    # Docker only publishes host ports for containers that also sit on a
-    # non-internal network, so join edge in addition to data.
     networks:
       - edge
       - data
@@ -58,8 +54,6 @@ services:
       - data
 
   promtail:
-    # The data network is internal, so a promtail attached only to it has no
-    # route to Loki on N4. Join edge for outbound tailnet access.
     networks:
       - edge
       - data

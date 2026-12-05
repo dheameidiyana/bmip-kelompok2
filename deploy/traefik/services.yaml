@@ -1,14 +1,8 @@
-# C3-C source of truth for cluster addresses, service placement, and the API
-# replica list. `make c3a-services` renders the Traefik API servers from this
-# file. Compose files read the same addresses from deploy/env/node*.env; keep
-# those values in sync when a laptop changes its 100.x address.
-
 nodes:
   n1:
     address: 100.104.169.88
     roles: [edge, ingestion, storage, query]
   n2:
-    # Last known address; N2 must rejoin the tailnet before this is live.
     address: 100.104.204.42
     roles: [processing, orchestration, ml]
   n3:
@@ -22,9 +16,6 @@ api:
   health_check:
     path: /health/ready
     interval: 10s
-    # Cross-node readiness includes a lake/MinIO check and takes 5-8s on the
-    # Tailscale path, longer when it overlaps a user request. Keep the replica
-    # in rotation instead of flapping at 3s or 10s.
     timeout: 20s
   replicas:
     - api

@@ -1,6 +1,3 @@
-# 16 alert rules, three classes: job failure, stream lag/freshness, service.
-# Every rule carries severity, owner, channel, class, runbook, impact, and a
-# first step, so the Telegram message answers "what, how bad, what do I do".
 groups:
   - name: job-failure
     rules:

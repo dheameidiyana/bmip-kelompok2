@@ -19,8 +19,6 @@ http:
       priority: 30
 
     api-health-host:
-      # Health probes must not trip the circuit breaker: the cross-node
-      # /health/ready read can take ~5-6s, well above the 1.5s latency rule.
       rule: "Host(`api.bmip.local`) && PathPrefix(`/health`)"
       entryPoints: [websecure]
       tls: {}

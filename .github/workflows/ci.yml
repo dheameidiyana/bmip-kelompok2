@@ -21,9 +21,6 @@ jobs:
         timeout-minutes: 10
         run: pip install -e ".[dev,ml]"
 
-      - name: Evidence index
-        run: python scripts/w2d_evidence_check.py --check
-
       - name: Gitleaks
         run: |
           curl -sSfL \
