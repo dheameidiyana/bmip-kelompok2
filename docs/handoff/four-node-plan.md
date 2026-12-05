@@ -68,10 +68,14 @@ Status per 2026-12-05:
 - Catatan N2: `api-2` melaporkan `lake:false, serving:true`. Pembacaan lake
   lintas-node timeout sekitar 5 detik lalu fallback ke Postgres; readiness
   tetap `200` dan load balancer tidak terpengaruh. Ini optimasi, bukan blocker.
-- Evidence: `evidence/deploy/four-node-live_20261205T061347Z.json`,
-  `evidence/deploy/cross-node_20261205T061347Z.txt`,
-  `evidence/security/tailscale-status-4node_20261205T061347Z.json`
-  (commit `9fadfc8`).
+- Loki N4 menerima log dari keempat node (`node=n1,n2,n3,n4`) setelah promtail
+  N1/N2/N3 di-attach ke `edge`. Prometheus N4: semua target up kecuali
+  `stream-processor:9101`, yang memang belum dijalankan (`make stream`).
+- Evidence: `evidence/deploy/four-node-live_20261205T065814Z.json`,
+  `evidence/deploy/cross-node_20261205T065814Z.txt`,
+  `evidence/security/tailscale-status-4node_20261205T065814Z.json`,
+  `evidence/observability/logs-four-node_20261205T065807Z.json`
+  (commit `7280740`).
 - Sisa pekerjaan: ACL live test, firewall/hosts `*.bmip.local`, restore Marquez
   di N3 bila diperlukan, lalu PR ke `dev` dan tag `four-node-ok`.
 
