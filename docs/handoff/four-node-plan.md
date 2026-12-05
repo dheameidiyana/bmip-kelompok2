@@ -62,6 +62,12 @@ Status per 2026-12-05:
 - Load balancer API: 30 request ke `https://api.bmip.local/health/ready`
   menghasilkan 30/30 `200`, terbagi 15 `api-1` dan 15 `api-2`.
 - `n1 -> n3:5432` sengaja diblokir ACL; port itu hanya diuji dari N4.
+- `n2 -> n1:443` juga sengaja ditolak ACL; 443 hanya untuk `tag:bmip-user`.
+  N2 memakai N1 pada `8000,5432,9000,8181,9092,9101`.
+- `n2 -> n3:5002` sudah terbuka; kegagalan sebelumnya karena N3 belum siap.
+- Catatan N2: `api-2` melaporkan `lake:false, serving:true`. Pembacaan lake
+  lintas-node timeout sekitar 5 detik lalu fallback ke Postgres; readiness
+  tetap `200` dan load balancer tidak terpengaruh. Ini optimasi, bukan blocker.
 - Evidence: `evidence/deploy/four-node-live_20261205T061347Z.json`,
   `evidence/deploy/cross-node_20261205T061347Z.txt`,
   `evidence/security/tailscale-status-4node_20261205T061347Z.json`

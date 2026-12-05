@@ -52,8 +52,10 @@ Writes `evidence/security/tailscale-acl_<ts>.json` with:
 
 ## Live test (C3-D)
 
-The tailnet is now up and all four nodes are tagged. N2 is online, but its
-application stack is not fully running yet. From a `tag:bmip-user` device run:
+The tailnet is now up and all four node stacks are running. Port 443 on N1 is
+only reachable from `tag:bmip-user`; other nodes such as N2 are intentionally
+denied and use N1 `8000,5432,9000,8181,9092,9101` instead. Do not treat a
+failed `n2 -> n1:443` probe as a defect. From a `tag:bmip-user` device run:
 
 ```powershell
 tailscale status
