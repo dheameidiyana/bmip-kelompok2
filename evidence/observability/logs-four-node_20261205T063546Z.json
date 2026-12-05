@@ -1,0 +1,56 @@
+﻿{
+    "id":  "logs-four-node",
+    "timestamp":  "20261205T063546Z",
+    "commit":  "0ac34f1",
+    "loki":  "http://100.82.255.109:3100",
+    "loki_node_labels":  [
+                             "n1",
+                             "n4"
+                         ],
+    "loki_service_labels":  [
+                                "api",
+                                "cadvisor",
+                                "grafana",
+                                "lakekeeper",
+                                "loki",
+                                "minio",
+                                "notify",
+                                "postgres-core",
+                                "promtail",
+                                "redpanda",
+                                "traefik"
+                            ],
+    "sample_n1_query":  {
+                            "error":  "The remote server returned an error: (400) Bad Request."
+                        },
+    "prometheus":  {
+                       "up":  [
+                                  "api",
+                                  "api-2",
+                                  "cadvisor",
+                                  "postgres",
+                                  "prometheus",
+                                  "pushgateway"
+                              ],
+                       "down":  [
+                                    "stream: Get \"http://stream-processor:9101/metrics\": context deadline exceeded"
+                                ]
+                   },
+    "promtail_fix":  {
+                         "commit":  "722416c",
+                         "note":  "promtail on N1/N2/N3 joins edge so it can reach Loki on N4",
+                         "n1":  "edge,data (applied)",
+                         "n2":  "pending pull + recreate",
+                         "n3":  "pending pull + recreate",
+                         "n4":  "data only, Loki local"
+                     },
+    "missing_nodes":  [
+                          "n2",
+                          "n3"
+                      ],
+    "result":  "PARTIAL",
+    "reasons":  [
+                    "node=n2 has not shipped logs yet",
+                    "node=n3 has not shipped logs yet"
+                ]
+}
