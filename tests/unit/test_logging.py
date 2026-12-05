@@ -63,5 +63,4 @@ def test_configure_logging_sets_the_service(monkeypatch) -> None:
     payload = json.loads(JsonFormatter().format(record))
     assert payload["service"] == "stream"
 
-    # Restore the default so other tests do not inherit this service name.
     set_service("bmip")

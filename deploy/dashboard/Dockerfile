@@ -17,8 +17,6 @@ RUN --mount=type=cache,target=/root/.cache/pip \
 
 FROM python:3.11-slim AS runtime
 
-# Debian point releases leave a few packages behind; pull the security fixes
-# that Trivy flags on the base image instead of rebuilding the whole base.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update \

@@ -43,9 +43,6 @@ def _retry(call, attempts: int = 3):
 
 
 def load_rest_catalog(settings: Settings, service: str = "process") -> Catalog:
-    # Docker Desktop's port proxy occasionally resets an idle keep-alive
-    # connection, which surfaces as a ConnectionError on the very first
-    # request. Retrying is enough; the catalog is stateless from here.
     return _retry(
         lambda: load_catalog(
             "lakekeeper",
@@ -71,12 +68,6 @@ def table_with_host_io(
     service: str = "process",
 ):
     table = _retry(lambda: catalog.load_table(identifier))
-    # Build the file IO explicitly: Lakekeeper vends a REST signer and an
-    # internal `minio:9000` endpoint, and ``load_file_io`` can return that
-    # cached instance. On the host neither is reachable, so every read would
-    # fail with a connection reset. A fresh FsspecFileIO with our own endpoint
-    # and remote signing disabled is the only reliable path from outside the
-    # compose network.
     table.io = FsspecFileIO(s3_properties(settings, service))
     return table
 

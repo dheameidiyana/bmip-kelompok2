@@ -1,9 +1,0 @@
-{
-  "acl_sha256": "f21dd723a9927ea2b691f1a6dd9e8f1b5536698f1a3de67a6924c53dd415ed52",
-  "acl_path": "deploy/tailscale/acl.json",
-  "exit_code": 0,
-  "backend_state": "Running",
-  "tailscale_version": "1.98.4-t9e69045b2-ged3a62f14",
-  "peer_count": 5,
-  "note": "peer identities, node keys, DNS names, and addresses are redacted"
-}

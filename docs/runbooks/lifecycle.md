@@ -28,7 +28,7 @@ PyIceberg 0.12 exposes `expire_snapshots` but **not** `rewrite_data_files` or
 `remove_orphan_files`. Compaction therefore reads a partition with PyArrow and
 commits `table.overwrite(...)`, the same primitive the gold writer already uses.
 Orphan removal lists `s3://<bucket>/<table>/data/` and compares it with
-`table.inspect.all_files()`. This is recorded in `docs/handoff/c3-c.md`.
+`table.inspect.all_files()`. This is recorded in the commit message.
 
 ## Evidence
 

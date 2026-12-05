@@ -1,2 +1,0 @@
-HEAD=fdaf360
-w1-b-ok=fdaf360

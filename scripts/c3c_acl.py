@@ -50,9 +50,6 @@ REQUIRED_ALLOW = [
     ("tag:bmip-n3", "tag:bmip-n4", 3100),
 ]
 
-# Deny-by-default checks that matter for the assessment: a user must never
-# reach a database or an internal service port, and UI nodes must not reach
-# storage directly.
 REQUIRED_DENY = [
     ("tag:bmip-user", "tag:bmip-n1", 5432),
     ("tag:bmip-user", "tag:bmip-n1", 8000),

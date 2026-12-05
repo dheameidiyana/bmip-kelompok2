@@ -221,9 +221,6 @@ def batch_run(
             help="Unix timestamp when the batch run finished.",
         )
         if status == "ok":
-            # A state gauge must keep a stable label set: a per-run run_id
-            # would create a new series every time and the stale-job alert
-            # would keep evaluating the old one.
             registry.set(
                 "bmip_last_success_timestamp_seconds",
                 finished,

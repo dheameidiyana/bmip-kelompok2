@@ -86,8 +86,8 @@ Test-NetConnection 100.104.169.88 -Port 5432  # must fail
 tailscale status --json > evidence/security/tailscale-status_<ts>.json
 ```
 
-Then update `docs/handoff/c3-c.md` or the compliance index with the result.
-The N1 demo does not require this probe.
+Record the result in the commit message. The N1 demo does not require this
+probe.
 
 For a dry run from a node that is not `tag:bmip-user`, pass
 `--skip-tag-check --out <temp path>`; the result will legitimately be `FAIL`

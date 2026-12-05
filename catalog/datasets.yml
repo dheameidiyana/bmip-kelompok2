@@ -1,14 +1,3 @@
-# BMIP dataset registry (W1-D).
-#
-# This file is the source of truth for the business metadata the Query API
-# serves on /v1/dataset. It is loaded into serving.catalog_datasets by
-# bmip.serving.loader and will migrate to ops.dataset_registry in W2-C without
-# changing the API contract.
-#
-# kind: iceberg  -> location is a catalog identifier; the schema comes from
-#                   the Iceberg table itself.
-# kind: postgres -> location is schema.table; the schema comes from
-#                   information_schema.
 datasets:
   - id: bronze.market_trade_raw
     name: Bronze market trades

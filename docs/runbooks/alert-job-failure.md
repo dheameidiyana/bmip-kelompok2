@@ -44,7 +44,7 @@ Yang dicari: nama suite dan id rule yang gagal di `dq_report.json`, misalnya
 ## Eskalasi
 
 - Jika rule yang sama gagal dua kali berturut-turut: hentikan jadwal
-  `transform-gold`, catat di `docs/handoff/w2-b.md`, dan beri tahu pemilik
+  `transform-gold`, catat di pesan commit, dan beri tahu pemilik
   slot berikutnya (W2-C) karena serving akan memakai data lama.
 - Jangan menaikkan threshold alert tanpa memperbarui
   `deploy/observability/rules.yml` dan mencatat alasannya di ADR.

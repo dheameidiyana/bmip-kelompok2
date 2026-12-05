@@ -405,8 +405,6 @@ def rbac() -> dict[str, Any]:
                 "body": response.text[:300],
             }
         )
-        # no key must be 401; viewer read 200; viewer backfill 403;
-        # operator backfill 202; admin reload 200
     expected = [401, 200, 403, 202, 200]
     passed = [row["status"] for row in results] == expected
     with psycopg.connect(

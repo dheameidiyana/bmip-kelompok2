@@ -156,9 +156,6 @@ def metrics(
         ]
     )
 
-    # Serving freshness is the signal the pipeline alerts read. The endpoint
-    # must stay scrapeable even when the serving tier is empty, so every
-    # failure degrades to "no freshness samples" instead of a 500.
     try:
         now, clock = get_clock(request)
         rows = repository.freshness()

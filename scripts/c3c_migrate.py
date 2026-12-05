@@ -23,7 +23,6 @@ load_dotenv(ROOT / ".env")
 
 STATEMENTS = [
     "CREATE EXTENSION IF NOT EXISTS pg_trgm",
-    # Business registry (source of truth).
     """
     ALTER TABLE ops.dataset_registry
         ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active',
@@ -32,7 +31,6 @@ STATEMENTS = [
         ADD COLUMN IF NOT EXISTS contract_version text,
         ADD COLUMN IF NOT EXISTS change_note text
     """,
-    # Serving copy read by the API and the catalog portal.
     """
     ALTER TABLE serving.catalog_datasets
         ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'active',
