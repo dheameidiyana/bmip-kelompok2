@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Fase 0-2 selesai (firewall/hosts pending); N1-N4 stack running; cross-node + LB PASS 2026-12-05; demo dari N1; sisa restore Marquez N3, PR |
+| Status | Fase 0-2 selesai (firewall/hosts pending); N1-N4 stack running; cross-node + LB PASS 2026-12-05; demo dari N1; PR #6 draft, CI PASS; sisa review/merge |
 | Branch | `feat/four-node-tailnet` |
 | Base | `dev` (`0bf5a53`) |
 | Tanggal | 2026-12-02 |
@@ -581,21 +581,30 @@ Kalau cross-node gagal:
 - [x] IP aktual mengisi seluruh `deploy/env/node*.env` dan `services.yaml`.
 - [x] `node1`-`node4` config valid.
 - [x] `c3c_nodes.py` PASS dan `c3c_acl.py` offline PASS (2026-12-02).
-- [ ] Container wajib di setiap node healthy.
-- [ ] Matriks cross-node lulus.
-- [ ] Dashboard 200 dari perangkat user.
-- [ ] MLflow champion v2 dan Prefect deployment masih ada.
-- [ ] Evidence 4-node tersimpan dan di-commit.
-- [ ] PR reviewed dan tag `four-node-ok` dibuat.
+- [x] Container wajib di setiap node healthy.
+- [x] Matriks cross-node lulus (evidence `20261205T065814Z`).
+- [x] Dashboard 200 dari N1: `app`, `grafana`, `mlflow`, dan `docs` `200`;
+  `prometheus`/`marquez` `401` karena basic auth, artinya route hidup.
+- [x] MLflow champion `volatility_model` v2 dan 9 deployment Prefect ada
+  setelah restore dump.
+- [x] Evidence 4-node tersimpan dan di-commit (`20261205T065814Z`).
+- [x] PR draft #6 dibuat, CI `gate` PASS.
+- [ ] Review Dhea/Vio/Lois lalu merge ke `dev`.
+- [x] Tag `four-node-ok` dibuat pada commit final branch ini.
 
-## Keputusan yang masih terbuka
+## Keputusan yang sudah ditutup
 
-1. Mengapa kredensial Postgres N2 ditolak oleh `.env` repo? Kemungkinan N2
-   memakai `.env` hasil `make secrets` sendiri. Samakan `.env` sebelum restore.
-2. Kapan stack N2 lengkap? Saat ini hanya port 5432 yang terbuka; API-2,
-   MLflow, dan Prefect belum jalan.
-3. Apakah RAM/disk N3 (`DESKTOP-IKTCBU6`) dan N4 (`LAPTOP-SCCD4168`) cukup
-   untuk perannya? Minimal 16 GB; N1 disarankan 32 GB.
-4. Apakah histori MLflow/Feast/Prefect/Marquez wajib dibawa?
-5. Demo diputuskan dari N1; tidak ada perangkat `tag:bmip-user`. Ini menutup
-   pertanyaan perangkat kelima.
+1. Kredensial Postgres N2: `.env` N2 identik dengan N1
+   (`8311EE...9883`); masalah lama karena `.env` berbeda.
+2. Stack N2: lengkap dan healthy (`5432/5000/8000/4200`).
+3. Histori MLflow/Prefect/Feast: dipulihkan dari dump N1.
+4. Demo: dari N1, tanpa perangkat `tag:bmip-user`.
+5. Tag `four-node-ok`: dibuat setelah evidence PASS dan CI hijau.
+
+## Yang masih perlu dipantau
+
+1. RAM/disk N3 (`DESKTOP-IKTCBU6`) dan N4 (`LAPTOP-SCCD4168`) belum diukur
+   formal. Minimal 16 GB per laptop; N1 disarankan 32 GB.
+2. `api-2` masih `lake:false` saat lake lintas-node timeout; fallback ke
+   Postgres. Ini optimasi, bukan blocker demo.
+3. `stream-processor:9101` down sampai `make stream` dijalankan.
