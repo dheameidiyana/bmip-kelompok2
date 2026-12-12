@@ -1,0 +1,9 @@
+{
+  "serving.market_hourly": 3840,
+  "serving.market_latest": 5,
+  "serving.sentiment_hourly": 754,
+  "serving.predictions": 3,
+  "serving.freshness": 4,
+  "serving.catalog_datasets": 11,
+  "serving.dq_runs": 3
+}

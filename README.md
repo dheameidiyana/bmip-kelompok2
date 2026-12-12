@@ -113,6 +113,8 @@ Di setiap laptop:
 | `make stream` | Jalankan stream processor |
 | `make transform` | Jalankan dbt silver dan gold |
 | `make gold` | Bangun gold marts dan publish ke Iceberg |
+| `make serving` | Muat gold ke PostgreSQL serving |
+| `make c3c-migrate` | Terapkan migrasi katalog/serving |
 | `make prefect-deploy` | Daftarkan deployment Prefect |
 | `make backup` / `make restore` | Backup dan restore PostgreSQL |
 | `make docs` | Build dan host dokumentasi dbt/GX |

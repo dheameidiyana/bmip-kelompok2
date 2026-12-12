@@ -15,6 +15,10 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | Area | File | Klaim | Cara regenerasi |
 |---|---|---|---|
 | deploy | `deploy/health_20261212T0450_90f42e4.md` | `dev` stack PASS (16 check) | `python scripts/doctor.py --evidence` |
+| deploy | `deploy/health_20261212T0638_16683bf.md` | `dev` stack PASS setelah backfill | `python scripts/doctor.py --evidence` |
+| api | `api/smoke_20261212T063815Z.txt` | endpoint utama dan dashboard `200` | `curl`/`Invoke-WebRequest` ke `/health/ready`, `/v1/market/latest`, `/v1/sentiment/latest`, `/v1/freshness` |
+| serving | `serving/counts_20261212T063815Z.json` | market 3.840, sentiment 754, latest 5, predictions 3 | `python scripts/serve_load.py --counts` |
+| catalog | `catalog/migration_20261212T063609Z.json` | migrasi `status`/`search_vector` PASS | `python scripts/c3c_migrate.py` |
 | api | _(belum ada)_ | — | `make e2e-smoke` |
 | backfill | `backfill/binance_klines_20261212T054112Z.json` | 230.400 bar, 5 simbol, 32 hari, 0 failure | `python scripts/backfill_binance.py --start 2026-11-10 --end 2026-12-11` |
 | backfill | `backfill/bluesky_20261212T062324Z.json` | 838 post diterima, 843 terlihat, 0 failure; silver 840 post, 0 duplikat | `python scripts/backfill_bluesky.py --start 2026-11-13 --end 2026-12-11 --window-hours 12 --sleep 0.2` |
