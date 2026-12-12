@@ -1,0 +1,22 @@
+{
+  "start": "2026-11-13",
+  "end": "2026-12-11",
+  "window_hours": 12.0,
+  "topics": [
+    "market",
+    "btc",
+    "eth",
+    "bnb",
+    "sol",
+    "xrp"
+  ],
+  "windows": 58,
+  "requests": 348,
+  "posts_seen": 843,
+  "accepted": 838,
+  "rejected": 5,
+  "skipped_batches": 0,
+  "failures": [],
+  "duration_seconds": 1838.06,
+  "dry_run": false
+}

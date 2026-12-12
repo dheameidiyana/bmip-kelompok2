@@ -6,6 +6,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from bmip.common.config import get_settings
+from bmip.ingestion.pipeline import run_social_batch
 from bmip.transform.silver_social import post_row, sentiment_row
 from bmip.transform.social import (
     aggregate_sentiment_hourly,
@@ -209,3 +211,10 @@ def test_window_start_truncates_to_hour():
     assert post.window_start == datetime(2026, 11, 10, 11, tzinfo=UTC)
     assert post.event_date == datetime(2026, 11, 10, 11, tzinfo=UTC).date()
     assert post.window_start + timedelta(hours=1) == datetime(2026, 11, 10, 12, tzinfo=UTC)
+
+
+def test_empty_social_batch_is_skipped():
+    result = run_social_batch(get_settings(), [])
+    assert result.status == "skipped_no_posts"
+    assert result.row_count == 0
+    assert result.quarantined == 0

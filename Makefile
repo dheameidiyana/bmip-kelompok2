@@ -13,6 +13,8 @@ PREFECT_WORK_POOL ?= local-process
 C3B_AS_OF ?= 2026-11-17T00:00:00Z
 BACKFILL_START ?= 2026-11-10
 BACKFILL_END ?= 2026-12-11
+BACKFILL_SOCIAL_START ?= 2026-11-13
+BACKFILL_SOCIAL_END ?= 2026-12-11
 
 ifeq ($(OS),Windows_NT)
 PYTHON := .venv/Scripts/python.exe
@@ -237,6 +239,11 @@ replay: $(PYTHON)
 
 backfill-binance: $(PYTHON)
 	$(PYTHON) scripts/backfill_binance.py --start $(BACKFILL_START) --end $(BACKFILL_END)
+
+backfill-bluesky: $(PYTHON)
+	$(PYTHON) scripts/backfill_bluesky.py --start $(BACKFILL_SOCIAL_START) --end $(BACKFILL_SOCIAL_END) --window-hours 12
+
+backfill: backfill-binance backfill-bluesky
 
 
 

@@ -108,6 +108,8 @@ Di setiap laptop:
 | `make ci` | Validasi compose, lint, dan test |
 | `make ingest-once` | Replay satu batch market dan sosial |
 | `make backfill-binance` | Backfill klines Binance ke silver |
+| `make backfill-bluesky` | Backfill post Bluesky ke bronze |
+| `make backfill` | Jalankan kedua backfill |
 | `make stream` | Jalankan stream processor |
 | `make transform` | Jalankan dbt silver dan gold |
 | `make gold` | Bangun gold marts dan publish ke Iceberg |
