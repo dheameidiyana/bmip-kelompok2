@@ -402,12 +402,13 @@ def iter_bluesky_search(
     limit: int = 100,
     max_pages: int = 50,
     since: datetime | None = None,
+    until: datetime | None = None,
     base_url: str = BLUESKY_BASE,
     cache_dir: Path | None = None,
     timeout: float = 30.0,
 ) -> Iterator[dict[str, Any]]:
     cursor: str | None = None
-    until = now_utc()
+    end = until or now_utc()
     with httpx.Client(timeout=timeout) as client:
         for page in range(max_pages):
             params: dict[str, Any] = {"q": query, "limit": limit, "sort": "latest"}
@@ -415,8 +416,8 @@ def iter_bluesky_search(
                 params["cursor"] = cursor
             if since:
                 params["since"] = iso_z(since)
-            if until:
-                params["until"] = iso_z(until)
+            if end:
+                params["until"] = iso_z(end)
             response = _bluesky_get(client, base_url, params)
             body = response.json()
             if cache_dir is not None:

@@ -31,6 +31,7 @@ from bmip.ingestion.quarantine import write_quarantine
 log = get_logger(__name__)
 
 IDENTICAL = "skipped_identical"
+SKIPPED_NO_POSTS = "skipped_no_posts"
 
 
 @dataclass(frozen=True)
@@ -231,8 +232,21 @@ def run_social_batch(
     valid, rejected = prepare_social(items)
     quarantine_key = write_quarantine(settings, "social", rejected)
     if not valid:
-        raise ValueError(
-            f"no valid social posts (rejected={len(rejected)}, quarantine={quarantine_key})"
+        log.warning(
+            "no valid social posts",
+            extra={
+                "ctx_rejected": len(rejected),
+                "ctx_quarantine": quarantine_key,
+            },
+        )
+        return BatchResult(
+            batch_id=f"social-bluesky-empty-{datetime.now(UTC):%Y%m%dT%H%M%S}",
+            source="bluesky",
+            row_count=0,
+            checksum="",
+            status=SKIPPED_NO_POSTS,
+            bronze_table="bronze.social_post_raw",
+            quarantined=len(rejected),
         )
     records = [record for record, _ in valid]
     raw_payloads = [raw for _, raw in valid]

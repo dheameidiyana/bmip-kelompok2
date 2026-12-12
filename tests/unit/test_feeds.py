@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -79,6 +80,26 @@ def test_bluesky_search_retries_429(monkeypatch) -> None:
     assert posts == []
     assert len(calls) == 2
     assert sleeps == [0.0]
+
+
+def test_bluesky_search_passes_until(monkeypatch) -> None:
+    captured: dict[str, str] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.update(dict(request.url.params))
+        return httpx.Response(200, json={"posts": []})
+
+    transport = httpx.MockTransport(handler)
+    real_client = httpx.Client
+
+    def client_factory(**kwargs):
+        return real_client(transport=transport, **kwargs)
+
+    monkeypatch.setattr(feeds.httpx, "Client", client_factory)
+    until = datetime(2026, 12, 10, 6, 0, tzinfo=UTC)
+    list(feeds.iter_bluesky_search("bitcoin", max_pages=1, until=until))
+
+    assert captured["until"].startswith("2026-12-10T06:00:00")
 
 
 def test_static_replays_are_readable() -> None:

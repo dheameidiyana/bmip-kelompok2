@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +63,13 @@ def _market_items(args: argparse.Namespace, settings: Any) -> list[dict[str, Any
     )
 
 
+def _live_since(watermark: datetime | None) -> datetime:
+    """Never ask Bluesky for a window older than its search limit."""
+    since = watermark_since(watermark)
+    floor = datetime.now(UTC) - timedelta(hours=24)
+    return max(since, floor)
+
+
 def _social_items(args: argparse.Namespace, settings: Any) -> list[dict[str, Any]]:
     if args.replay:
         return list(iter_static_social(Path(args.replay)))
@@ -72,7 +80,7 @@ def _social_items(args: argparse.Namespace, settings: Any) -> list[dict[str, Any
                 settings.social_query,
                 limit=args.limit,
                 max_pages=args.max_pages,
-                since=watermark_since(watermark),
+                since=_live_since(watermark),
                 base_url=settings.bluesky_base_url,
                 cache_dir=Path("data/cache/bluesky"),
             )
@@ -85,7 +93,7 @@ def _social_items(args: argparse.Namespace, settings: Any) -> list[dict[str, Any
             settings.social_query,
             limit=args.limit,
             max_pages=args.max_pages,
-            since=watermark_since(watermark),
+            since=_live_since(watermark),
             base_url=settings.bluesky_base_url,
             cache_dir=Path("data/cache/bluesky"),
         )
