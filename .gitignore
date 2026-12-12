@@ -39,9 +39,10 @@ tools/
 *.duckdb.wal
 *.log
 
-# Runtime outputs (health checks, backups, generated docs) stay local
-/evidence/*
-!/evidence/.gitkeep
+# Runtime outputs stay local; curated evidence is tracked
+/evidence/runtime/
+/evidence/alerts/*.jsonl
+/evidence/lineage/spool/
 
 # OS and editors
 .DS_Store

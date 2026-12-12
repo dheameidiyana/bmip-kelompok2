@@ -37,7 +37,11 @@ jobs:
       - name: Validate dev compose
         run: |
           docker compose --env-file .env \
-            -f deploy/compose.base.yml -f deploy/compose.dev.yml config --quiet
+            -f deploy/compose.base.yml \
+            -f deploy/compose.dev.yml \
+            -f deploy/compose.ml.yml \
+            --profile n1 --profile n2 --profile n3 --profile n4 \
+            config --quiet
 
       - name: Validate two-node compose
         run: |
@@ -60,4 +64,4 @@ jobs:
           fi
 
       - name: Pytest
-        run: pytest
+        run: pytest --cov=bmip --cov-report=term --cov-fail-under=40
