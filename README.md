@@ -7,6 +7,9 @@ nilai prediksi volatilitas jangka pendek pada lima pasangan spot Binance
 Pipeline mencakup ingestion, streaming, lakehouse, fitur Feast, training
 MLflow, serving API, dashboard, katalog, lineage, dan observability.
 
+Status: baseline `dev` Desember 2026. Rencana pekerjaan pekan ini ada di
+[`docs/workplan-minggu-ini.md`](docs/workplan-minggu-ini.md).
+
 ## Komponen
 
 | Lapisan | Teknologi |
@@ -42,7 +45,12 @@ python -m venv .venv
 
 `secrets` membuat `.env` berisi password acak. File itu tidak boleh di-commit.
 `dev-up` menyalakan stack, bootstrap MinIO/Lakekeeper, dan menjalankan health
-check.
+check. Overlay `deploy/compose.ml.yml` ikut dimuat, jadi MLflow dan database ML
+dinyalakan juga. Start pertama bisa memakan beberapa menit karena API menunggu
+MLflow healthy.
+
+Jika ingin menjalankan tanpa MLflow (predictor nonaktif), set
+`MLFLOW_TRACKING_URI=` kosong di `.env` sebelum `dev-up`.
 
 Di Linux/macOS gunakan `make` sebagai pengganti `.\scripts\make.ps1`.
 
@@ -108,11 +116,18 @@ Di setiap laptop:
 
 ## Dokumentasi
 
+- `ARCHITECTURE.md` - arsitektur dan keputusan desain
+- `docs/spec-mapping.md` - pemetaan kebutuhan ke implementasi dan status
+- `docs/workplan-minggu-ini.md` - rencana kerja sekuensial A/B/C/D
 - `docs/runbooks/` - prosedur operasi dan respons alert
 - `docs/data-dictionary.md` - definisi tabel dan kolom
+- `evidence/README.md` - kebijakan bukti; daftar bukti ada di `evidence/index.md`
 
 ## Keamanan
 
 - Jangan commit `.env`, private key, sertifikat, atau credential.
 - `deploy/traefik/certs/` dan `deploy/traefik/users.htpasswd` diabaikan Git.
 - Tailscale ACL ada di `deploy/tailscale/acl.json`.
+- Alamat tailnet di `deploy/env/node*.env` bukan secret, tetapi jangan
+  dipublikasikan ulang di luar repo ini.
+- Bukti di `evidence/` tidak boleh memuat secret atau PII.

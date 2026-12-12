@@ -11,7 +11,11 @@ from bmip.ingestion.contracts import (
 
 
 def test_social_contract_accepts_valid_post() -> None:
-    result = validate_social_post(load_fixture("social_post_valid.json"))
+    payload = load_fixture("social_post_valid.json")
+    now = datetime.now(UTC)
+    payload["created_at"] = (now - timedelta(hours=1)).isoformat()
+    payload["ingest_ts"] = now.isoformat()
+    result = validate_social_post(payload)
     assert result.ok is True
     assert result.model is not None
     assert result.model.post_uri.startswith("at://")

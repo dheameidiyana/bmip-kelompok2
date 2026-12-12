@@ -1,0 +1,92 @@
+# Spec Mapping — BMIP
+
+| Field | Nilai |
+|---|---|
+| Status | Diperbarui 2026-12-12 untuk baseline `dev` |
+| Source of truth | `ARCHITECTURE.md`, `README.md`, `docs/workplan-minggu-ini.md` |
+| Catatan | `Spek.md` tidak tersedia di repository; ID F-01..F-20 direkonstruksi dari `ARCHITECTURE.md` |
+| Kebijakan bukti | Lihat `evidence/README.md` dan `evidence/index.md` |
+
+Legenda status:
+
+- **Terimplementasi** — kode/konfigurasi ada dan punya perintah verifikasi.
+- **Partial** — ada, tetapi ada deviasi yang dicatat.
+- **Rencana** — belum ada; masuk workplan.
+
+Status di dokumen ini **bukan** klaim PASS. PASS hanya boleh ditulis setelah
+perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
+
+## 1. Kebutuhan fungsional
+
+| ID | Kebutuhan | Implementasi utama | Cara verifikasi | Status |
+|---|---|---|---|---|
+| F-01 | Sumber batch Bluesky dan stream Binance | `src/bmip/ingestion/`, `src/bmip/ingestion/kafka.py` | `make ingest-once`, `make ingest-live` | Terimplementasi |
+| F-02 | Kontrak event dengan timestamp dan ID unik | `contracts/`, `src/bmip/ingestion/contracts.py` | `pytest tests/unit/test_contracts.py` | Terimplementasi |
+| F-03 | Ingestion batch, replay, dan backfill | `src/bmip/ingestion/social.py`, `scripts/backfill_*.py` | `make replay`, `python scripts/backfill_binance.py` | Terimplementasi |
+| F-04 | Stream market, offset, restart, DLQ | `src/bmip/ingestion/kafka.py`, `src/bmip/transform/stream.py` | `make stream-once`, `make stream-lag` | Terimplementasi |
+| F-05 | Bronze mentah dan replay idempoten | `src/bmip/ingestion/`, `dbt/models/staging/` | `make replay` dua kali | Terimplementasi |
+| F-06 | Silver tervalidasi dan deduplikasi | `src/bmip/transform/`, `dbt/models/silver/` | `pytest tests/unit/test_silver.py` | Terimplementasi |
+| F-07 | Tiga gold mart: market, sentiment, ML | `dbt/models/marts/`, `scripts/build_gold.py` | `make gold` | Terimplementasi |
+| F-08 | Kualitas data GX, severity, karantina | `src/bmip/quality/`, `gx/suites/` | `make quality` | Terimplementasi |
+| F-09 | Orkestrasi Prefect, retry, backfill | `src/bmip/flows/`, `prefect.yaml` | `make prefect-deploy` | Terimplementasi |
+| F-10 | Lakehouse MinIO + Iceberg + Lakekeeper | `deploy/compose.base.yml`, `src/bmip/transform/iceberg.py` | `make dev-up`, `make doctor` | Terimplementasi |
+| F-11 | Query API minimal sepuluh endpoint | `src/bmip/api/` | `curl /openapi.json` | Terimplementasi |
+| F-12 | Serving PostgreSQL dan query rentang | `src/bmip/serving/`, `src/bmip/api/routers/market.py` | `make serving`, `make e2e-smoke` | Terimplementasi |
+| F-13 | Dashboard Streamlit dan Grafana | `src/bmip/dashboard/`, `deploy/observability/` | buka `:8501` dan `:3000` | Terimplementasi |
+| F-14 | Analisis sentimen | `src/bmip/transform/social.py`, `dbt/models/marts/mart_sentiment.sql` | `make gold` | Terimplementasi |
+| F-15 | Training, registry, inference, drift, retraining | `src/bmip/ml/`, `scripts/w2a_train.py`, `scripts/c3b_drift.py` | `python scripts/c3b_*.py` | Partial: promosi live dan clean-clone registry masuk workplan |
+| F-16 | Observability, metrics, log, alerting | `src/bmip/observability/`, `deploy/observability/` | `make metrics-check` | Terimplementasi |
+| F-17 | Keamanan: auth, RBAC, TLS, scan, ACL | `src/bmip/api/`, `deploy/traefik/`, `scripts/w2c_scan.py` | `make scan-w2c`, `make c3c-acl` | Terimplementasi |
+| F-18 | Governance, katalog, lineage | `src/bmip/catalog/`, `dbt` OpenLineage | `make c3c-catalog`, `make c3c-governance` | Terimplementasi |
+| F-19 | Recovery, restart, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py` | `make backup`, `make restore` | Partial: fault/benchmark dijadwalkan ulang |
+| F-20 | Dokumentasi, evidence index, demo | `README.md`, `ARCHITECTURE.md`, `evidence/` | `git status`, `evidence/index.md` | Partial: evidence lama di Git history, diisi ulang bertahap |
+
+## 2. Sebelas aspek penilaian
+
+| Aspek | Implementasi | Status |
+|---|---|---|
+| Environment | `deploy/compose.base.yml`, `deploy/compose.dev.yml`, `deploy/compose.ml.yml` | Terimplementasi; `dev-up` memuat overlay ML |
+| Ingestion | `src/bmip/ingestion/` | Terimplementasi; backfill masuk workplan |
+| Processing | `src/bmip/transform/`, `dbt/models/` | Terimplementasi |
+| Storage | MinIO, Iceberg, Lakekeeper | Terimplementasi |
+| Query Layer | FastAPI, DuckDB, PostgreSQL serving | Terimplementasi |
+| Machine Learning | `src/bmip/ml/`, MLflow | Partial; retrain mingguan diverifikasi di workplan |
+| Dashboard and Visualization | Streamlit, Grafana | Terimplementasi |
+| Alerting | Prometheus, Alertmanager, notifier | Terimplementasi |
+| Security | API key, RBAC, TLS, Tailscale ACL | Terimplementasi |
+| Governance | Katalog, registry, lineage, audit | Terimplementasi |
+| Orchestration | Prefect flows dan deployment | Terimplementasi |
+
+## 3. Deviasi dan pekerjaan yang tercatat
+
+| Gap | Dampak | Status | Task |
+|---|---|---|---|
+| `main` pernah tertinggal dari `dev` | Repo publik terlihat skeleton | Ditutup di A1 | A1 |
+| Evidence lama dihapus di `3e36b39` | Klaim lama tidak punya file | Partial; tersedia di history | A1 |
+| `dev-up` tanpa MLflow | API unhealthy | Ditutup di A1 | A1 |
+| Review PR nol | DoD review belum terpenuhi | Proses baru: reviewer rotasi | Semua |
+| Coverage tidak digerbang | Klaim 40% tidak otomatis | Ditutup di A1 | A1 |
+| Four-node: N1 SPOF, firewall/hosts, N3/N4 belum diukur | Deployment belum tuntas | Partial | D2 |
+| Promosi live dan clean-clone registry | Klaim ML belum penuh | Partial | C4 |
+| `gold-market-lag` critical di snapshot live | Gate gold belum hijau penuh | Partial | D1 |
+| Fault injection dan benchmark | Hasil lama tidak lengkap | Partial | D3 |
+| Ingestion sosial live bisa nol post | Live run gagal keras | Partial | A3 |
+| Data demo historis | Freshness stale | Partial | A4 |
+| `Spek.md` tidak ada | F-01..F-20 hasil rekonstruksi | Dicatat | A1 |
+| GX Data Docs static | Bukan renderer resmi | Partial | D1 |
+
+## 4. Spesifikasi tambahan
+
+| Spesifikasi | Implementasi | Status |
+|---|---|---|
+| Backfill Binance dan Bluesky | `scripts/backfill_binance.py`, `scripts/backfill_bluesky.py` | Rencana (A2, A3) |
+| Retrain mingguan | `prefect.yaml` (`0 2 * * 0`) + `docs/runbooks/retraining.md` | Partial (C1) |
+| Sentimen per topik | `silver.social_post_topic`, `gold.mart_sentiment_topic` | Rencana (B1) |
+| Konteks penyebab harga | `src/bmip/transform/context.py`, `gold.mart_context_price_link` | Rencana (B2) |
+
+## 5. Riwayat
+
+- 2026-11-30: close-out C3-D, tag `v1.0-demo`.
+- 2026-12-05: PR #6 four-node, PR #7 cleanup, PR #8 runbook URLs.
+- 2026-12-12: baseline baru; mapping ini menggantikan versi yang menautkan
+  evidence yang sudah dihapus.

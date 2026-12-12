@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/sh
 
-COMPOSE_DEV := docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml --profile n1 --profile n2 --profile n3 --profile n4
+COMPOSE_DEV := docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4
 COMPOSE_TWO := docker compose --env-file .env --env-file deploy/env/node1.env -f deploy/compose.base.yml -f deploy/compose.node1.yml -f deploy/compose.ml.yml -f deploy/compose.node2.yml --profile n1 --profile n2 --profile promtail
 COMPOSE_NODE1 := docker compose --env-file .env --env-file deploy/env/node1.env -f deploy/compose.base.yml -f deploy/compose.node1.yml
 COMPOSE_NODE2 := docker compose --env-file .env --env-file deploy/env/node2.env -f deploy/compose.base.yml -f deploy/compose.ml.yml -f deploy/compose.node2.yml
