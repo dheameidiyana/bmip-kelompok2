@@ -11,6 +11,8 @@ COMPOSE_CLUSTER := docker compose --env-file .env --env-file deploy/env/node1.en
 STREAM_GROUP ?= ohlcv-builder-replay
 PREFECT_WORK_POOL ?= local-process
 C3B_AS_OF ?= 2026-11-17T00:00:00Z
+BACKFILL_START ?= 2026-11-10
+BACKFILL_END ?= 2026-12-11
 
 ifeq ($(OS),Windows_NT)
 PYTHON := .venv/Scripts/python.exe
@@ -232,6 +234,9 @@ ingest-live: $(PYTHON)
 replay: $(PYTHON)
 	$(PYTHON) -m bmip.ingestion.cli market --replay tests/fixtures/binance_agg_trades.jsonl
 	$(PYTHON) -m bmip.ingestion.cli social --replay tests/fixtures/bluesky_posts.json
+
+backfill-binance: $(PYTHON)
+	$(PYTHON) scripts/backfill_binance.py --start $(BACKFILL_START) --end $(BACKFILL_END)
 
 
 

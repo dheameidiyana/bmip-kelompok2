@@ -16,7 +16,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 |---|---|---|---|
 | deploy | `deploy/health_20261212T0450_90f42e4.md` | `dev` stack PASS (16 check) | `python scripts/doctor.py --evidence` |
 | api | _(belum ada)_ | — | `make e2e-smoke` |
-| backfill | _(belum ada)_ | — | `python scripts/backfill_binance.py` |
+| backfill | `backfill/binance_klines_20261212T054112Z.json` | 230.400 bar, 5 simbol, 32 hari, 0 failure | `python scripts/backfill_binance.py --start 2026-11-10 --end 2026-12-11` |
 | ml | _(belum ada)_ | — | `python scripts/w2a_train.py` |
 | dq | _(belum ada)_ | — | `make quality` |
 | observability | _(belum ada)_ | — | `make metrics-check` |
