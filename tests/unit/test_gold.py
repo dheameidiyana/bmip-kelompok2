@@ -13,9 +13,11 @@ from bmip.transform.gold import (
     MART_MARKET,
     MART_ML,
     MART_SENTIMENT,
+    MART_SENTIMENT_TOPIC,
     ML_ARROW_SCHEMA,
     SCHEMAS,
     SENTIMENT_ARROW_SCHEMA,
+    SENTIMENT_TOPIC_ARROW_SCHEMA,
     coerce,
 )
 
@@ -46,6 +48,7 @@ def test_schemas_are_partitioned_by_event_date():
         assert "event_date" in arrow_schema.names, identifier
     assert MARKET_ARROW_SCHEMA.names[0] == "symbol"
     assert SENTIMENT_ARROW_SCHEMA.names[0] == "window_start"
+    assert SENTIMENT_TOPIC_ARROW_SCHEMA.names[0] == "topic"
     assert ML_ARROW_SCHEMA.names[0] == "symbol"
     assert {"event_hour", "snapshot_id"} <= set(ML_ARROW_SCHEMA.names)
 
@@ -73,4 +76,5 @@ def test_coerce_rejects_missing_contract_column():
 def test_mart_identifiers_are_gold_namespaced():
     assert MART_MARKET.startswith("gold.")
     assert MART_SENTIMENT.startswith("gold.")
+    assert MART_SENTIMENT_TOPIC.startswith("gold.")
     assert MART_ML.startswith("gold.")

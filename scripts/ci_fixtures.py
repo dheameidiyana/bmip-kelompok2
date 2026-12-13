@@ -90,6 +90,16 @@ create table silver.social_sentiment (
 )
 """
 
+SOCIAL_TOPIC_DDL = """
+create table silver.social_post_topic (
+    post_key varchar,
+    topic varchar,
+    match_type varchar,
+    confidence double,
+    event_date date
+)
+"""
+
 POSTS = (
     (
         "post-1",
@@ -136,6 +146,16 @@ POSTS = (
 )
 
 
+def _topics_for(post_key: str, text: str, event_date) -> list[tuple]:
+    """Mirror the B1 matcher for the three fixture posts."""
+    lowered = text.lower()
+    if "bitcoin" in lowered:
+        return [(post_key, "BTCUSDT", "hashtag", 0.9, event_date)]
+    if "btc" in lowered:
+        return [(post_key, "BTCUSDT", "keyword", 0.7, event_date)]
+    return [(post_key, "MARKET", "fallback", 0.5, event_date)]
+
+
 def build_fixture_db(
     path: str | Path,
     *,
@@ -151,7 +171,13 @@ def build_fixture_db(
     connection = duckdb.connect(str(target))
     try:
         connection.execute("create schema if not exists silver")
-        for ddl in (MARKET_DDL, TRADES_DDL, SOCIAL_POST_DDL, SOCIAL_SENTIMENT_DDL):
+        for ddl in (
+            MARKET_DDL,
+            TRADES_DDL,
+            SOCIAL_POST_DDL,
+            SOCIAL_SENTIMENT_DDL,
+            SOCIAL_TOPIC_DDL,
+        ):
             connection.execute(ddl)
 
         bars = []
@@ -210,6 +236,7 @@ def build_fixture_db(
 
         posts = []
         sentiments = []
+        topics = []
         for (
             post_key,
             author_key,
@@ -262,6 +289,7 @@ def build_fixture_db(
                     ingest_ts,
                 )
             )
+            topics.extend(_topics_for(post_key, text, event_ts.date()))
 
         connection.executemany(
             "insert into silver.social_post values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -270,6 +298,10 @@ def build_fixture_db(
         connection.executemany(
             "insert into silver.social_sentiment values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             sentiments,
+        )
+        connection.executemany(
+            "insert into silver.social_post_topic values (?, ?, ?, ?, ?)",
+            topics,
         )
     finally:
         connection.close()

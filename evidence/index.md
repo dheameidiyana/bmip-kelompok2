@@ -26,7 +26,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | dq | _(belum ada)_ | — | `make quality` |
 | observability | _(belum ada)_ | — | `make metrics-check` |
 | security | _(belum ada)_ | — | `python scripts/w2c_scan.py` |
-| tests | _(belum ada)_ | — | `make test-cov` |
+| tests | `tests/b1_offline_20261213T022839Z.json` | B1 offline: 232 test PASS (matcher, silver, dbt offline, API) | `pytest -q` |
 
 ## Aturan pembaruan
 

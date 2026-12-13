@@ -81,7 +81,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 |---|---|---|
 | Backfill Binance dan Bluesky | `scripts/backfill_binance.py`, `scripts/backfill_bluesky.py` | Rencana (A2, A3) |
 | Retrain mingguan | `prefect.yaml` (`0 2 * * 0`) + `docs/runbooks/retraining.md` | Partial (C1) |
-| Sentimen per topik | `silver.social_post_topic`, `gold.mart_sentiment_topic` | Rencana (B1) |
+| Sentimen per topik | `silver.social_post_topic`, `gold.mart_sentiment_topic` | Terimplementasi (B1, offline) |
 | Konteks penyebab harga | `src/bmip/transform/context.py`, `gold.mart_context_price_link` | Rencana (B2) |
 
 ## 5. Riwayat
@@ -90,3 +90,5 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 - 2026-12-05: PR #6 four-node, PR #7 cleanup, PR #8 runbook URLs.
 - 2026-12-12: baseline baru; mapping ini menggantikan versi yang menautkan
   evidence yang sudah dihapus.
+- 2026-12-13: B1 sentimen per topik (matcher, silver, dbt, mart, endpoint,
+  panel dashboard) diverifikasi offline.

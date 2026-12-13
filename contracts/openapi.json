@@ -133,6 +133,29 @@
             "title": "Contains Pii",
             "type": "boolean"
           },
+          "contract_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Version"
+          },
+          "deprecated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deprecated At"
+          },
           "description": {
             "title": "Description",
             "type": "string"
@@ -187,6 +210,18 @@
             ],
             "title": "Refresh Schedule"
           },
+          "removal_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Removal Date"
+          },
           "retention_days": {
             "title": "Retention Days",
             "type": "integer"
@@ -201,6 +236,11 @@
               }
             ],
             "title": "Sla"
+          },
+          "status": {
+            "default": "active",
+            "title": "Status",
+            "type": "string"
           },
           "tags": {
             "items": {
@@ -1053,6 +1093,122 @@
           "meta"
         ],
         "title": "SentimentPage",
+        "type": "object"
+      },
+      "SentimentTopicHour": {
+        "properties": {
+          "engagement_per_post": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engagement Per Post"
+          },
+          "mean_sentiment": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Sentiment"
+          },
+          "negative_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negative Share"
+          },
+          "neutral_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Neutral Share"
+          },
+          "positive_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Share"
+          },
+          "post_count": {
+            "title": "Post Count",
+            "type": "integer"
+          },
+          "sentiment_model_version": {
+            "title": "Sentiment Model Version",
+            "type": "string"
+          },
+          "top_hashtags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Top Hashtags",
+            "type": "array"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          },
+          "unique_authors": {
+            "title": "Unique Authors",
+            "type": "integer"
+          },
+          "window_start": {
+            "format": "date-time",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "window_start",
+          "post_count",
+          "unique_authors",
+          "sentiment_model_version"
+        ],
+        "title": "SentimentTopicHour",
+        "type": "object"
+      },
+      "SentimentTopicPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/SentimentTopicHour"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SentimentTopicPage",
         "type": "object"
       },
       "ValidationError": {
@@ -2904,6 +3060,117 @@
           }
         },
         "summary": "Alias of /v1/sentiment/hourly (ARCHITECTURE naming)",
+        "tags": [
+          "sentiment"
+        ]
+      }
+    },
+    "/v1/sentiment/topics": {
+      "get": {
+        "operationId": "sentiment_topics_v1_sentiment_topics_get",
+        "parameters": [
+          {
+            "description": "Topic symbol, or MARKET",
+            "in": "query",
+            "name": "symbol",
+            "required": false,
+            "schema": {
+              "default": "BTCUSDT",
+              "description": "Topic symbol, or MARKET",
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentimentTopicPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hourly sentiment per topic/symbol",
         "tags": [
           "sentiment"
         ]

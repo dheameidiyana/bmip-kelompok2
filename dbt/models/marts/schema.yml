@@ -97,6 +97,57 @@ models:
         tests:
           - not_null
 
+  - name: mart_sentiment_topic
+    description: >
+      Hourly sentiment aggregate per topic. A post is counted once per topic it
+      matches, and a post that mentions no symbol is counted under MARKET.
+    columns:
+      - name: topic
+        description: Trading pair or MARKET for a post without a symbol.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - BTCUSDT
+                  - ETHUSDT
+                  - BNBUSDT
+                  - SOLUSDT
+                  - XRPUSDT
+                  - MARKET
+      - name: window_start
+        description: Start of the hourly window in UTC.
+        tests:
+          - not_null
+      - name: post_count
+        description: Unique posts matched to this topic in the hour.
+        tests:
+          - not_null
+      - name: unique_authors
+        description: Distinct pseudonymized authors matched to this topic.
+      - name: mean_sentiment
+        description: Mean VADER compound score in [-1, 1].
+      - name: positive_share
+        description: Share of this topic's posts labelled positive.
+      - name: negative_share
+        description: Share of this topic's posts labelled negative.
+      - name: neutral_share
+        description: Share of this topic's posts labelled neutral.
+      - name: engagement_per_post
+        description: Likes plus reposts plus replies, divided by post_count.
+      - name: top_hashtags
+        description: Up to five hashtags of this topic's posts.
+      - name: sentiment_model_version
+        description: Lexicon or model version that produced the scores.
+        tests:
+          - not_null
+      - name: updated_at
+        description: Materialization timestamp; excluded from idempotence hashes.
+      - name: event_date
+        description: Iceberg partition column, derived from window_start.
+        tests:
+          - not_null
+
   - name: mart_ml
     description: >
       Point-in-time feature row per symbol and hour plus the next-hour realized

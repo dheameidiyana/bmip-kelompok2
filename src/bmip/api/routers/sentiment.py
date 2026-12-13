@@ -19,11 +19,18 @@ from bmip.api.deps import (
 )
 from bmip.api.errors import ApiProblem
 from bmip.api.lake import LakeUnavailable
-from bmip.api.models import SentimentHour, SentimentLatestOut, SentimentPage
+from bmip.api.models import (
+    SentimentHour,
+    SentimentLatestOut,
+    SentimentPage,
+    SentimentTopicHour,
+    SentimentTopicPage,
+)
 from bmip.api.routers.market import _apply_cursor, _trim
 from bmip.common.config import Settings
 from bmip.common.logging import get_logger
 from bmip.serving.repository import Page, ServingRepository
+from bmip.transform.topics import TOPICS
 
 log = get_logger(__name__)
 router = APIRouter(prefix="/sentiment", tags=["sentiment"])
@@ -119,6 +126,71 @@ def sentiment_range(
         limit=limit,
         cursor=cursor,
     )
+
+
+@router.get(
+    "/topics",
+    response_model=SentimentTopicPage,
+    summary="Hourly sentiment per topic/symbol",
+)
+def sentiment_topics(
+    request: Request,
+    response: Response,
+    symbol: str = Query("BTCUSDT", description="Topic symbol, or MARKET"),
+    start: datetime | None = Query(None, alias="from"),
+    end: datetime | None = Query(None, alias="to"),
+    limit: int | None = Query(None),
+    cursor: str | None = Query(None),
+    repository: ServingRepository = Depends(get_repository),
+    lake=Depends(get_lake),
+    settings: Settings = Depends(get_settings),
+) -> SentimentTopicPage:
+    topic = _topic(symbol)
+    start, end = window(start, end, settings)
+    size = page_limit(limit, settings)
+    end = _apply_cursor(end, cursor)
+    try:
+        rows = lake.sentiment_topic_range(topic, start, end, size + 1)
+    except LakeUnavailable as exc:
+        log.warning(
+            "sentiment topic range failed",
+            extra={"ctx_reason": f"{type(exc).__name__}: {exc}"},
+        )
+        raise ApiProblem(
+            503,
+            "lake-unavailable",
+            "Topic sentiment unavailable",
+            "The lakehouse could not answer; retry once MinIO and Lakekeeper recover.",
+        ) from exc
+    page = _trim(rows, size)
+    now, clock = get_clock(request)
+    response.headers["X-Data-Source"] = "lake"
+    response.headers["X-Data-Stale"] = "false"
+    return SentimentTopicPage(
+        data=[SentimentTopicHour.model_validate(row) for row in page.rows],
+        meta=build_meta(
+            request,
+            source="lake",
+            stale=False,
+            freshness=freshness_payload(
+                repository.freshness_one("sentiment"), now=now, clock=clock
+            ),
+            count=len(page.rows),
+            next_cursor=page.next_cursor,
+        ),
+    )
+
+
+def _topic(value: str) -> str:
+    cleaned = (value or "").strip().upper()
+    if cleaned not in TOPICS:
+        raise ApiProblem(
+            400,
+            "unknown-topic",
+            "Unknown topic",
+            f"Topic must be one of {list(TOPICS)}; got {value!r}.",
+        )
+    return cleaned
 
 
 router.add_api_route(

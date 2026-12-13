@@ -36,6 +36,7 @@ ENDPOINTS = [
     "GET /v1/sentiment/latest",
     "GET /v1/sentiment/hourly",
     "GET /v1/sentiment/range",
+    "GET /v1/sentiment/topics",
     "GET /v1/freshness",
     "GET /v1/dataset",
     "GET /v1/dataset/{id}/schema",
