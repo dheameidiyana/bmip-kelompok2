@@ -1,0 +1,98 @@
+{
+  "id": "clean-clone-core",
+  "timestamp": "20261215T154500Z",
+  "source_branch": "dev",
+  "source_commit": "14066acd7797d451ee286b4bce773f3f081eea59",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.11",
+    "docker_project": "bmip-clean2",
+    "fresh_volumes": true,
+    "services_started": [
+      "postgres-core",
+      "minio",
+      "redpanda",
+      "lakekeeper-migrate",
+      "lakekeeper",
+      "minio-perms",
+      "minio-init",
+      "lakekeeper-bootstrap"
+    ],
+    "original_bmip_containers_stopped_during_test": true,
+    "original_bmip_containers_restored_after_test": true
+  },
+  "status": "partial",
+  "checks": {
+    "clone_and_venv_install": {
+      "status": "pass",
+      "detail": "git clone --branch dev; python 3.11 venv; pip install -e .[dev,ml,dashboard]"
+    },
+    "replay_market": {
+      "status": "pass",
+      "detail": "binance_agg_trades.jsonl -> bronze.market_trade_raw, 3 rows, succeeded"
+    },
+    "replay_social": {
+      "status": "pass_with_fixture_date_adjustment",
+      "detail": "Fixture asli dibuat 2026-11-10 dan ditolak SOCIAL_MAX_AGE 30 hari pada jam sistem 2026-12-15; salinan sementara di-set 2026-12-10T14:05Z -> 2 rows bronze, succeeded"
+    },
+    "stream_once": {
+      "status": "pass",
+      "detail": "3 event market.trades -> 1 silver OHLCV row, lag 0, watermark 2026-11-10T13:58:03.789Z"
+    },
+    "backfill_binance": {
+      "status": "pass",
+      "detail": "2026-12-09..2026-12-11, 5 simbol, 21.600 bar, 0 failure, 25,56 s"
+    },
+    "gold": {
+      "status": "pass",
+      "published": {
+        "gold.mart_market": 361,
+        "gold.mart_sentiment": 1,
+        "gold.mart_sentiment_topic": 1,
+        "gold.mart_context_hourly": 2,
+        "gold.mart_context_price_link": 1,
+        "gold.mart_ml": 361
+      },
+      "serving": {
+        "market_rows": 361,
+        "sentiment_rows": 1,
+        "registry_rows": 16,
+        "logical_hash": "38ac64b3905a"
+      }
+    },
+    "api_host_in_process_pyiceberg": {
+      "status": "pass",
+      "health_live": 200,
+      "health_ready": 200,
+      "freshness": 200,
+      "datasets": 200,
+      "dataset_count": 16,
+      "new_dataset_ids": [
+        "gold.mart_context_hourly",
+        "gold.mart_context_price_link",
+        "gold.mart_sentiment_topic",
+        "silver.social_context",
+        "silver.social_post_topic"
+      ],
+      "sentiment_topics": 200,
+      "context_latest": 200,
+      "context_latest_rows": 2,
+      "context_causes": 200,
+      "context_causes_rows": 1,
+      "lineage_gold_mart_context_hourly": 200
+    },
+    "dashboard": {
+      "status": "not_verified_full",
+      "detail": "Streamlit AppTest memuat judul tanpa exception, tetapi panggilan /v1/market/ohlc pada host PyIceberg butuh 9,6 s > timeout klien 5 s. Container dashboard tidak dijalankan pada clean clone."
+    },
+    "full_make_dev_up": {
+      "status": "not_run",
+      "detail": "Stack penuh 23 service (batas memori gabungan ~9,9 GB) tidak dijalankan pada laptop 7,6 GB RAM; clean clone diverifikasi dengan stack inti fresh-volume."
+    }
+  },
+  "deviations": [
+    "Replay sosial memakai salinan fixture dengan tanggal 2026-12-10 karena fixture asli sudah >30 hari pada jam sistem.",
+    "Full make dev-up dan container dashboard/API tidak dijalankan pada clean clone karena keterbatasan RAM laptop; API diverifikasi via host in-process PyIceberg.",
+    "Clean clone dijalankan dari dev 14066ac (sebelum commit rilis D4)."
+  ]
+}

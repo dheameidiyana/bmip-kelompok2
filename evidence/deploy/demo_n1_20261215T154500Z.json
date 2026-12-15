@@ -1,0 +1,16 @@
+{
+  "id": "demo-n1",
+  "timestamp": "20261215T154500Z",
+  "status": "blocked",
+  "reason": "bmip-n1 tailnet node offline (last seen 10 days ago) at the time of verification",
+  "observed": {
+    "bmip-n1": "offline (last seen 10d ago)",
+    "this_device": "bmip-n2",
+    "tailscale_command": "tailscale status"
+  },
+  "attempted": false,
+  "local_fallback": {
+    "api_and_dashboard_unit_checks": "covered by pytest and in-process API checks; no live N1 dashboard/API/catalog demo performed"
+  },
+  "next_action": "Run dashboard + API + catalog demo from N1 after bringing bmip-n1 online, or approve a documented local N1 overlay simulation."
+}
