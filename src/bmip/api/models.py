@@ -138,6 +138,39 @@ class SentimentTopicPage(BaseModel):
     meta: Meta
 
 
+class ContextHour(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    topic: str
+    window_start: datetime
+    category: str
+    direction: str
+    post_count: int
+    share: float | None = None
+    top_keywords: list[str] = Field(default_factory=list)
+
+
+class ContextLatestOut(BaseModel):
+    data: list[ContextHour]
+    meta: Meta
+
+
+class ContextPriceLink(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    symbol: str
+    window_start: datetime
+    next_1h_return: float | None = None
+    price_move: str
+    dominant_cause_up: str | None = None
+    dominant_cause_down: str | None = None
+
+
+class ContextCausesOut(BaseModel):
+    data: list[ContextPriceLink]
+    meta: Meta
+
+
 class FreshnessListOut(BaseModel):
     data: list[FreshnessOut]
     meta: Meta

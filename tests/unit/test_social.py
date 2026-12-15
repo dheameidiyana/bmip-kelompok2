@@ -8,7 +8,10 @@ import pytest
 
 from bmip.common.config import get_settings
 from bmip.ingestion.pipeline import run_social_batch
+from bmip.transform.context import CAUSE_CATEGORIES, DIRECTIONS
 from bmip.transform.silver_social import (
+    context_row,
+    merge_context_rows,
     merge_topic_rows,
     post_row,
     sentiment_row,
@@ -246,6 +249,38 @@ def test_merge_topic_rows_is_keyed_by_post_and_topic():
     assert len(merged) == 1
     assert merged[0]["match_type"] == "cashtag"
     assert merged[0]["confidence"] == 1.0
+
+
+def test_context_row_follows_the_silver_contract():
+    post, _ = parse_social_post(bronze_row(), salt=SALT, now=NOW)
+    assert post is not None
+
+    row = context_row(post)
+    assert row["post_key"] == post.post_key
+    assert row["cause_category"] in CAUSE_CATEGORIES
+    assert row["cause_direction"] in DIRECTIONS
+    assert isinstance(row["context_keywords"], list)
+    assert row["model_version"] == "rules-v1"
+    assert 0.3 <= row["confidence"] <= 0.95
+    assert row["event_date"] == post.event_date
+    assert "text" not in row
+
+
+def test_merge_context_rows_is_keyed_by_post_key():
+    base = {
+        "post_key": "post-1",
+        "cause_category": "other",
+        "cause_direction": "neutral",
+        "context_keywords": [],
+        "confidence": 0.3,
+        "model_version": "rules-v1",
+        "event_date": NOW.date(),
+    }
+    updated = {**base, "cause_category": "technical", "context_keywords": ["upgrade"]}
+    merged = merge_context_rows([base], [updated])
+    assert len(merged) == 1
+    assert merged[0]["cause_category"] == "technical"
+    assert merged[0]["context_keywords"] == ["upgrade"]
 
 
 def test_empty_social_batch_is_skipped():

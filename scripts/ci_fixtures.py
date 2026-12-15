@@ -18,6 +18,8 @@ from pathlib import Path
 
 import duckdb
 
+from bmip.transform.context import classify_context
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_START = datetime(2026, 11, 10, 0, 0, tzinfo=UTC)
 ONE_MINUTE = timedelta(minutes=1)
@@ -100,6 +102,18 @@ create table silver.social_post_topic (
 )
 """
 
+SOCIAL_CONTEXT_DDL = """
+create table silver.social_context (
+    post_key varchar,
+    cause_category varchar,
+    cause_direction varchar,
+    context_keywords varchar[],
+    confidence double,
+    model_version varchar,
+    event_date date
+)
+"""
+
 POSTS = (
     (
         "post-1",
@@ -156,6 +170,22 @@ def _topics_for(post_key: str, text: str, event_date) -> list[tuple]:
     return [(post_key, "MARKET", "fallback", 0.5, event_date)]
 
 
+def _context_for(
+    post_key: str, text: str, hashtags: list[str], event_date
+) -> tuple:
+    """Run the B2 rules so fixture assertions track the real classifier."""
+    result = classify_context(text, hashtags)
+    return (
+        post_key,
+        result.cause_category,
+        result.cause_direction,
+        list(result.context_keywords),
+        result.confidence,
+        result.model_version,
+        event_date,
+    )
+
+
 def build_fixture_db(
     path: str | Path,
     *,
@@ -177,6 +207,7 @@ def build_fixture_db(
             SOCIAL_POST_DDL,
             SOCIAL_SENTIMENT_DDL,
             SOCIAL_TOPIC_DDL,
+            SOCIAL_CONTEXT_DDL,
         ):
             connection.execute(ddl)
 
@@ -237,6 +268,7 @@ def build_fixture_db(
         posts = []
         sentiments = []
         topics = []
+        contexts = []
         for (
             post_key,
             author_key,
@@ -254,6 +286,7 @@ def build_fixture_db(
             event_ts = start + timedelta(hours=hour_offset, minutes=5)
             window_start = event_ts.replace(minute=0, second=0, microsecond=0)
             ingest_ts = event_ts + timedelta(minutes=1)
+            hashtags = ["bitcoin"] if "bitcoin" in text else []
             posts.append(
                 (
                     post_key,
@@ -262,7 +295,7 @@ def build_fixture_db(
                     ingest_ts,
                     "en",
                     text,
-                    ["bitcoin"] if "bitcoin" in text else [],
+                    hashtags,
                     likes,
                     reposts,
                     replies,
@@ -290,6 +323,7 @@ def build_fixture_db(
                 )
             )
             topics.extend(_topics_for(post_key, text, event_ts.date()))
+            contexts.append(_context_for(post_key, text, hashtags, event_ts.date()))
 
         connection.executemany(
             "insert into silver.social_post values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -302,6 +336,10 @@ def build_fixture_db(
         connection.executemany(
             "insert into silver.social_post_topic values (?, ?, ?, ?, ?)",
             topics,
+        )
+        connection.executemany(
+            "insert into silver.social_context values (?, ?, ?, ?, ?, ?, ?)",
+            contexts,
         )
     finally:
         connection.close()

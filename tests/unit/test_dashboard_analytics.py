@@ -70,3 +70,51 @@ def test_normalized_starts_at_100():
     frame = _frame("BTCUSDT", 10)
     values = analytics.normalized(frame)
     assert round(float(values.iloc[0]), 6) == 100.0
+
+
+def test_context_cause_summary_tracks_up_and_down_dominant_causes():
+    rows = [
+        {
+            "price_move": "up",
+            "dominant_cause_up": "technical",
+            "dominant_cause_down": "sentiment_hype",
+        },
+        {
+            "price_move": "up",
+            "dominant_cause_up": "technical",
+            "dominant_cause_down": "sentiment_hype",
+        },
+        {
+            "price_move": "down",
+            "dominant_cause_up": "macro",
+            "dominant_cause_down": "security_incident",
+        },
+        {"price_move": "down", "dominant_cause_up": None, "dominant_cause_down": None},
+        {"price_move": "flat", "dominant_cause_up": "macro", "dominant_cause_down": "macro"},
+    ]
+    summary = analytics.context_cause_summary(rows)
+    assert list(summary.columns) == ["cause", "up_count", "down_count", "total"]
+    assert summary.iloc[0]["cause"] == "technical"
+    assert summary.iloc[0]["up_count"] == 2
+    assert summary.iloc[0]["down_count"] == 0
+    down = summary.set_index("cause").loc["security_incident"]
+    assert down["down_count"] == 1
+    assert "macro" not in set(summary["cause"])
+
+
+def test_context_cause_summary_has_explicit_empty_state():
+    summary = analytics.context_cause_summary([])
+    assert summary.empty
+    assert list(summary.columns) == ["cause", "up_count", "down_count", "total"]
+
+
+def test_context_keyword_ranking_counts_and_limits():
+    rows = [
+        {"top_keywords": ["quantum", "upgrade"]},
+        {"top_keywords": ["quantum", "fear"]},
+    ]
+    ranking = analytics.context_keyword_ranking(rows, top=2)
+    assert list(ranking.columns) == ["keyword", "count"]
+    assert list(ranking["keyword"]) == ["quantum", "fear"]
+    assert list(ranking["count"]) == [2, 1]
+    assert analytics.context_keyword_ranking([], top=5).empty

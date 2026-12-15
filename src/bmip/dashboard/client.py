@@ -117,6 +117,31 @@ class ApiClient:
             {"symbol": symbol, "from": start, "to": end, "limit": limit},
         )
 
+    def context_latest(
+        self,
+        symbol: str,
+        *,
+        start: str | None = None,
+        end: str | None = None,
+    ) -> dict[str, Any]:
+        return self.get(
+            "/v1/context/latest",
+            {"symbol": symbol, "from": start, "to": end},
+        )
+
+    def context_causes(
+        self,
+        symbol: str | None = None,
+        *,
+        start: str | None = None,
+        end: str | None = None,
+        limit: int = 500,
+    ) -> dict[str, Any]:
+        return self.get(
+            "/v1/context/causes",
+            {"symbol": symbol, "from": start, "to": end, "limit": limit},
+        )
+
     def freshness(self) -> dict[str, Any]:
         return self.get("/v1/freshness")
 

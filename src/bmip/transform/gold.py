@@ -40,14 +40,25 @@ GOLD_NAMESPACE = "gold"
 MART_MARKET = "gold.mart_market"
 MART_SENTIMENT = "gold.mart_sentiment"
 MART_SENTIMENT_TOPIC = "gold.mart_sentiment_topic"
+MART_CONTEXT_HOURLY = "gold.mart_context_hourly"
+MART_CONTEXT_PRICE_LINK = "gold.mart_context_price_link"
 MART_ML = "gold.mart_ml"
 
-MART_TABLES = (MART_MARKET, MART_SENTIMENT, MART_SENTIMENT_TOPIC, MART_ML)
+MART_TABLES = (
+    MART_MARKET,
+    MART_SENTIMENT,
+    MART_SENTIMENT_TOPIC,
+    MART_CONTEXT_HOURLY,
+    MART_CONTEXT_PRICE_LINK,
+    MART_ML,
+)
 
 LOCATIONS = {
     MART_MARKET: "s3://lakehouse/warehouse/gold.db/mart_market",
     MART_SENTIMENT: "s3://lakehouse/warehouse/gold.db/mart_sentiment",
     MART_SENTIMENT_TOPIC: "s3://lakehouse/warehouse/gold.db/mart_sentiment_topic",
+    MART_CONTEXT_HOURLY: "s3://lakehouse/warehouse/gold.db/mart_context_hourly",
+    MART_CONTEXT_PRICE_LINK: "s3://lakehouse/warehouse/gold.db/mart_context_price_link",
     MART_ML: "s3://lakehouse/warehouse/gold.db/mart_ml",
 }
 
@@ -120,6 +131,38 @@ def _iceberg_sentiment_topic_schema() -> Schema:
         NestedField(12, "sentiment_model_version", StringType(), required=True),
         NestedField(13, "updated_at", TimestamptzType(), required=True),
         NestedField(14, "event_date", DateType(), required=True),
+    )
+
+
+def _iceberg_context_hourly_schema() -> Schema:
+    return Schema(
+        NestedField(1, "topic", StringType(), required=True),
+        NestedField(2, "window_start", TimestamptzType(), required=True),
+        NestedField(3, "category", StringType(), required=True),
+        NestedField(4, "direction", StringType(), required=True),
+        NestedField(5, "post_count", LongType(), required=True),
+        NestedField(6, "share", DoubleType(), required=False),
+        NestedField(
+            7,
+            "top_keywords",
+            ListType(element_id=8, element_type=StringType(), element_required=False),
+            required=False,
+        ),
+        NestedField(9, "updated_at", TimestamptzType(), required=True),
+        NestedField(10, "event_date", DateType(), required=True),
+    )
+
+
+def _iceberg_context_price_link_schema() -> Schema:
+    return Schema(
+        NestedField(1, "symbol", StringType(), required=True),
+        NestedField(2, "window_start", TimestamptzType(), required=True),
+        NestedField(3, "next_1h_return", DoubleType(), required=False),
+        NestedField(4, "price_move", StringType(), required=True),
+        NestedField(5, "dominant_cause_up", StringType(), required=False),
+        NestedField(6, "dominant_cause_down", StringType(), required=False),
+        NestedField(7, "updated_at", TimestamptzType(), required=True),
+        NestedField(8, "event_date", DateType(), required=True),
     )
 
 
@@ -217,6 +260,33 @@ SENTIMENT_TOPIC_ARROW_SCHEMA = pa.schema(
     ]
 )
 
+CONTEXT_HOURLY_ARROW_SCHEMA = pa.schema(
+    [
+        _field("topic", pa.large_string()),
+        _field("window_start", TS),
+        _field("category", pa.large_string()),
+        _field("direction", pa.large_string()),
+        _field("post_count", pa.int64()),
+        _field("share", pa.float64(), nullable=True),
+        _field("top_keywords", pa.list_(pa.large_string()), nullable=True),
+        _field("updated_at", TS),
+        _field("event_date", pa.date32()),
+    ]
+)
+
+CONTEXT_PRICE_LINK_ARROW_SCHEMA = pa.schema(
+    [
+        _field("symbol", pa.large_string()),
+        _field("window_start", TS),
+        _field("next_1h_return", pa.float64(), nullable=True),
+        _field("price_move", pa.large_string()),
+        _field("dominant_cause_up", pa.large_string(), nullable=True),
+        _field("dominant_cause_down", pa.large_string(), nullable=True),
+        _field("updated_at", TS),
+        _field("event_date", pa.date32()),
+    ]
+)
+
 ML_ARROW_SCHEMA = pa.schema(
     [
         _field("symbol", pa.large_string()),
@@ -253,6 +323,14 @@ SCHEMAS = {
     MART_SENTIMENT_TOPIC: (
         _iceberg_sentiment_topic_schema,
         SENTIMENT_TOPIC_ARROW_SCHEMA,
+    ),
+    MART_CONTEXT_HOURLY: (
+        _iceberg_context_hourly_schema,
+        CONTEXT_HOURLY_ARROW_SCHEMA,
+    ),
+    MART_CONTEXT_PRICE_LINK: (
+        _iceberg_context_price_link_schema,
+        CONTEXT_PRICE_LINK_ARROW_SCHEMA,
     ),
     MART_ML: (_iceberg_ml_schema, ML_ARROW_SCHEMA),
 }

@@ -112,6 +112,20 @@ def fetch_sentiment_topics(
 
 
 @st.cache_data(ttl=30, show_spinner=False)
+def fetch_context_latest(
+    target: str, symbol: str, start: str | None, end: str | None
+) -> dict[str, Any]:
+    return ApiClient(target).context_latest(symbol, start=start, end=end)
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def fetch_context_causes(
+    target: str, symbol: str, start: str | None, end: str | None
+) -> dict[str, Any]:
+    return ApiClient(target).context_causes(symbol, start=start, end=end, limit=500)
+
+
+@st.cache_data(ttl=30, show_spinner=False)
 def fetch_freshness(target: str) -> dict[str, Any]:
     return ApiClient(target).freshness()
 
@@ -259,6 +273,7 @@ def main() -> None:
             "Volatilitas",
             "Korelasi",
             "Sentimen",
+            "Konteks",
             "Kualitas",
             "Katalog",
             "Lineage",
@@ -508,6 +523,54 @@ def main() -> None:
             )
 
     with tabs[5]:
+        st.subheader("Konteks Penyebab Pergerakan")
+        st.caption(
+            "Rule-based: konteks jam t dihubungkan ke return jam t+1, "
+            "tanpa melihat data masa depan."
+        )
+        try:
+            causes_payload = fetch_context_causes(target, symbol, start, end)
+        except ApiError as exc:
+            st.error(f"Konteks pergerakan tidak bisa dimuat: {exc}")
+            causes_payload = {"data": []}
+        cause_rows = causes_payload.get("data") or []
+        cause_summary = an.context_cause_summary(cause_rows)
+        if cause_summary.empty:
+            st.info(f"Belum ada konteks penyebab untuk {symbol} pada rentang ini.")
+        else:
+            st.markdown(f"**Top cause saat harga naik vs turun · {symbol}**")
+            st.dataframe(cause_summary, width="stretch", hide_index=True)
+
+        try:
+            latest_context = fetch_context_latest(target, symbol, start, end)
+        except ApiError as exc:
+            st.error(f"Konteks terbaru tidak bisa dimuat: {exc}")
+            latest_context = {"data": []}
+        latest_rows = latest_context.get("data") or []
+        if latest_rows:
+            st.markdown(f"**Konteks terbaru · {symbol}**")
+            context_table = pd.DataFrame(
+                [
+                    {
+                        "window_start": row.get("window_start"),
+                        "category": row.get("category"),
+                        "direction": row.get("direction"),
+                        "post_count": row.get("post_count"),
+                        "share": row.get("share"),
+                        "top_keywords": ", ".join(row.get("top_keywords") or []),
+                    }
+                    for row in latest_rows
+                ]
+            )
+            st.dataframe(context_table, width="stretch", hide_index=True)
+            keyword_ranking = an.context_keyword_ranking(latest_rows, top=10)
+            if not keyword_ranking.empty:
+                st.markdown("**Kata kunci dominan**")
+                st.dataframe(keyword_ranking, width="stretch", hide_index=True)
+        else:
+            st.info(f"Belum ada konteks terbaru untuk {symbol} pada rentang ini.")
+
+    with tabs[6]:
         st.subheader("Kualitas data")
         quality_data = quality.get("data") or {}
         cols = st.columns(4)
@@ -535,7 +598,7 @@ def main() -> None:
             "ok = umur <= SLO · warn = <= 2x SLO · stale = di atasnya · unknown = belum ada data"
         )
 
-    with tabs[6]:
+    with tabs[7]:
         st.subheader("Katalog dataset")
         query = st.text_input("Cari nama, owner, atau tag", value="")
         try:
@@ -580,7 +643,7 @@ def main() -> None:
         else:
             st.info("Tidak ada dataset yang cocok.")
 
-    with tabs[7]:
+    with tabs[8]:
         st.subheader("Lineage dataset")
         try:
             catalog = fetch_datasets(target, None)

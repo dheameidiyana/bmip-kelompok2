@@ -43,6 +43,26 @@ sources:
             tests:
               - not_null
 
+      - name: social_context
+        description: One row per post_key with the rule-based cause category and direction.
+        columns:
+          - name: post_key
+            tests:
+              - not_null
+              - unique
+          - name: cause_category
+            tests:
+              - not_null
+          - name: cause_direction
+            tests:
+              - not_null
+          - name: confidence
+            tests:
+              - not_null
+          - name: model_version
+            tests:
+              - not_null
+
   - name: silver_market_trades
     database: "{{ env_var('DBT_ICEBERG_DATABASE', 'iceberg') }}"
     schema: silver

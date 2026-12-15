@@ -71,6 +71,42 @@ def topic_sentiment(hour: datetime, topic: str = "BTCUSDT") -> dict:
     }
 
 
+def context_hour(
+    hour: datetime,
+    topic: str = "BTCUSDT",
+    category: str = "technical",
+    direction: str = "neutral",
+    post_count: int = 1,
+    share: float = 1.0,
+) -> dict:
+    return {
+        "topic": topic,
+        "window_start": hour,
+        "category": category,
+        "direction": direction,
+        "post_count": post_count,
+        "share": share,
+        "top_keywords": ["upgrade"],
+    }
+
+
+def context_link(
+    hour: datetime,
+    symbol: str = "BTCUSDT",
+    move: str = "up",
+    up: str | None = "technical",
+    down: str | None = "sentiment_hype",
+) -> dict:
+    return {
+        "symbol": symbol,
+        "window_start": hour,
+        "next_1h_return": 0.01 if move == "up" else -0.01 if move == "down" else 0.0,
+        "price_move": move,
+        "dominant_cause_up": up,
+        "dominant_cause_down": down,
+    }
+
+
 class FakeRepository:
     def __init__(self) -> None:
         self.inserted: list[dict] = []
@@ -187,6 +223,35 @@ class FakeLake:
             topic_sentiment(HOUR - timedelta(hours=index), topic)
             for index in range(2)
         ]
+        return rows[:limit]
+
+    def context_hourly_range(self, topic, start, end, limit):
+        if self.fail:
+            raise LakeUnavailable("minio is down")
+        rows = [
+            context_hour(HOUR - timedelta(hours=1), topic, "macro", "neutral", 1, 1.0),
+            context_hour(HOUR, topic, "technical", "bullish", 2, 0.5),
+            context_hour(HOUR, topic, "sentiment_hype", "bearish", 1, 0.25),
+            context_hour(HOUR, topic, "adoption", "neutral", 1, 0.25),
+        ]
+        return rows[:limit]
+
+    def context_price_link_range(self, symbol, start, end, limit):
+        if self.fail:
+            raise LakeUnavailable("minio is down")
+        rows = [
+            context_link(HOUR, "BTCUSDT", "up", "technical", "sentiment_hype"),
+            context_link(
+                HOUR - timedelta(hours=1),
+                "BTCUSDT",
+                "down",
+                "macro",
+                "security_incident",
+            ),
+            context_link(HOUR, "ETHUSDT", "flat", None, None),
+        ]
+        if symbol is not None:
+            rows = [row for row in rows if row["symbol"] == symbol]
         return rows[:limit]
 
     def health(self) -> bool:
@@ -408,6 +473,72 @@ def test_sentiment_topics_reports_lake_failure_as_503(harness):
     )
     assert response.status_code == 503
     assert response.json()["type"].endswith("/lake-unavailable")
+
+
+def test_context_latest_returns_only_the_newest_hour(harness):
+    client, *_ = harness
+    response = client.get(
+        "/v1/context/latest", params={"symbol": "ethusdt"}, headers=auth()
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["source"] == "lake"
+    assert body["meta"]["count"] == 3
+    hour_z = HOUR.isoformat().replace("+00:00", "Z")
+    assert {row["window_start"] for row in body["data"]} == {hour_z}
+    assert {row["topic"] for row in body["data"]} == {"ETHUSDT"}
+    assert [row["category"] for row in body["data"]] == [
+        "adoption",
+        "sentiment_hype",
+        "technical",
+    ]
+    assert response.headers["X-Data-Source"] == "lake"
+
+
+def test_context_latest_accepts_market_and_rejects_unknown_topic(harness):
+    client, *_ = harness
+    assert (
+        client.get("/v1/context/latest", params={"symbol": "MARKET"}, headers=auth()).status_code
+        == 200
+    )
+    response = client.get(
+        "/v1/context/latest", params={"symbol": "DOGEUSDT"}, headers=auth()
+    )
+    assert response.status_code == 400
+    assert response.json()["type"].endswith("/unknown-topic")
+
+
+def test_context_causes_filters_symbol_and_orders_newest_first(harness):
+    client, *_ = harness
+    response = client.get(
+        "/v1/context/causes", params={"symbol": "btcusdt"}, headers=auth()
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["count"] == 2
+    assert {row["symbol"] for row in body["data"]} == {"BTCUSDT"}
+    assert body["data"][0]["window_start"] == HOUR.isoformat().replace("+00:00", "Z")
+    assert body["data"][0]["price_move"] == "up"
+    assert body["data"][1]["price_move"] == "down"
+    assert body["data"][0]["dominant_cause_up"] == "technical"
+
+
+def test_context_causes_rejects_unknown_symbol(harness):
+    client, *_ = harness
+    response = client.get(
+        "/v1/context/causes", params={"symbol": "DOGEUSDT"}, headers=auth()
+    )
+    assert response.status_code == 400
+    assert response.json()["type"].endswith("/unknown-symbol")
+
+
+def test_context_routes_report_lake_failure_as_503(harness):
+    client, _, lake, _ = harness
+    lake.fail = True
+    for path in ("/v1/context/latest", "/v1/context/causes"):
+        response = client.get(path, headers=auth())
+        assert response.status_code == 503
+        assert response.json()["type"].endswith("/lake-unavailable")
 
 
 def test_freshness_is_recomputed_at_request_time(harness):
