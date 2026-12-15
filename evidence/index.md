@@ -17,6 +17,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | deploy | `deploy/health_20261212T0450_90f42e4.md` | `dev` stack PASS (16 check) | `python scripts/doctor.py --evidence` |
 | deploy | `deploy/health_20261212T0638_16683bf.md` | `dev` stack PASS setelah backfill | `python scripts/doctor.py --evidence` |
 | api | `api/smoke_20261212T063815Z.txt` | endpoint utama dan dashboard `200` | `curl`/`Invoke-WebRequest` ke `/health/ready`, `/v1/market/latest`, `/v1/sentiment/latest`, `/v1/freshness` |
+| api | `api/sentiment-topic_20261215T113413Z.json` | B1: `/v1/sentiment/topics` BTCUSDT 3 baris, MARKET 1 baris, source `lake`, `stale=false` | `LAKE_READER=pyiceberg BMIP_AS_OF=2026-12-12T00:30:00Z make api-dev` lalu `GET /v1/sentiment/topics?symbol=BTCUSDT&from=2026-11-11T00:00:00Z&to=2026-12-11T23:59:59Z&limit=3` dan `symbol=MARKET` dengan header `X-API-Key` |
 | serving | `serving/counts_20261212T063815Z.json` | market 3.840, sentiment 754, latest 5, predictions 3 | `python scripts/serve_load.py --counts` |
 | catalog | `catalog/migration_20261212T063609Z.json` | migrasi `status`/`search_vector` PASS | `python scripts/c3c_migrate.py` |
 | api | _(belum ada)_ | — | `make e2e-smoke` |
