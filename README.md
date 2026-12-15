@@ -12,7 +12,10 @@ Status: baseline `dev` Desember 2026. Rencana pekerjaan pekan ini ada di
 
 ## Rilis v1.1-topic-context
 
-Rilis ini menambahkan sentimen per topik (B1), konteks penyebab pergerakan
+Status: kandidat rilis di `dev` (`1866b4e`); `main` tidak diubah dan tetap di
+`99a3117` (`v1.0.1-final`). Belum ada tag atau GitHub Release.
+
+Kandidat ini menambahkan sentimen per topik (B1), konteks penyebab pergerakan
 harga (B2), serta fitur topik/konteks di `gold.mart_ml` dan Feast (B3):
 `sentiment_topic_1h`, `context_1h`. Closeout D1 menambahkan 5 dataset baru ke
 katalog (total 16), 5 suite DQ, freshness SLO `sentiment_topic`/`context`, dan
