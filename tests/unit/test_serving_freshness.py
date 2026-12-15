@@ -74,3 +74,28 @@ def test_clock_for_labels_replay():
 def test_iso_normalises_to_utc_z():
     assert iso(datetime(2026, 11, 10, 16, 0)) == "2026-11-10T16:00:00Z"
     assert iso(None) is None
+
+
+def test_loader_freshness_rows_include_topic_and_context_metrics():
+    from types import SimpleNamespace
+
+    from bmip.serving.loader import _freshness_rows
+
+    stamp = datetime(2026, 12, 11, 23, tzinfo=UTC)
+    rows = [{"window_start": stamp}]
+    settings = SimpleNamespace(
+        bmip_as_of="2026-12-12T00:30:00Z",
+        freshness_market_slo_seconds=5400,
+        freshness_sentiment_slo_seconds=5400,
+        freshness_sentiment_topic_slo_seconds=5400,
+        freshness_context_slo_seconds=5400,
+        freshness_quality_slo_seconds=86400,
+    )
+    result = {
+        row["metric"]: row
+        for row in _freshness_rows(settings, rows, rows, rows, rows, None)
+    }
+    for metric in ("sentiment_topic", "context"):
+        assert result[metric]["status"] == "ok"
+        assert result[metric]["slo_seconds"] == 5400
+        assert result[metric]["data_ts"] == "2026-12-12T00:00:00Z"

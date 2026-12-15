@@ -42,9 +42,13 @@ ROOT = Path(__file__).resolve().parents[3]
 
 MART_MARKET = "gold.mart_market"
 MART_SENTIMENT = "gold.mart_sentiment"
+MART_SENTIMENT_TOPIC = "gold.mart_sentiment_topic"
+MART_CONTEXT_HOURLY = "gold.mart_context_hourly"
 
 FRESHNESS_MARKET = "market"
 FRESHNESS_SENTIMENT = "sentiment"
+FRESHNESS_SENTIMENT_TOPIC = "sentiment_topic"
+FRESHNESS_CONTEXT = "context"
 FRESHNESS_PREDICTIONS = "predictions"
 FRESHNESS_QUALITY = "quality"
 
@@ -169,6 +173,22 @@ def _sentiment_rows(
     return rows
 
 
+def _window_rows(
+    raw: list[dict[str, Any]], *, start: datetime | None, end: datetime | None
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for row in raw:
+        window_start = _ts(row.get("window_start"))
+        if window_start is None:
+            continue
+        if start is not None and window_start < start:
+            continue
+        if end is not None and window_start >= end:
+            continue
+        rows.append({"window_start": window_start})
+    return rows
+
+
 def _latest_per_symbol(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     latest: dict[str, dict[str, Any]] = {}
     for row in rows:
@@ -182,6 +202,8 @@ def _freshness_rows(
     settings: Settings,
     market: list[dict[str, Any]],
     sentiment: list[dict[str, Any]],
+    sentiment_topic: list[dict[str, Any]],
+    context: list[dict[str, Any]],
     quality_run: datetime | None,
 ) -> list[dict[str, Any]]:
     as_of = freshness_policy.parse_as_of(settings.bmip_as_of)
@@ -196,6 +218,16 @@ def _freshness_rows(
             FRESHNESS_SENTIMENT,
             _max_hour_end(row["window_start"] for row in sentiment),
             settings.freshness_sentiment_slo_seconds,
+        ),
+        (
+            FRESHNESS_SENTIMENT_TOPIC,
+            _max_hour_end(row["window_start"] for row in sentiment_topic),
+            settings.freshness_sentiment_topic_slo_seconds,
+        ),
+        (
+            FRESHNESS_CONTEXT,
+            _max_hour_end(row["window_start"] for row in context),
+            settings.freshness_context_slo_seconds,
         ),
         (
             FRESHNESS_QUALITY,
@@ -269,6 +301,13 @@ def load_serving(
             ).counts()
         return result
 
+    sentiment_topic = _window_rows(
+        _arrow_rows(settings, MART_SENTIMENT_TOPIC), start=start, end=end
+    )
+    context = _window_rows(
+        _arrow_rows(settings, MART_CONTEXT_HOURLY), start=start, end=end
+    )
+
     with connect(settings) as connection:
         ensure_schema(connection)
         repository = ServingRepository(settings, connection=connection)
@@ -295,7 +334,9 @@ def load_serving(
                 )
 
         quality_run = _parse_dt(result.quality_run)
-        freshness_rows = _freshness_rows(settings, market, sentiment, quality_run)
+        freshness_rows = _freshness_rows(
+            settings, market, sentiment, sentiment_topic, context, quality_run
+        )
         if default_prediction_slo:
             freshness_rows.append(
                 _prediction_freshness(settings, repository)

@@ -1,0 +1,41 @@
+suite: gold_context_price_link
+dataset: gold.mart_context_price_link
+rules:
+  - id: gold-context-price-key-unique
+    kind: expectation
+    expectation: ExpectCompoundColumnsToBeUnique
+    column_list: ["symbol", "window_start"]
+    severity: critical
+    description: One price link row per symbol and context hour.
+
+  - id: gold-context-price-symbol-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: symbol
+    value_set: ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT"]
+    severity: critical
+    description: Price links cover only the five market symbols.
+
+  - id: gold-context-price-move-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: price_move
+    value_set: ["up", "down", "flat"]
+    severity: critical
+    description: Price move is a closed vocabulary.
+
+  - id: gold-context-price-return-range
+    kind: expectation
+    expectation: ExpectColumnValuesToBeBetween
+    column: next_1h_return
+    min_value: -0.5
+    max_value: 0.5
+    severity: warning
+    description: Next-hour log return is a sanity-checked abnormal-move guard.
+
+  - id: gold-context-price-rows-present
+    kind: expectation
+    expectation: ExpectTableRowCountToBeBetween
+    min_value: 1
+    severity: critical
+    description: Context price link mart must not be empty.

@@ -5,7 +5,7 @@
 | Dari | B |
 | Untuk | C |
 | Tanggal | 2026-12-15 |
-| Status | Selesai (B1–B3); PR belum di-merge reviewer C |
+| Status | Selesai (B1–B3); sudah di-merge ke `dev` via PR #14–#16 dengan deviasi review C |
 | Branch tujuan | `dev` |
 
 ## 1. Ringkasan pekerjaan B
@@ -118,7 +118,10 @@ parity `pass=true` dengan hash expected/actual sama, feature age 5.400 s.
    dijadikan acuan bentuk respons/freshness.
 3. **C3**: panel "Sentimen per Topik" dan "Konteks Penyebab Pergerakan" sudah
    ada di dashboard; lengkapi screenshot/stale state evidence.
-4. Review PR B1, B2, B3 lalu merge berurutan ke `dev`.
+4. PR #14 (B1), #15 (B2), dan #16 (B3) sudah di-merge squash berurutan ke
+   `dev` atas persetujuan user; reviewer C dan komentar `handoff accepted`
+   belum terpenuhi dan dicatat sebagai deviasi di body PR. C dapat mulai dari
+   `dev` terbaru.
 
 ## 7. Rollback
 

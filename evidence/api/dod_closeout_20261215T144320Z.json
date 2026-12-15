@@ -1,0 +1,251 @@
+{
+  "timestamp": "20261215T144320Z",
+  "commit": "1f12e17",
+  "freshness": {
+    "status": 200,
+    "data": [
+      {
+        "metric": "context",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      },
+      {
+        "metric": "market",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      },
+      {
+        "metric": "predictions",
+        "data_ts": null,
+        "age_seconds": null,
+        "slo_seconds": 7200,
+        "status": "unknown",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      },
+      {
+        "metric": "quality",
+        "data_ts": null,
+        "age_seconds": null,
+        "slo_seconds": 86400,
+        "status": "unknown",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      },
+      {
+        "metric": "sentiment",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      },
+      {
+        "metric": "sentiment_topic",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      }
+    ],
+    "meta": {
+      "request_id": "req-4e6b0c84033a47b0",
+      "instance": "vioouw",
+      "source": "serving",
+      "stale": false,
+      "clock": "replay",
+      "as_of": "2026-12-12T00:30:00Z",
+      "count": 6,
+      "next_cursor": null,
+      "freshness": null
+    }
+  },
+  "catalog": {
+    "status": 200,
+    "count": 16,
+    "ids": [
+      "bronze.market_trade_raw",
+      "bronze.social_post_raw",
+      "gold.mart_context_hourly",
+      "gold.mart_context_price_link",
+      "gold.mart_market",
+      "gold.mart_ml",
+      "gold.mart_sentiment",
+      "gold.mart_sentiment_topic",
+      "serving.market_latest",
+      "serving.predictions",
+      "silver.market_ohlcv_1m",
+      "silver.market_trades",
+      "silver.social_context",
+      "silver.social_post",
+      "silver.social_post_topic",
+      "silver.social_sentiment"
+    ],
+    "new_dataset_ids": [
+      "gold.mart_context_hourly",
+      "gold.mart_context_price_link",
+      "gold.mart_sentiment_topic",
+      "silver.social_context",
+      "silver.social_post_topic"
+    ],
+    "meta": {
+      "request_id": "req-034175dfe7dd4347",
+      "instance": "vioouw",
+      "source": "serving",
+      "stale": false,
+      "clock": "replay",
+      "as_of": "2026-12-12T00:30:00Z",
+      "count": 16,
+      "next_cursor": null,
+      "freshness": null
+    }
+  },
+  "lineage": {
+    "gold.mart_sentiment_topic": {
+      "status": 200,
+      "data": {
+        "dataset_id": "gold.mart_sentiment_topic",
+        "upstream": [
+          "silver.social_post",
+          "silver.social_post_topic",
+          "silver.social_sentiment"
+        ],
+        "downstream": [],
+        "source": "ops.lineage_edges",
+        "meta": {
+          "request_id": "req-0565a115ab4841f0",
+          "instance": "vioouw",
+          "source": "serving",
+          "stale": false,
+          "clock": "replay",
+          "as_of": "2026-12-12T00:30:00Z",
+          "count": 3,
+          "next_cursor": null,
+          "freshness": null
+        }
+      }
+    },
+    "silver.social_context": {
+      "status": 200,
+      "data": {
+        "dataset_id": "silver.social_context",
+        "upstream": [],
+        "downstream": [
+          "gold.mart_context_hourly",
+          "gold.mart_context_price_link",
+          "gold.mart_ml"
+        ],
+        "source": "ops.lineage_edges",
+        "meta": {
+          "request_id": "req-d9a94d50ac3d4d2b",
+          "instance": "vioouw",
+          "source": "serving",
+          "stale": false,
+          "clock": "replay",
+          "as_of": "2026-12-12T00:30:00Z",
+          "count": 3,
+          "next_cursor": null,
+          "freshness": null
+        }
+      }
+    }
+  },
+  "schema_gold_mart_context_price_link": {
+    "status": 200,
+    "columns": 8,
+    "schema_source": "iceberg"
+  },
+  "sentiment_topics": {
+    "status": 200,
+    "count": 3,
+    "freshness_metric": "sentiment_topic",
+    "data": [
+      {
+        "topic": "BTCUSDT",
+        "window_start": "2026-12-11T20:00:00Z",
+        "post_count": 1,
+        "unique_authors": 1,
+        "mean_sentiment": 0.2732,
+        "positive_share": 1.0,
+        "negative_share": 0.0,
+        "neutral_share": 0.0,
+        "engagement_per_post": 2.0,
+        "top_hashtags": [
+          "bitcoin",
+          "candelbattle",
+          "crypto",
+          "solana"
+        ],
+        "sentiment_model_version": "vaderSentiment-3.3.2"
+      },
+      {
+        "topic": "BTCUSDT",
+        "window_start": "2026-12-11T18:00:00Z",
+        "post_count": 1,
+        "unique_authors": 1,
+        "mean_sentiment": 0.929,
+        "positive_share": 1.0,
+        "negative_share": 0.0,
+        "neutral_share": 0.0,
+        "engagement_per_post": 6.0,
+        "top_hashtags": [
+          "bitcoin",
+          "btc",
+          "coinbase",
+          "crypto",
+          "cryptocurrency"
+        ],
+        "sentiment_model_version": "vaderSentiment-3.3.2"
+      },
+      {
+        "topic": "BTCUSDT",
+        "window_start": "2026-12-11T17:00:00Z",
+        "post_count": 1,
+        "unique_authors": 1,
+        "mean_sentiment": -0.128,
+        "positive_share": 0.0,
+        "negative_share": 1.0,
+        "neutral_share": 0.0,
+        "engagement_per_post": 2.0,
+        "top_hashtags": [
+          "bitcoin",
+          "candelbattle",
+          "crypto",
+          "solana"
+        ],
+        "sentiment_model_version": "vaderSentiment-3.3.2"
+      }
+    ]
+  },
+  "context_latest": {
+    "status": 200,
+    "count": 1,
+    "freshness_metric": "context",
+    "data": [
+      {
+        "topic": "BTCUSDT",
+        "window_start": "2026-12-11T20:00:00Z",
+        "category": "sentiment_hype",
+        "direction": "neutral",
+        "post_count": 1,
+        "share": 1.0,
+        "top_keywords": [
+          "free",
+          "rival",
+          "up or down"
+        ]
+      }
+    ]
+  }
+}

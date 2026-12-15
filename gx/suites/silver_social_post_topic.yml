@@ -1,0 +1,45 @@
+suite: silver_social_post_topic
+dataset: silver.social_post_topic
+rules:
+  - id: social-topic-key-unique
+    kind: expectation
+    expectation: ExpectCompoundColumnsToBeUnique
+    column_list: ["post_key", "topic"]
+    severity: critical
+    description: One topic match per post_key and topic.
+
+  - id: social-topic-topic-present
+    kind: expectation
+    expectation: ExpectColumnValuesToNotBeNull
+    column: topic
+    severity: critical
+    description: Every topic row names a topic or MARKET.
+
+  - id: social-topic-topic-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: topic
+    value_set: ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "MARKET"]
+    severity: critical
+    description: Topics come from the approved multi-label vocabulary.
+
+  - id: social-topic-confidence-range
+    kind: expectation
+    expectation: ExpectColumnValuesToBeBetween
+    column: confidence
+    min_value: 0
+    max_value: 1
+    severity: critical
+    description: Match confidence stays in [0, 1].
+
+  - id: social-topic-no-raw-pii
+    kind: no_pii_columns
+    severity: critical
+    description: Topic mapping must not introduce raw URI, DID, or handle columns.
+
+  - id: social-topic-rows-present
+    kind: expectation
+    expectation: ExpectTableRowCountToBeBetween
+    min_value: 1
+    severity: critical
+    description: Silver topic mapping must not be empty.

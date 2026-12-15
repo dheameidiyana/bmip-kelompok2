@@ -173,7 +173,7 @@ def sentiment_topics(
             source="lake",
             stale=False,
             freshness=freshness_payload(
-                repository.freshness_one("sentiment"), now=now, clock=clock
+                repository.freshness_one("sentiment_topic"), now=now, clock=clock
             ),
             count=len(page.rows),
             next_cursor=page.next_cursor,

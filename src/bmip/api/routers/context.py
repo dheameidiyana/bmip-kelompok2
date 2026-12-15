@@ -89,7 +89,7 @@ def context_latest(
             source="lake",
             stale=False,
             freshness=freshness_payload(
-                repository.freshness_one("sentiment"), now=now, clock=clock
+                repository.freshness_one("context"), now=now, clock=clock
             ),
             count=len(latest_rows),
         ),
@@ -143,7 +143,7 @@ def context_causes(
             source="lake",
             stale=False,
             freshness=freshness_payload(
-                repository.freshness_one("sentiment"), now=now, clock=clock
+                repository.freshness_one("context"), now=now, clock=clock
             ),
             count=len(rows),
         ),

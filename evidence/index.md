@@ -19,6 +19,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | api | `api/smoke_20261212T063815Z.txt` | endpoint utama dan dashboard `200` | `curl`/`Invoke-WebRequest` ke `/health/ready`, `/v1/market/latest`, `/v1/sentiment/latest`, `/v1/freshness` |
 | api | `api/sentiment-topic_20261215T113413Z.json` | B1: `/v1/sentiment/topics` BTCUSDT 3 baris, MARKET 1 baris, source `lake`, `stale=false` | `LAKE_READER=pyiceberg BMIP_AS_OF=2026-12-12T00:30:00Z make api-dev` lalu `GET /v1/sentiment/topics?symbol=BTCUSDT&from=2026-11-11T00:00:00Z&to=2026-12-11T23:59:59Z&limit=3` dan `symbol=MARKET` dengan header `X-API-Key` |
 | api | `api/context_20261215T120612Z.json` | B2: `/v1/context/latest` BTCUSDT + MARKET `200`, `/v1/context/causes` 48 baris; classifier `rules-v1` 91,15% non-`other` | `LAKE_READER=pyiceberg BMIP_AS_OF=2026-12-12T00:30:00Z make api-dev` lalu `GET /v1/context/latest?symbol=BTCUSDT`, `GET /v1/context/latest?symbol=MARKET`, dan `GET /v1/context/causes?symbol=BTCUSDT&from=2026-11-11T00:00:00Z&to=2026-12-11T23:59:59Z&limit=500` dengan header `X-API-Key` |
+| api | `api/dod_closeout_20261215T144320Z.json` | D1: katalog 16 dataset (5 baru B), freshness `sentiment_topic` + `context` `ok` SLO 5.400 s, lineage/schema tabel baru, `/v1/sentiment/topics` + `/v1/context/latest` `200` | server API in-process (`LAKE_READER=pyiceberg`, `BMIP_AS_OF=2026-12-12T00:30:00Z`) lalu `GET /v1/freshness`, `/v1/dataset?limit=100`, `/v1/lineage/gold.mart_sentiment_topic`, `/v1/lineage/silver.social_context`, `/v1/dataset/gold.mart_context_price_link/schema`, `/v1/sentiment/topics?symbol=BTCUSDT`, `/v1/context/latest?symbol=BTCUSDT` |
 | serving | `serving/counts_20261212T063815Z.json` | market 3.840, sentiment 754, latest 5, predictions 3 | `python scripts/serve_load.py --counts` |
 | catalog | `catalog/migration_20261212T063609Z.json` | migrasi `status`/`search_vector` PASS | `python scripts/c3c_migrate.py` |
 | api | _(belum ada)_ | — | `make e2e-smoke` |
@@ -29,7 +30,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | ml | `ml/pit-parity_20261215T122923Z.json` | B3: parity Feast 3.830 baris x 28 fitur, `max_abs_diff=0` semua fitur | `python scripts/c3b_parity.py` |
 | ml | `ml/feature-age_20261215T123014Z.json` | B3: feature age online 5.400 s (SLO 7.200 s) untuk 5 simbol, semua `ok` | `FEATURE_SOURCE=feast python scripts/c3b_feature_age.py --as-of 2026-12-12T00:30:00Z` |
 | ml | `_(belum ada)_` | — | `python scripts/w2a_train.py` |
-| dq | _(belum ada)_ | — | `make quality` |
+| dq | `dq/dq_report_20261215T143819Z.json` | D1: `quality.py --scope all` PASS 12 suite, termasuk 5 suite baru `social_post_topic`, `social_context`, `mart_sentiment_topic`, `mart_context_hourly`, `mart_context_price_link` | `python scripts/quality.py --scope all --output evidence/dq/dq_report_<stamp>.json` |
 | observability | _(belum ada)_ | — | `make metrics-check` |
 | security | _(belum ada)_ | — | `python scripts/w2c_scan.py` |
 | tests | `tests/b1_offline_20261213T022839Z.json` | B1 offline: 232 test PASS (matcher, silver, dbt offline, API) | `pytest -q` |

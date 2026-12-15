@@ -1,0 +1,63 @@
+suite: silver_social_context
+dataset: silver.social_context
+rules:
+  - id: social-context-post-key-unique
+    kind: expectation
+    expectation: ExpectColumnValuesToBeUnique
+    column: post_key
+    severity: critical
+    description: One cause-context row per post_key.
+
+  - id: social-context-category-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: cause_category
+    value_set:
+      - regulation
+      - etf_institutional
+      - macro
+      - security_incident
+      - technical
+      - adoption
+      - tokenomics
+      - exchange
+      - sentiment_hype
+      - other
+    severity: critical
+    description: Cause labels come from the approved taxonomy.
+
+  - id: social-context-direction-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: cause_direction
+    value_set: ["bullish", "bearish", "neutral"]
+    severity: critical
+    description: Direction is a closed vocabulary.
+
+  - id: social-context-confidence-range
+    kind: expectation
+    expectation: ExpectColumnValuesToBeBetween
+    column: confidence
+    min_value: 0
+    max_value: 1
+    severity: critical
+    description: Classifier confidence stays in [0, 1].
+
+  - id: social-context-model-version
+    kind: expectation
+    expectation: ExpectColumnValuesToNotBeNull
+    column: model_version
+    severity: critical
+    description: Every row records the rule model version.
+
+  - id: social-context-no-raw-pii
+    kind: no_pii_columns
+    severity: critical
+    description: Context rows must not introduce raw URI, DID, or handle columns.
+
+  - id: social-context-rows-present
+    kind: expectation
+    expectation: ExpectTableRowCountToBeBetween
+    min_value: 1
+    severity: critical
+    description: Silver context mapping must not be empty.

@@ -102,3 +102,6 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 - 2026-12-15: B3 fitur topik/konteks ditambahkan ke `gold.mart_ml` dan Feast
   (`sentiment_topic_1h`, `context_1h`); 5 feature view materialized, parity
   3.830 baris lulus, feature age online sesuai SLO.
+- 2026-12-15: closeout D1 — katalog 16 dataset (5 tabel baru B), 12 suite DQ
+  lulus, freshness `sentiment_topic`/`context` terdaftar dan `ok`, lineage
+  tabel baru terverifikasi lewat API.
