@@ -86,6 +86,75 @@ def test_mart_sentiment_topic_counts_each_post_once_per_topic(built):
     assert market["mean_sentiment"] == pytest.approx(0.0)
 
 
+def test_mart_context_hourly_shares_sum_to_one_and_labels_are_approved(built):
+    rows = built["fixtures"].read_mart(built["duckdb"], "mart_context_hourly")
+    assert rows
+    approved_categories = {
+        "regulation",
+        "etf_institutional",
+        "macro",
+        "security_incident",
+        "technical",
+        "adoption",
+        "tokenomics",
+        "exchange",
+        "sentiment_hype",
+        "other",
+    }
+    assert all(row["category"] in approved_categories for row in rows)
+    assert all(row["direction"] in {"bullish", "bearish", "neutral"} for row in rows)
+
+    totals: dict[tuple[str, object], float] = {}
+    for row in rows:
+        assert row["topic"] in {
+            "BTCUSDT",
+            "ETHUSDT",
+            "BNBUSDT",
+            "SOLUSDT",
+            "XRPUSDT",
+            "MARKET",
+        }
+        key = (row["topic"], row["window_start"])
+        totals[key] = totals.get(key, 0.0) + float(row["share"])
+    assert totals
+    for total in totals.values():
+        assert total == pytest.approx(1.0)
+
+    btc_hour0 = [
+        row
+        for row in rows
+        if row["topic"] == "BTCUSDT" and row["window_start"].astimezone(UTC).hour == 0
+    ]
+    assert sum(int(row["post_count"]) for row in btc_hour0) == 2
+    assert any("strong" in row["top_keywords"] for row in btc_hour0)
+
+
+def test_mart_context_price_link_points_to_the_next_hour_return(built):
+    fixtures = built["fixtures"]
+    links = fixtures.read_mart(built["duckdb"], "mart_context_price_link")
+    market = fixtures.read_mart(built["duckdb"], "mart_market")
+    assert links
+    assert {row["symbol"] for row in links} == {"BTCUSDT"}
+    assert all(row["price_move"] in {"up", "down", "flat"} for row in links)
+    first = links[0]
+    assert first["window_start"].astimezone(UTC).hour == 0
+    next_hour = next(
+        row
+        for row in market
+        if row["symbol"] == "BTCUSDT" and row["window_start"].astimezone(UTC).hour == 1
+    )
+    assert first["next_1h_return"] == pytest.approx(next_hour["log_return_1h"])
+    assert first["dominant_cause_up"] == "sentiment_hype"
+    assert first["dominant_cause_down"] is None
+    if next_hour["log_return_1h"] > 0:
+        expected_move = "up"
+    elif next_hour["log_return_1h"] < 0:
+        expected_move = "down"
+    else:
+        expected_move = "flat"
+    assert first["price_move"] == expected_move
+
+
 def test_mart_ml_labels_start_at_window_start(built):
     rows = built["fixtures"].read_mart(built["duckdb"], "mart_ml")
     assert rows

@@ -30,6 +30,7 @@ from pyiceberg.types import (
 
 from bmip.common.config import Settings
 from bmip.common.logging import get_logger
+from bmip.transform.context import classify_context
 from bmip.transform.iceberg import (
     date_filter,
     ensure_namespace,
@@ -45,10 +46,12 @@ SILVER_NAMESPACE = "silver"
 POSTS_TABLE = "silver.social_post"
 SENTIMENT_TABLE = "silver.social_sentiment"
 TOPICS_TABLE = "silver.social_post_topic"
+CONTEXT_TABLE = "silver.social_context"
 
 POSTS_LOCATION = "s3://lakehouse/warehouse/silver.db/social_post"
 SENTIMENT_LOCATION = "s3://lakehouse/warehouse/silver.db/social_sentiment"
 TOPICS_LOCATION = "s3://lakehouse/warehouse/silver.db/social_post_topic"
+CONTEXT_LOCATION = "s3://lakehouse/warehouse/silver.db/social_context"
 
 
 def _iceberg_posts_schema() -> Schema:
@@ -103,6 +106,23 @@ def _iceberg_post_topic_schema() -> Schema:
     )
 
 
+def _iceberg_context_schema() -> Schema:
+    return Schema(
+        NestedField(1, "post_key", StringType(), required=True),
+        NestedField(2, "cause_category", StringType(), required=True),
+        NestedField(3, "cause_direction", StringType(), required=True),
+        NestedField(
+            4,
+            "context_keywords",
+            ListType(element_id=5, element_type=StringType(), element_required=False),
+            required=False,
+        ),
+        NestedField(6, "confidence", DoubleType(), required=True),
+        NestedField(7, "model_version", StringType(), required=True),
+        NestedField(8, "event_date", DateType(), required=True),
+    )
+
+
 def _field(name: str, data_type: pa.DataType, nullable: bool = False) -> pa.Field:
     return pa.field(name, data_type, nullable=nullable)
 
@@ -150,6 +170,18 @@ TOPICS_ARROW_SCHEMA = pa.schema(
         _field("topic", pa.large_string()),
         _field("match_type", pa.large_string()),
         _field("confidence", pa.float64()),
+        _field("event_date", pa.date32()),
+    ]
+)
+
+CONTEXT_ARROW_SCHEMA = pa.schema(
+    [
+        _field("post_key", pa.large_string()),
+        _field("cause_category", pa.large_string()),
+        _field("cause_direction", pa.large_string()),
+        _field("context_keywords", pa.list_(pa.large_string()), nullable=True),
+        _field("confidence", pa.float64()),
+        _field("model_version", pa.large_string()),
         _field("event_date", pa.date32()),
     ]
 )
@@ -207,6 +239,20 @@ def topic_rows(post: SocialPost) -> list[dict[str, Any]]:
     ]
 
 
+def context_row(post: SocialPost) -> dict[str, Any]:
+    """One cause-context row per post from the deterministic rules."""
+    result = classify_context(post.text, post.hashtags)
+    return {
+        "post_key": post.post_key,
+        "cause_category": result.cause_category,
+        "cause_direction": result.cause_direction,
+        "context_keywords": list(result.context_keywords),
+        "confidence": result.confidence,
+        "model_version": result.model_version,
+        "event_date": post.event_date,
+    }
+
+
 def merge_topic_rows(
     existing: list[dict[str, Any]],
     incoming: list[dict[str, Any]],
@@ -217,6 +263,19 @@ def merge_topic_rows(
         merged[(row["post_key"], row["topic"])] = row
     return sorted(
         merged.values(), key=lambda row: (row["event_date"], row["post_key"], row["topic"])
+    )
+
+
+def merge_context_rows(
+    existing: list[dict[str, Any]],
+    incoming: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """One row per post_key; the incoming rule result wins on replay."""
+    merged: dict[str, dict[str, Any]] = {}
+    for row in [*existing, *incoming]:
+        merged[row["post_key"]] = row
+    return sorted(
+        merged.values(), key=lambda row: (row["event_date"], row["post_key"])
     )
 
 
@@ -242,6 +301,7 @@ class SocialWriteStats:
     posts: int
     sentiment_rows: int
     topic_rows: int
+    context_rows: int
     duplicates: int
     partitions: int
 
@@ -250,6 +310,7 @@ class SocialWriteStats:
             "posts": self.posts,
             "sentiment_rows": self.sentiment_rows,
             "topic_rows": self.topic_rows,
+            "context_rows": self.context_rows,
             "duplicates": self.duplicates,
             "partitions": self.partitions,
         }
@@ -301,17 +362,31 @@ class SocialWriter:
                 )
             ),
         )
+        self.catalog.create_table_if_not_exists(
+            CONTEXT_TABLE,
+            schema=_iceberg_context_schema(),
+            location=CONTEXT_LOCATION,
+            partition_spec=PartitionSpec(
+                PartitionField(
+                    source_id=8,
+                    field_id=1000,
+                    transform=IdentityTransform(),
+                    name="event_date",
+                )
+            ),
+        )
 
     def _table(self, identifier: str):
         return table_with_host_io(self.catalog, self.settings, identifier)
 
     def write(self, posts: list[SocialPost]) -> SocialWriteStats:
         if not posts:
-            return SocialWriteStats(0, 0, 0, 0, 0)
+            return SocialWriteStats(0, 0, 0, 0, 0, 0)
 
         incoming_posts = [post_row(post) for post in posts]
         incoming_sentiment = [sentiment_row(post) for post in posts]
         incoming_topics = [row for post in posts for row in topic_rows(post)]
+        incoming_context = [context_row(post) for post in posts]
         by_date: dict[date, list[SocialPost]] = {}
         for post in posts:
             by_date.setdefault(post.event_date, []).append(post)
@@ -319,6 +394,7 @@ class SocialWriter:
         posts_table = self._table(POSTS_TABLE)
         sentiment_table = self._table(SENTIMENT_TABLE)
         topics_table = self._table(TOPICS_TABLE)
+        context_table = self._table(CONTEXT_TABLE)
         duplicates = 0
         for event_date in sorted(by_date):
             partition_posts = [
@@ -329,6 +405,9 @@ class SocialWriter:
             ]
             partition_topics = [
                 row for row in incoming_topics if row["event_date"] == event_date
+            ]
+            partition_context = [
+                row for row in incoming_context if row["event_date"] == event_date
             ]
             existing_posts = (
                 posts_table.scan(row_filter=EqualTo("event_date", event_date))
@@ -345,9 +424,15 @@ class SocialWriter:
                 .to_arrow()
                 .to_pylist()
             )
+            existing_context = (
+                context_table.scan(row_filter=EqualTo("event_date", event_date))
+                .to_arrow()
+                .to_pylist()
+            )
             merged_posts = merge_rows(existing_posts, partition_posts)
             merged_sentiment = merge_rows(existing_sentiment, partition_sentiment)
             merged_topics = merge_topic_rows(existing_topics, partition_topics)
+            merged_context = merge_context_rows(existing_context, partition_context)
             duplicates += max(
                 len(existing_posts) + len(partition_posts) - len(merged_posts), 0
             )
@@ -363,12 +448,17 @@ class SocialWriter:
                 pa.Table.from_pylist(merged_topics, schema=TOPICS_ARROW_SCHEMA),
                 overwrite_filter=EqualTo("event_date", event_date),
             )
+            context_table.overwrite(
+                pa.Table.from_pylist(merged_context, schema=CONTEXT_ARROW_SCHEMA),
+                overwrite_filter=EqualTo("event_date", event_date),
+            )
 
         log.info(
             "silver social partition overwrite",
             extra={
                 "ctx_posts": len(incoming_posts),
                 "ctx_topics": len(incoming_topics),
+                "ctx_context": len(incoming_context),
                 "ctx_partitions": len(by_date),
                 "ctx_duplicates": duplicates,
             },
@@ -377,6 +467,7 @@ class SocialWriter:
             posts=len(incoming_posts),
             sentiment_rows=len(incoming_sentiment),
             topic_rows=len(incoming_topics),
+            context_rows=len(incoming_context),
             duplicates=duplicates,
             partitions=len(by_date),
         )
@@ -405,9 +496,21 @@ class SocialWriter:
         rows.sort(key=lambda row: (row["event_ts"], row["post_key"]))
         return rows[:limit] if limit else rows
 
+    def fetch_context(
+        self,
+        *,
+        dates: list[date] | None = None,
+        limit: int | None = None,
+    ) -> list[dict[str, Any]]:
+        table = self._table(CONTEXT_TABLE)
+        scan = table.scan(row_filter=date_filter(dates)) if dates else table.scan()
+        rows = scan.to_arrow().to_pylist()
+        rows.sort(key=lambda row: (row["event_date"], row["post_key"]))
+        return rows[:limit] if limit else rows
+
     def counts(self) -> dict[str, int]:
         result: dict[str, int] = {}
-        for identifier in (POSTS_TABLE, SENTIMENT_TABLE, TOPICS_TABLE):
+        for identifier in (POSTS_TABLE, SENTIMENT_TABLE, TOPICS_TABLE, CONTEXT_TABLE):
             try:
                 result[identifier] = len(self._table(identifier).scan().to_arrow())
             except Exception as exc:

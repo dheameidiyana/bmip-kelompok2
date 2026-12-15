@@ -40,6 +40,14 @@ SENTIMENT_TOPIC_SELECT = (
     "positive_share, negative_share, neutral_share, engagement_per_post, "
     "top_hashtags, sentiment_model_version, event_date, updated_at"
 )
+CONTEXT_HOURLY_SELECT = (
+    "topic, window_start, category, direction, post_count, share, "
+    "top_keywords, updated_at, event_date"
+)
+CONTEXT_PRICE_LINK_SELECT = (
+    "symbol, window_start, next_1h_return, price_move, dominant_cause_up, "
+    "dominant_cause_down, updated_at, event_date"
+)
 
 
 class LakeUnavailable(RuntimeError):
@@ -59,6 +67,14 @@ class LakeReader(Protocol):
 
     def sentiment_topic_range(
         self, topic: str, start: Any, end: Any, limit: int
+    ) -> list[dict[str, Any]]: ...
+
+    def context_hourly_range(
+        self, topic: str, start: Any, end: Any, limit: int
+    ) -> list[dict[str, Any]]: ...
+
+    def context_price_link_range(
+        self, symbol: str | None, start: Any, end: Any, limit: int
     ) -> list[dict[str, Any]]: ...
 
     def health(self) -> bool: ...
@@ -236,6 +252,43 @@ class DuckDBLakeReader:
         )
         return self._query(sql, params)
 
+    def context_hourly_range(self, topic, start, end, limit):
+        clauses = ["topic = ?"]
+        params: list[Any] = [topic]
+        if start is not None:
+            clauses.append("window_start >= ?")
+            params.append(start)
+        if end is not None:
+            clauses.append("window_start < ?")
+            params.append(end)
+        params.append(int(limit))
+        sql = (
+            f"SELECT {CONTEXT_HOURLY_SELECT} FROM lake.gold.mart_context_hourly "
+            f"WHERE {' AND '.join(clauses)} "
+            "ORDER BY window_start DESC, category ASC, direction ASC LIMIT ?"
+        )
+        return self._query(sql, params)
+
+    def context_price_link_range(self, symbol, start, end, limit):
+        clauses: list[str] = []
+        params: list[Any] = []
+        if symbol is not None:
+            clauses.append("symbol = ?")
+            params.append(symbol)
+        if start is not None:
+            clauses.append("window_start >= ?")
+            params.append(start)
+        if end is not None:
+            clauses.append("window_start < ?")
+            params.append(end)
+        where = f"WHERE {' AND '.join(clauses)} " if clauses else ""
+        params.append(int(limit))
+        sql = (
+            f"SELECT {CONTEXT_PRICE_LINK_SELECT} FROM lake.gold.mart_context_price_link "
+            f"{where}ORDER BY window_start DESC, symbol ASC LIMIT ?"
+        )
+        return self._query(sql, params)
+
     def health(self) -> bool:
         """A real lake read, not just a DuckDB ping.
 
@@ -358,6 +411,63 @@ class PyIcebergLakeReader:
             and _inside(row.get("window_start"), start, end)
         ]
         rows.sort(key=lambda row: row["window_start"], reverse=True)
+        return rows[:limit]
+
+    def context_hourly_range(self, topic, start, end, limit):
+        rows = self._rows(
+            "gold.mart_context_hourly",
+            [
+                "topic",
+                "window_start",
+                "category",
+                "direction",
+                "post_count",
+                "share",
+                "top_keywords",
+                "event_date",
+                "updated_at",
+            ],
+        )
+        rows = [
+            row
+            for row in rows
+            if row.get("topic") == topic
+            and _inside(row.get("window_start"), start, end)
+        ]
+        rows.sort(
+            key=lambda row: (
+                row["window_start"],
+                row.get("category") or "",
+                row.get("direction") or "",
+            ),
+            reverse=True,
+        )
+        return rows[:limit]
+
+    def context_price_link_range(self, symbol, start, end, limit):
+        rows = self._rows(
+            "gold.mart_context_price_link",
+            [
+                "symbol",
+                "window_start",
+                "next_1h_return",
+                "price_move",
+                "dominant_cause_up",
+                "dominant_cause_down",
+                "event_date",
+                "updated_at",
+            ],
+        )
+        rows = [
+            row
+            for row in rows
+            if (symbol is None or row.get("symbol") == symbol)
+            and _inside(row.get("window_start"), start, end)
+        ]
+        rows.sort(
+            key=lambda row: (row["window_start"], row.get("symbol") or ""),
+            reverse=True,
+        )
         return rows[:limit]
 
     def health(self) -> bool:

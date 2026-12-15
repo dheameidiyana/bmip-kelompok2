@@ -1,0 +1,255 @@
+{
+  "timestamp": "20261215T120612Z",
+  "commit": "6a317fa",
+  "model": "rules-v1",
+  "classifier": {
+    "silver_context_rows": 113,
+    "categorized_share": 0.9115,
+    "categories": {
+      "adoption": 10,
+      "etf_institutional": 6,
+      "exchange": 12,
+      "macro": 3,
+      "other": 10,
+      "security_incident": 5,
+      "sentiment_hype": 47,
+      "technical": 16,
+      "tokenomics": 4
+    },
+    "directions": {
+      "bearish": 43,
+      "bullish": 17,
+      "neutral": 53
+    }
+  },
+  "latest_btcusdt": {
+    "endpoint": "GET /v1/context/latest",
+    "params": {
+      "symbol": "BTCUSDT"
+    },
+    "status": 200,
+    "data_source": "lake",
+    "count": 1,
+    "meta": {
+      "request_id": "req-5ed9cf48c0e94b92",
+      "instance": "vioouw",
+      "source": "lake",
+      "stale": false,
+      "clock": "replay",
+      "as_of": "2026-12-12T00:30:00Z",
+      "count": 1,
+      "next_cursor": null,
+      "freshness": {
+        "metric": "sentiment",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      }
+    },
+    "data": [
+      {
+        "topic": "BTCUSDT",
+        "window_start": "2026-12-11T20:00:00Z",
+        "category": "sentiment_hype",
+        "direction": "neutral",
+        "post_count": 1,
+        "share": 1.0,
+        "top_keywords": [
+          "free",
+          "rival",
+          "up or down"
+        ]
+      }
+    ]
+  },
+  "latest_market": {
+    "endpoint": "GET /v1/context/latest",
+    "params": {
+      "symbol": "MARKET"
+    },
+    "status": 200,
+    "data_source": "lake",
+    "count": 1,
+    "meta": {
+      "request_id": "req-c162d1562445428e",
+      "instance": "vioouw",
+      "source": "lake",
+      "stale": false,
+      "clock": "replay",
+      "as_of": "2026-12-12T00:30:00Z",
+      "count": 1,
+      "next_cursor": null,
+      "freshness": {
+        "metric": "sentiment",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      }
+    },
+    "data": [
+      {
+        "topic": "MARKET",
+        "window_start": "2026-12-11T17:00:00Z",
+        "category": "sentiment_hype",
+        "direction": "bullish",
+        "post_count": 1,
+        "share": 1.0,
+        "top_keywords": [
+          "invite",
+          "join"
+        ]
+      }
+    ]
+  },
+  "causes_btcusdt": {
+    "endpoint": "GET /v1/context/causes",
+    "params": {
+      "symbol": "BTCUSDT",
+      "from": "2026-11-11T00:00:00Z",
+      "to": "2026-12-11T23:59:59Z",
+      "limit": 500
+    },
+    "status": 200,
+    "data_source": "lake",
+    "count": 48,
+    "meta": {
+      "request_id": "req-ceab3be2cf0b4313",
+      "instance": "vioouw",
+      "source": "lake",
+      "stale": false,
+      "clock": "replay",
+      "as_of": "2026-12-12T00:30:00Z",
+      "count": 48,
+      "next_cursor": null,
+      "freshness": {
+        "metric": "sentiment",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      }
+    },
+    "price_move_counts": {
+      "up": 26,
+      "down": 22
+    },
+    "dominant_cause_up_counts": {
+      "adoption": 1,
+      "sentiment_hype": 4,
+      "etf_institutional": 2,
+      "exchange": 1,
+      "technical": 1
+    },
+    "dominant_cause_down_counts": {
+      "sentiment_hype": 14,
+      "security_incident": 4,
+      "technical": 4,
+      "exchange": 1,
+      "macro": 2,
+      "etf_institutional": 2,
+      "tokenomics": 1
+    },
+    "dashboard_cause_summary": [
+      {
+        "cause": "sentiment_hype",
+        "up_count": 4,
+        "down_count": 8,
+        "total": 12
+      },
+      {
+        "cause": "technical",
+        "up_count": 1,
+        "down_count": 3,
+        "total": 4
+      },
+      {
+        "cause": "security_incident",
+        "up_count": 0,
+        "down_count": 3,
+        "total": 3
+      },
+      {
+        "cause": "adoption",
+        "up_count": 1,
+        "down_count": 0,
+        "total": 1
+      },
+      {
+        "cause": "etf_institutional",
+        "up_count": 1,
+        "down_count": 0,
+        "total": 1
+      },
+      {
+        "cause": "macro",
+        "up_count": 0,
+        "down_count": 1,
+        "total": 1
+      }
+    ],
+    "sample": [
+      {
+        "symbol": "BTCUSDT",
+        "window_start": "2026-12-11T20:00:00Z",
+        "next_1h_return": 0.004516143349408049,
+        "price_move": "up",
+        "dominant_cause_up": null,
+        "dominant_cause_down": null
+      },
+      {
+        "symbol": "BTCUSDT",
+        "window_start": "2026-12-11T18:00:00Z",
+        "next_1h_return": -0.003459197742816756,
+        "price_move": "down",
+        "dominant_cause_up": null,
+        "dominant_cause_down": "sentiment_hype"
+      },
+      {
+        "symbol": "BTCUSDT",
+        "window_start": "2026-12-11T17:00:00Z",
+        "next_1h_return": -0.0037674055515941,
+        "price_move": "down",
+        "dominant_cause_up": null,
+        "dominant_cause_down": null
+      },
+      {
+        "symbol": "BTCUSDT",
+        "window_start": "2026-12-11T16:00:00Z",
+        "next_1h_return": 0.005220244764774413,
+        "price_move": "up",
+        "dominant_cause_up": null,
+        "dominant_cause_down": null
+      },
+      {
+        "symbol": "BTCUSDT",
+        "window_start": "2026-12-11T15:00:00Z",
+        "next_1h_return": 0.0007591117580307329,
+        "price_move": "up",
+        "dominant_cause_up": "adoption",
+        "dominant_cause_down": null
+      }
+    ]
+  },
+  "dashboard_top_keywords_latest": [
+    {
+      "keyword": "free",
+      "count": 1
+    },
+    {
+      "keyword": "rival",
+      "count": 1
+    },
+    {
+      "keyword": "up or down",
+      "count": 1
+    }
+  ]
+}

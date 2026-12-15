@@ -24,6 +24,7 @@ from bmip.api.lake import build_lake
 from bmip.api.routers import (
     admin,
     auth,
+    context,
     dataset,
     freshness,
     lineage,
@@ -92,6 +93,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     for module in (
         market,
         sentiment,
+        context,
         freshness,
         dataset,
         quality,

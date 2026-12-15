@@ -7,6 +7,8 @@ show an honest "data belum cukup" state.
 
 from __future__ import annotations
 
+from collections import Counter
+
 import numpy as np
 import pandas as pd
 
@@ -131,3 +133,54 @@ def lead_lag(
             continue
         rows.append({"lag": lag, "correlation": float(pair.iloc[:, 0].corr(pair.iloc[:, 1]))})
     return pd.DataFrame(rows)
+
+
+def context_cause_summary(rows: list[dict]) -> pd.DataFrame:
+    """Count dominant causes for hours when the next return was up or down.
+
+    For an up hour the candidate is ``dominant_cause_up`` (top bullish cause);
+    for a down hour it is ``dominant_cause_down`` (top bearish cause). Rows
+    without a dominant cause or a clear direction are ignored instead of being
+    forced into ``other``.
+    """
+    counts: Counter[tuple[str, str]] = Counter()
+    for row in rows or []:
+        move = row.get("price_move")
+        if move == "up":
+            cause = row.get("dominant_cause_up")
+        elif move == "down":
+            cause = row.get("dominant_cause_down")
+        else:
+            continue
+        if cause:
+            counts[(str(cause), str(move))] += 1
+    if not counts:
+        return pd.DataFrame(columns=["cause", "up_count", "down_count", "total"])
+    causes = sorted({cause for cause, _ in counts})
+    frame = pd.DataFrame(
+        [
+            {
+                "cause": cause,
+                "up_count": counts.get((cause, "up"), 0),
+                "down_count": counts.get((cause, "down"), 0),
+            }
+            for cause in causes
+        ]
+    )
+    frame["total"] = frame["up_count"] + frame["down_count"]
+    return frame.sort_values(
+        ["total", "cause"], ascending=[False, True]
+    ).reset_index(drop=True)
+
+
+def context_keyword_ranking(rows: list[dict], top: int = 10) -> pd.DataFrame:
+    """Rank keywords from the latest context buckets by how often they appear."""
+    counts: Counter[str] = Counter()
+    for row in rows or []:
+        for keyword in row.get("top_keywords") or []:
+            if keyword:
+                counts[str(keyword)] += 1
+    if not counts:
+        return pd.DataFrame(columns=["keyword", "count"])
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:top]
+    return pd.DataFrame(ranked, columns=["keyword", "count"])

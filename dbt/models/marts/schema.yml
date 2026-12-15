@@ -148,6 +148,106 @@ models:
         tests:
           - not_null
 
+  - name: mart_context_hourly
+    description: >
+      Hourly rule-based cause distribution per topic. Each post contributes once
+      per matched topic; share sums to one inside a topic-hour.
+    columns:
+      - name: topic
+        description: Trading pair or MARKET for posts without a symbol.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - BTCUSDT
+                  - ETHUSDT
+                  - BNBUSDT
+                  - SOLUSDT
+                  - XRPUSDT
+                  - MARKET
+      - name: window_start
+        description: Start of the hourly window in UTC.
+        tests:
+          - not_null
+      - name: category
+        description: Approved rule-based cause category.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - regulation
+                  - etf_institutional
+                  - macro
+                  - security_incident
+                  - technical
+                  - adoption
+                  - tokenomics
+                  - exchange
+                  - sentiment_hype
+                  - other
+      - name: direction
+        description: Rule-based direction of the post text.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [bullish, bearish, neutral]
+      - name: post_count
+        description: Distinct posts in this topic-hour/category/direction bucket.
+        tests:
+          - not_null
+      - name: share
+        description: post_count divided by all topic-hour posts across categories.
+        tests:
+          - not_null
+      - name: top_keywords
+        description: Up to five matched rule keywords for the bucket.
+      - name: updated_at
+        description: Materialization timestamp; excluded from idempotence hashes.
+      - name: event_date
+        description: Iceberg partition column, derived from window_start.
+        tests:
+          - not_null
+
+  - name: mart_context_price_link
+    description: >
+      Point-in-time link between the context of hour t and the symbol's return in
+      hour t+1. dominant_cause_up is the top bullish category and
+      dominant_cause_down is the top bearish category for that context hour.
+    columns:
+      - name: symbol
+        description: Binance spot pair; MARKET is excluded from price links.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [BTCUSDT, ETHUSDT, BNBUSDT, SOLUSDT, XRPUSDT]
+      - name: window_start
+        description: Context hour in UTC; next_1h_return is the following hour.
+        tests:
+          - not_null
+      - name: next_1h_return
+        description: Log return of the symbol in the hour after window_start.
+      - name: price_move
+        description: up when next_1h_return > 0, down when < 0, else flat.
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [up, down, flat]
+      - name: dominant_cause_up
+        description: Top cause category among bullish posts in the context hour.
+      - name: dominant_cause_down
+        description: Top cause category among bearish posts in the context hour.
+      - name: updated_at
+        description: Materialization timestamp; excluded from idempotence hashes.
+      - name: event_date
+        description: Iceberg partition column, derived from window_start.
+        tests:
+          - not_null
+
   - name: mart_ml
     description: >
       Point-in-time feature row per symbol and hour plus the next-hour realized
