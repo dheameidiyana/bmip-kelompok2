@@ -82,7 +82,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | Backfill Binance dan Bluesky | `scripts/backfill_binance.py`, `scripts/backfill_bluesky.py` | Rencana (A2, A3) |
 | Retrain mingguan | `prefect.yaml` (`0 2 * * 0`) + `docs/runbooks/retraining.md` | Partial (C1) |
 | Sentimen per topik | `silver.social_post_topic`, `gold.mart_sentiment_topic` | Terimplementasi (B1, offline + evidence API 2026-12-15) |
-| Konteks penyebab harga | `src/bmip/transform/context.py`, `gold.mart_context_price_link` | Rencana (B2) |
+| Konteks penyebab harga | `src/bmip/transform/context.py`, `gold.mart_context_price_link` | Terimplementasi (B2, offline + evidence API 2026-12-15) |
 
 ## 5. Riwayat
 
@@ -94,3 +94,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
   panel dashboard) diverifikasi offline.
 - 2026-12-15: evidence API B1 `/v1/sentiment/topics` (BTCUSDT + MARKET)
   tercatat di `evidence/index.md`; host membaca lake via fallback PyIceberg.
+- 2026-12-15: B2 konteks penyebab (`silver.social_context`,
+  `gold.mart_context_hourly`, `gold.mart_context_price_link`, endpoint
+  `/v1/context/latest` + `/v1/context/causes`, panel dashboard) terverifikasi
+  offline dan evidence API tercatat di `evidence/index.md`.
