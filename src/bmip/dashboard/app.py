@@ -105,6 +105,13 @@ def fetch_sentiment(target: str, start: str | None, end: str | None) -> dict[str
 
 
 @st.cache_data(ttl=30, show_spinner=False)
+def fetch_sentiment_topics(
+    target: str, topic: str, start: str | None, end: str | None
+) -> dict[str, Any]:
+    return ApiClient(target).sentiment_topics(topic, start=start, end=end, limit=500)
+
+
+@st.cache_data(ttl=30, show_spinner=False)
 def fetch_freshness(target: str) -> dict[str, Any]:
     return ApiClient(target).freshness()
 
@@ -461,6 +468,44 @@ def main() -> None:
                 sentiment_frame["mean_sentiment"].agg(["count", "mean", "min", "max"]).to_dict()
             )
             st.dataframe(pd.DataFrame([summary]), width="stretch", hide_index=True)
+
+        st.subheader("Sentimen per Topik")
+        topic = st.selectbox(
+            "Topik",
+            [*SYMBOLS, "MARKET"],
+            index=0,
+            key="sentiment_topic",
+        )
+        try:
+            topic_payload = fetch_sentiment_topics(target, topic, start, end)
+        except ApiError as exc:
+            st.error(f"Sentimen topik tidak bisa dimuat: {exc}")
+            topic_payload = {"data": []}
+        topic_frame = an.utc_frame(topic_payload.get("data") or [])
+        if topic_frame.empty:
+            st.info(f"Belum ada sentimen untuk topik {topic} pada rentang ini.")
+        else:
+            st.altair_chart(
+                theme.value_bars(
+                    topic_frame,
+                    "mean_sentiment",
+                    color=theme.NAVY,
+                    domain=(-1.0, 1.0),
+                )
+            )
+            topic_summary = (
+                topic_frame[["post_count", "mean_sentiment"]]
+                .agg(["count", "mean", "min", "max"])
+                .reset_index()
+                .rename(columns={"index": "metrik"})
+            )
+            st.dataframe(topic_summary, width="stretch", hide_index=True)
+            latest_topic = topic_frame.iloc[-1]
+            st.caption(
+                f"post terakhir {int(latest_topic['post_count'])} · "
+                f"mean {fmt(latest_topic['mean_sentiment'], 3)} · "
+                f"versi {latest_topic.get('sentiment_model_version', '—')}"
+            )
 
     with tabs[5]:
         st.subheader("Kualitas data")

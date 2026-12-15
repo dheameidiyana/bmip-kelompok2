@@ -1,0 +1,135 @@
+{
+  "timestamp": "20261215T113413Z",
+  "commit": "d308fcc",
+  "endpoint": "GET /v1/sentiment/topics",
+  "params": {
+    "symbol": "BTCUSDT",
+    "from": "2026-11-11T00:00:00Z",
+    "to": "2026-12-11T23:59:59Z",
+    "limit": 3
+  },
+  "status": 200,
+  "data_source": "lake",
+  "count": 3,
+  "meta": {
+    "request_id": "req-dd8d1252b53946ac",
+    "instance": "vioouw",
+    "source": "lake",
+    "stale": false,
+    "clock": "replay",
+    "as_of": "2026-12-12T00:30:00Z",
+    "count": 3,
+    "next_cursor": "eyJ3IjoiMjAyNi0xMi0xMVQxNzowMDowMFoifQ",
+    "freshness": {
+      "metric": "sentiment",
+      "data_ts": "2026-12-12T00:00:00Z",
+      "age_seconds": 1800.0,
+      "slo_seconds": 5400,
+      "status": "ok",
+      "as_of": "2026-12-12T00:30:00Z",
+      "clock": "replay"
+    }
+  },
+  "sample": [
+    {
+      "topic": "BTCUSDT",
+      "window_start": "2026-12-11T20:00:00Z",
+      "post_count": 1,
+      "unique_authors": 1,
+      "mean_sentiment": 0.2732,
+      "positive_share": 1.0,
+      "negative_share": 0.0,
+      "neutral_share": 0.0,
+      "engagement_per_post": 2.0,
+      "top_hashtags": [
+        "bitcoin",
+        "candelbattle",
+        "crypto",
+        "solana"
+      ],
+      "sentiment_model_version": "vaderSentiment-3.3.2"
+    },
+    {
+      "topic": "BTCUSDT",
+      "window_start": "2026-12-11T18:00:00Z",
+      "post_count": 1,
+      "unique_authors": 1,
+      "mean_sentiment": 0.929,
+      "positive_share": 1.0,
+      "negative_share": 0.0,
+      "neutral_share": 0.0,
+      "engagement_per_post": 6.0,
+      "top_hashtags": [
+        "bitcoin",
+        "btc",
+        "coinbase",
+        "crypto",
+        "cryptocurrency"
+      ],
+      "sentiment_model_version": "vaderSentiment-3.3.2"
+    },
+    {
+      "topic": "BTCUSDT",
+      "window_start": "2026-12-11T17:00:00Z",
+      "post_count": 1,
+      "unique_authors": 1,
+      "mean_sentiment": -0.128,
+      "positive_share": 0.0,
+      "negative_share": 1.0,
+      "neutral_share": 0.0,
+      "engagement_per_post": 2.0,
+      "top_hashtags": [
+        "bitcoin",
+        "candelbattle",
+        "crypto",
+        "solana"
+      ],
+      "sentiment_model_version": "vaderSentiment-3.3.2"
+    }
+  ],
+  "market_check": {
+    "params": {
+      "symbol": "MARKET",
+      "from": "2026-11-11T00:00:00Z",
+      "to": "2026-12-11T23:59:59Z",
+      "limit": 2
+    },
+    "status": 200,
+    "data_source": "lake",
+    "count": 1,
+    "meta": {
+      "request_id": "req-2b75b33c80fc4462",
+      "instance": "vioouw",
+      "source": "lake",
+      "stale": false,
+      "clock": "replay",
+      "as_of": "2026-12-12T00:30:00Z",
+      "count": 1,
+      "next_cursor": null,
+      "freshness": {
+        "metric": "sentiment",
+        "data_ts": "2026-12-12T00:00:00Z",
+        "age_seconds": 1800.0,
+        "slo_seconds": 5400,
+        "status": "ok",
+        "as_of": "2026-12-12T00:30:00Z",
+        "clock": "replay"
+      }
+    },
+    "sample": [
+      {
+        "topic": "MARKET",
+        "window_start": "2026-12-11T17:00:00Z",
+        "post_count": 1,
+        "unique_authors": 1,
+        "mean_sentiment": 0.3595,
+        "positive_share": 1.0,
+        "negative_share": 0.0,
+        "neutral_share": 0.0,
+        "engagement_per_post": 0.0,
+        "top_hashtags": [],
+        "sentiment_model_version": "vaderSentiment-3.3.2"
+      }
+    ]
+  }
+}

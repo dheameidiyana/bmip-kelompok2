@@ -69,6 +69,23 @@ def test_mart_sentiment_keeps_empty_hour_visible(built):
     assert by_hour[2]["post_count"] == 1
 
 
+def test_mart_sentiment_topic_counts_each_post_once_per_topic(built):
+    rows = built["fixtures"].read_mart(built["duckdb"], "mart_sentiment_topic")
+    assert rows
+    by_key = {(row["topic"], row["window_start"].astimezone(UTC).hour): row for row in rows}
+    assert ("BTCUSDT", 0) in by_key
+    assert ("BTCUSDT", 2) not in by_key
+    assert ("MARKET", 2) in by_key
+    btc = by_key[("BTCUSDT", 0)]
+    assert btc["post_count"] == 2
+    assert btc["unique_authors"] == 2
+    assert btc["mean_sentiment"] == pytest.approx(0.11)
+    assert btc["top_hashtags"] == ["bitcoin"]
+    market = by_key[("MARKET", 2)]
+    assert market["post_count"] == 1
+    assert market["mean_sentiment"] == pytest.approx(0.0)
+
+
 def test_mart_ml_labels_start_at_window_start(built):
     rows = built["fixtures"].read_mart(built["duckdb"], "mart_ml")
     assert rows

@@ -30,6 +30,19 @@ sources:
             tests:
               - not_null
 
+      - name: social_post_topic
+        description: One row per (post_key, topic) with the winning match signal.
+        columns:
+          - name: post_key
+            tests:
+              - not_null
+          - name: topic
+            tests:
+              - not_null
+          - name: confidence
+            tests:
+              - not_null
+
   - name: silver_market_trades
     database: "{{ env_var('DBT_ICEBERG_DATABASE', 'iceberg') }}"
     schema: silver

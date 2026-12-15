@@ -37,15 +37,18 @@ from bmip.transform.iceberg import (
     table_with_host_io,
 )
 from bmip.transform.social import SocialPost, utc_datetime
+from bmip.transform.topics import match_topics
 
 log = get_logger(__name__)
 
 SILVER_NAMESPACE = "silver"
 POSTS_TABLE = "silver.social_post"
 SENTIMENT_TABLE = "silver.social_sentiment"
+TOPICS_TABLE = "silver.social_post_topic"
 
 POSTS_LOCATION = "s3://lakehouse/warehouse/silver.db/social_post"
 SENTIMENT_LOCATION = "s3://lakehouse/warehouse/silver.db/social_sentiment"
+TOPICS_LOCATION = "s3://lakehouse/warehouse/silver.db/social_post_topic"
 
 
 def _iceberg_posts_schema() -> Schema:
@@ -90,6 +93,16 @@ def _iceberg_sentiment_schema() -> Schema:
     )
 
 
+def _iceberg_post_topic_schema() -> Schema:
+    return Schema(
+        NestedField(1, "post_key", StringType(), required=True),
+        NestedField(2, "topic", StringType(), required=True),
+        NestedField(3, "match_type", StringType(), required=True),
+        NestedField(4, "confidence", DoubleType(), required=True),
+        NestedField(5, "event_date", DateType(), required=True),
+    )
+
+
 def _field(name: str, data_type: pa.DataType, nullable: bool = False) -> pa.Field:
     return pa.field(name, data_type, nullable=nullable)
 
@@ -128,6 +141,16 @@ SENTIMENT_ARROW_SCHEMA = pa.schema(
         _field("sentiment_model_version", pa.large_string()),
         _field("event_date", pa.date32()),
         _field("updated_at", pa.timestamp("us", tz="UTC")),
+    ]
+)
+
+TOPICS_ARROW_SCHEMA = pa.schema(
+    [
+        _field("post_key", pa.large_string()),
+        _field("topic", pa.large_string()),
+        _field("match_type", pa.large_string()),
+        _field("confidence", pa.float64()),
+        _field("event_date", pa.date32()),
     ]
 )
 
@@ -170,6 +193,33 @@ def sentiment_row(post: SocialPost) -> dict[str, Any]:
     }
 
 
+def topic_rows(post: SocialPost) -> list[dict[str, Any]]:
+    """One row per matched topic; ``MARKET`` is the fallback topic."""
+    return [
+        {
+            "post_key": post.post_key,
+            "topic": match.topic,
+            "match_type": match.match_type,
+            "confidence": match.confidence,
+            "event_date": post.event_date,
+        }
+        for match in match_topics(post.text, post.hashtags)
+    ]
+
+
+def merge_topic_rows(
+    existing: list[dict[str, Any]],
+    incoming: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """One row per (post_key, topic); the incoming match wins on replay."""
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in [*existing, *incoming]:
+        merged[(row["post_key"], row["topic"])] = row
+    return sorted(
+        merged.values(), key=lambda row: (row["event_date"], row["post_key"], row["topic"])
+    )
+
+
 def merge_rows(
     existing: list[dict[str, Any]],
     incoming: list[dict[str, Any]],
@@ -191,6 +241,7 @@ def merge_rows(
 class SocialWriteStats:
     posts: int
     sentiment_rows: int
+    topic_rows: int
     duplicates: int
     partitions: int
 
@@ -198,6 +249,7 @@ class SocialWriteStats:
         return {
             "posts": self.posts,
             "sentiment_rows": self.sentiment_rows,
+            "topic_rows": self.topic_rows,
             "duplicates": self.duplicates,
             "partitions": self.partitions,
         }
@@ -236,22 +288,37 @@ class SocialWriter:
                 )
             ),
         )
+        self.catalog.create_table_if_not_exists(
+            TOPICS_TABLE,
+            schema=_iceberg_post_topic_schema(),
+            location=TOPICS_LOCATION,
+            partition_spec=PartitionSpec(
+                PartitionField(
+                    source_id=5,
+                    field_id=1000,
+                    transform=IdentityTransform(),
+                    name="event_date",
+                )
+            ),
+        )
 
     def _table(self, identifier: str):
         return table_with_host_io(self.catalog, self.settings, identifier)
 
     def write(self, posts: list[SocialPost]) -> SocialWriteStats:
         if not posts:
-            return SocialWriteStats(0, 0, 0, 0)
+            return SocialWriteStats(0, 0, 0, 0, 0)
 
         incoming_posts = [post_row(post) for post in posts]
         incoming_sentiment = [sentiment_row(post) for post in posts]
+        incoming_topics = [row for post in posts for row in topic_rows(post)]
         by_date: dict[date, list[SocialPost]] = {}
         for post in posts:
             by_date.setdefault(post.event_date, []).append(post)
 
         posts_table = self._table(POSTS_TABLE)
         sentiment_table = self._table(SENTIMENT_TABLE)
+        topics_table = self._table(TOPICS_TABLE)
         duplicates = 0
         for event_date in sorted(by_date):
             partition_posts = [
@@ -259,6 +326,9 @@ class SocialWriter:
             ]
             partition_sentiment = [
                 row for row in incoming_sentiment if row["event_date"] == event_date
+            ]
+            partition_topics = [
+                row for row in incoming_topics if row["event_date"] == event_date
             ]
             existing_posts = (
                 posts_table.scan(row_filter=EqualTo("event_date", event_date))
@@ -270,8 +340,14 @@ class SocialWriter:
                 .to_arrow()
                 .to_pylist()
             )
+            existing_topics = (
+                topics_table.scan(row_filter=EqualTo("event_date", event_date))
+                .to_arrow()
+                .to_pylist()
+            )
             merged_posts = merge_rows(existing_posts, partition_posts)
             merged_sentiment = merge_rows(existing_sentiment, partition_sentiment)
+            merged_topics = merge_topic_rows(existing_topics, partition_topics)
             duplicates += max(
                 len(existing_posts) + len(partition_posts) - len(merged_posts), 0
             )
@@ -283,11 +359,16 @@ class SocialWriter:
                 pa.Table.from_pylist(merged_sentiment, schema=SENTIMENT_ARROW_SCHEMA),
                 overwrite_filter=EqualTo("event_date", event_date),
             )
+            topics_table.overwrite(
+                pa.Table.from_pylist(merged_topics, schema=TOPICS_ARROW_SCHEMA),
+                overwrite_filter=EqualTo("event_date", event_date),
+            )
 
         log.info(
             "silver social partition overwrite",
             extra={
                 "ctx_posts": len(incoming_posts),
+                "ctx_topics": len(incoming_topics),
                 "ctx_partitions": len(by_date),
                 "ctx_duplicates": duplicates,
             },
@@ -295,6 +376,7 @@ class SocialWriter:
         return SocialWriteStats(
             posts=len(incoming_posts),
             sentiment_rows=len(incoming_sentiment),
+            topic_rows=len(incoming_topics),
             duplicates=duplicates,
             partitions=len(by_date),
         )
@@ -325,7 +407,7 @@ class SocialWriter:
 
     def counts(self) -> dict[str, int]:
         result: dict[str, int] = {}
-        for identifier in (POSTS_TABLE, SENTIMENT_TABLE):
+        for identifier in (POSTS_TABLE, SENTIMENT_TABLE, TOPICS_TABLE):
             try:
                 result[identifier] = len(self._table(identifier).scan().to_arrow())
             except Exception as exc:

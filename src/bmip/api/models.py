@@ -117,6 +117,27 @@ class SentimentPage(BaseModel):
     meta: Meta
 
 
+class SentimentTopicHour(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    topic: str
+    window_start: datetime
+    post_count: int
+    unique_authors: int
+    mean_sentiment: float | None = None
+    positive_share: float | None = None
+    negative_share: float | None = None
+    neutral_share: float | None = None
+    engagement_per_post: float | None = None
+    top_hashtags: list[str] = Field(default_factory=list)
+    sentiment_model_version: str
+
+
+class SentimentTopicPage(BaseModel):
+    data: list[SentimentTopicHour]
+    meta: Meta
+
+
 class FreshnessListOut(BaseModel):
     data: list[FreshnessOut]
     meta: Meta

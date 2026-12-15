@@ -8,7 +8,12 @@ import pytest
 
 from bmip.common.config import get_settings
 from bmip.ingestion.pipeline import run_social_batch
-from bmip.transform.silver_social import post_row, sentiment_row
+from bmip.transform.silver_social import (
+    merge_topic_rows,
+    post_row,
+    sentiment_row,
+    topic_rows,
+)
 from bmip.transform.social import (
     aggregate_sentiment_hourly,
     dedupe_posts,
@@ -211,6 +216,36 @@ def test_window_start_truncates_to_hour():
     assert post.window_start == datetime(2026, 11, 10, 11, tzinfo=UTC)
     assert post.event_date == datetime(2026, 11, 10, 11, tzinfo=UTC).date()
     assert post.window_start + timedelta(hours=1) == datetime(2026, 11, 10, 12, tzinfo=UTC)
+
+
+def test_topic_rows_follow_the_silver_contract():
+    post, _ = parse_social_post(bronze_row(), salt=SALT, now=NOW)
+    assert post is not None
+
+    rows = topic_rows(post)
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["post_key"] == post.post_key
+    assert row["topic"] == "BTCUSDT"
+    assert row["match_type"] == "hashtag"
+    assert row["confidence"] == pytest.approx(0.9)
+    assert row["event_date"] == post.event_date
+    assert "text" not in row
+
+
+def test_merge_topic_rows_is_keyed_by_post_and_topic():
+    base = {
+        "post_key": "post-1",
+        "topic": "BTCUSDT",
+        "match_type": "keyword",
+        "confidence": 0.7,
+        "event_date": NOW.date(),
+    }
+    stronger = {**base, "match_type": "cashtag", "confidence": 1.0}
+    merged = merge_topic_rows([base], [stronger])
+    assert len(merged) == 1
+    assert merged[0]["match_type"] == "cashtag"
+    assert merged[0]["confidence"] == 1.0
 
 
 def test_empty_social_batch_is_skipped():

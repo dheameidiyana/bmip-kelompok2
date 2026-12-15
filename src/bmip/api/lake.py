@@ -35,6 +35,11 @@ SENTIMENT_SELECT = (
     "engagement_per_post, top_hashtags, sentiment_model_version, event_date, "
     "updated_at"
 )
+SENTIMENT_TOPIC_SELECT = (
+    "topic, window_start, post_count, unique_authors, mean_sentiment, "
+    "positive_share, negative_share, neutral_share, engagement_per_post, "
+    "top_hashtags, sentiment_model_version, event_date, updated_at"
+)
 
 
 class LakeUnavailable(RuntimeError):
@@ -50,6 +55,10 @@ class LakeReader(Protocol):
 
     def sentiment_range(
         self, start: Any, end: Any, limit: int
+    ) -> list[dict[str, Any]]: ...
+
+    def sentiment_topic_range(
+        self, topic: str, start: Any, end: Any, limit: int
     ) -> list[dict[str, Any]]: ...
 
     def health(self) -> bool: ...
@@ -210,6 +219,23 @@ class DuckDBLakeReader:
         )
         return self._query(sql, params)
 
+    def sentiment_topic_range(self, topic, start, end, limit):
+        clauses = ["topic = ?"]
+        params: list[Any] = [topic]
+        if start is not None:
+            clauses.append("window_start >= ?")
+            params.append(start)
+        if end is not None:
+            clauses.append("window_start < ?")
+            params.append(end)
+        params.append(int(limit))
+        sql = (
+            f"SELECT {SENTIMENT_TOPIC_SELECT} FROM lake.gold.mart_sentiment_topic "
+            f"WHERE {' AND '.join(clauses)} "
+            "ORDER BY window_start DESC LIMIT ?"
+        )
+        return self._query(sql, params)
+
     def health(self) -> bool:
         """A real lake read, not just a DuckDB ping.
 
@@ -302,6 +328,34 @@ class PyIcebergLakeReader:
             row
             for row in rows
             if _inside(row.get("window_start"), start, end)
+        ]
+        rows.sort(key=lambda row: row["window_start"], reverse=True)
+        return rows[:limit]
+
+    def sentiment_topic_range(self, topic, start, end, limit):
+        rows = self._rows(
+            "gold.mart_sentiment_topic",
+            [
+                "topic",
+                "window_start",
+                "post_count",
+                "unique_authors",
+                "mean_sentiment",
+                "positive_share",
+                "negative_share",
+                "neutral_share",
+                "engagement_per_post",
+                "top_hashtags",
+                "sentiment_model_version",
+                "event_date",
+                "updated_at",
+            ],
+        )
+        rows = [
+            row
+            for row in rows
+            if row.get("topic") == topic
+            and _inside(row.get("window_start"), start, end)
         ]
         rows.sort(key=lambda row: row["window_start"], reverse=True)
         return rows[:limit]

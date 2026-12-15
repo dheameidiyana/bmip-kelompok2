@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-13T02:29:20.839311Z",
+  "suite": "b1-offline",
+  "command": "pytest -q --junitxml=<tmp>.xml",
+  "totals": {
+    "tests": 232,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "result": "pass"
+}

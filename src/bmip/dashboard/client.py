@@ -104,6 +104,19 @@ class ApiClient:
             {"from": start, "to": end, "limit": limit},
         )
 
+    def sentiment_topics(
+        self,
+        symbol: str,
+        *,
+        start: str | None = None,
+        end: str | None = None,
+        limit: int = 200,
+    ) -> dict[str, Any]:
+        return self.get(
+            "/v1/sentiment/topics",
+            {"symbol": symbol, "from": start, "to": end, "limit": limit},
+        )
+
     def freshness(self) -> dict[str, Any]:
         return self.get("/v1/freshness")
 

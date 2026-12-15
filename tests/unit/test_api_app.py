@@ -55,6 +55,22 @@ def sentiment(hour: datetime) -> dict:
     }
 
 
+def topic_sentiment(hour: datetime, topic: str = "BTCUSDT") -> dict:
+    return {
+        "topic": topic,
+        "window_start": hour,
+        "post_count": 2,
+        "unique_authors": 2,
+        "mean_sentiment": 0.4,
+        "positive_share": 0.5,
+        "negative_share": 0.0,
+        "neutral_share": 0.5,
+        "engagement_per_post": 0.5,
+        "top_hashtags": ["btc"],
+        "sentiment_model_version": "vaderSentiment-3.3.2",
+    }
+
+
 class FakeRepository:
     def __init__(self) -> None:
         self.inserted: list[dict] = []
@@ -163,6 +179,15 @@ class FakeLake:
         if self.fail:
             raise LakeUnavailable("minio is down")
         return [sentiment(HOUR - timedelta(hours=index)) for index in range(2)][:limit]
+
+    def sentiment_topic_range(self, topic, start, end, limit):
+        if self.fail:
+            raise LakeUnavailable("minio is down")
+        rows = [
+            topic_sentiment(HOUR - timedelta(hours=index), topic)
+            for index in range(2)
+        ]
+        return rows[:limit]
 
     def health(self) -> bool:
         return not self.fail
@@ -340,6 +365,49 @@ def test_sentiment_hourly_alias_matches(harness):
     alias = client.get("/v1/sentiment/timeseries", headers=auth())
     assert primary.status_code == alias.status_code == 200
     assert primary.json()["data"] == alias.json()["data"]
+
+
+def test_sentiment_topics_returns_the_requested_topic(harness):
+    client, *_ = harness
+    response = client.get(
+        "/v1/sentiment/topics",
+        params={"symbol": "ethusdt"},
+        headers=auth(),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["source"] == "lake"
+    assert body["meta"]["count"] == 2
+    assert {row["topic"] for row in body["data"]} == {"ETHUSDT"}
+    assert response.headers["X-Data-Source"] == "lake"
+
+
+def test_sentiment_topics_accepts_market(harness):
+    client, *_ = harness
+    response = client.get(
+        "/v1/sentiment/topics", params={"symbol": "MARKET"}, headers=auth()
+    )
+    assert response.status_code == 200
+    assert response.json()["data"][0]["topic"] == "MARKET"
+
+
+def test_sentiment_topics_rejects_an_unknown_topic(harness):
+    client, *_ = harness
+    response = client.get(
+        "/v1/sentiment/topics", params={"symbol": "DOGEUSDT"}, headers=auth()
+    )
+    assert response.status_code == 400
+    assert response.json()["type"].endswith("/unknown-topic")
+
+
+def test_sentiment_topics_reports_lake_failure_as_503(harness):
+    client, _, lake, _ = harness
+    lake.fail = True
+    response = client.get(
+        "/v1/sentiment/topics", params={"symbol": "BTCUSDT"}, headers=auth()
+    )
+    assert response.status_code == 503
+    assert response.json()["type"].endswith("/lake-unavailable")
 
 
 def test_freshness_is_recomputed_at_request_time(harness):

@@ -39,13 +39,15 @@ log = get_logger(__name__)
 GOLD_NAMESPACE = "gold"
 MART_MARKET = "gold.mart_market"
 MART_SENTIMENT = "gold.mart_sentiment"
+MART_SENTIMENT_TOPIC = "gold.mart_sentiment_topic"
 MART_ML = "gold.mart_ml"
 
-MART_TABLES = (MART_MARKET, MART_SENTIMENT, MART_ML)
+MART_TABLES = (MART_MARKET, MART_SENTIMENT, MART_SENTIMENT_TOPIC, MART_ML)
 
 LOCATIONS = {
     MART_MARKET: "s3://lakehouse/warehouse/gold.db/mart_market",
     MART_SENTIMENT: "s3://lakehouse/warehouse/gold.db/mart_sentiment",
+    MART_SENTIMENT_TOPIC: "s3://lakehouse/warehouse/gold.db/mart_sentiment_topic",
     MART_ML: "s3://lakehouse/warehouse/gold.db/mart_ml",
 }
 
@@ -95,6 +97,29 @@ def _iceberg_sentiment_schema() -> Schema:
         NestedField(14, "sentiment_model_version", StringType(), required=True),
         NestedField(15, "updated_at", TimestamptzType(), required=True),
         NestedField(16, "event_date", DateType(), required=True),
+    )
+
+
+def _iceberg_sentiment_topic_schema() -> Schema:
+    return Schema(
+        NestedField(1, "topic", StringType(), required=True),
+        NestedField(2, "window_start", TimestamptzType(), required=True),
+        NestedField(3, "post_count", LongType(), required=True),
+        NestedField(4, "unique_authors", LongType(), required=True),
+        NestedField(5, "mean_sentiment", DoubleType(), required=False),
+        NestedField(6, "positive_share", DoubleType(), required=False),
+        NestedField(7, "negative_share", DoubleType(), required=False),
+        NestedField(8, "neutral_share", DoubleType(), required=False),
+        NestedField(9, "engagement_per_post", DoubleType(), required=False),
+        NestedField(
+            10,
+            "top_hashtags",
+            ListType(element_id=11, element_type=StringType(), element_required=False),
+            required=False,
+        ),
+        NestedField(12, "sentiment_model_version", StringType(), required=True),
+        NestedField(13, "updated_at", TimestamptzType(), required=True),
+        NestedField(14, "event_date", DateType(), required=True),
     )
 
 
@@ -174,6 +199,24 @@ SENTIMENT_ARROW_SCHEMA = pa.schema(
     ]
 )
 
+SENTIMENT_TOPIC_ARROW_SCHEMA = pa.schema(
+    [
+        _field("topic", pa.large_string()),
+        _field("window_start", TS),
+        _field("post_count", pa.int64()),
+        _field("unique_authors", pa.int64()),
+        _field("mean_sentiment", pa.float64(), nullable=True),
+        _field("positive_share", pa.float64(), nullable=True),
+        _field("negative_share", pa.float64(), nullable=True),
+        _field("neutral_share", pa.float64(), nullable=True),
+        _field("engagement_per_post", pa.float64(), nullable=True),
+        _field("top_hashtags", pa.list_(pa.large_string()), nullable=True),
+        _field("sentiment_model_version", pa.large_string()),
+        _field("updated_at", TS),
+        _field("event_date", pa.date32()),
+    ]
+)
+
 ML_ARROW_SCHEMA = pa.schema(
     [
         _field("symbol", pa.large_string()),
@@ -207,6 +250,10 @@ ML_ARROW_SCHEMA = pa.schema(
 SCHEMAS = {
     MART_MARKET: (_iceberg_market_schema, MARKET_ARROW_SCHEMA),
     MART_SENTIMENT: (_iceberg_sentiment_schema, SENTIMENT_ARROW_SCHEMA),
+    MART_SENTIMENT_TOPIC: (
+        _iceberg_sentiment_topic_schema,
+        SENTIMENT_TOPIC_ARROW_SCHEMA,
+    ),
     MART_ML: (_iceberg_ml_schema, ML_ARROW_SCHEMA),
 }
 
