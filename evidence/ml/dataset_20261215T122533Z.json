@@ -1,0 +1,46 @@
+{
+  "counts": {
+    "BNBUSDT": 766,
+    "BTCUSDT": 766,
+    "ETHUSDT": 766,
+    "SOLUSDT": 766,
+    "XRPUSDT": 766
+  },
+  "dataset_id": "mart_ml@5140919656823466503",
+  "end": "2026-12-11T23:00:00+00:00",
+  "feature_columns": [
+    "ret_5m",
+    "ret_15m",
+    "ret_60m",
+    "rv_5m",
+    "rv_15m",
+    "rv_60m",
+    "volume_z_60m",
+    "trade_count_60m",
+    "hl_range_1m",
+    "vwap_dev",
+    "symbol_BTCUSDT",
+    "symbol_ETHUSDT",
+    "symbol_BNBUSDT",
+    "symbol_SOLUSDT",
+    "symbol_XRPUSDT",
+    "sent_mean_1h",
+    "sent_pos_share",
+    "sent_neg_share",
+    "post_count_1h",
+    "engagement_1h"
+  ],
+  "feature_snapshot_ids": [
+    "dev"
+  ],
+  "path": "data\\ml\\snapshots\\mart_ml_5140919656823466503.parquet",
+  "row_count": 3830,
+  "sha256": "8d25d297883bf2116b87c0490e4782245388aca79a325f05c94fc6a5da94c229",
+  "snapshot_id": "5140919656823466503",
+  "splits": {
+    "test": 600,
+    "train": 2630,
+    "validation": 600
+  },
+  "start": "2026-11-10T02:00:00+00:00"
+}

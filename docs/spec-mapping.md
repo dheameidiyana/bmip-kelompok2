@@ -83,6 +83,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | Retrain mingguan | `prefect.yaml` (`0 2 * * 0`) + `docs/runbooks/retraining.md` | Partial (C1) |
 | Sentimen per topik | `silver.social_post_topic`, `gold.mart_sentiment_topic` | Terimplementasi (B1, offline + evidence API 2026-12-15) |
 | Konteks penyebab harga | `src/bmip/transform/context.py`, `gold.mart_context_price_link` | Terimplementasi (B2, offline + evidence API 2026-12-15) |
+| Feast fitur topik & konteks | `feature_repo/features.py` (`sentiment_topic_1h`, `context_1h`), `gold.mart_ml` (+13 kolom) | Terimplementasi (B3, parity 3.830 baris) |
 
 ## 5. Riwayat
 
@@ -98,3 +99,6 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
   `gold.mart_context_hourly`, `gold.mart_context_price_link`, endpoint
   `/v1/context/latest` + `/v1/context/causes`, panel dashboard) terverifikasi
   offline dan evidence API tercatat di `evidence/index.md`.
+- 2026-12-15: B3 fitur topik/konteks ditambahkan ke `gold.mart_ml` dan Feast
+  (`sentiment_topic_1h`, `context_1h`); 5 feature view materialized, parity
+  3.830 baris lulus, feature age online sesuai SLO.
