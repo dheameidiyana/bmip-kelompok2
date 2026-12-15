@@ -10,6 +10,15 @@ MLflow, serving API, dashboard, katalog, lineage, dan observability.
 Status: baseline `dev` Desember 2026. Rencana pekerjaan pekan ini ada di
 [`docs/workplan-minggu-ini.md`](docs/workplan-minggu-ini.md).
 
+## Rilis v1.1-topic-context
+
+Rilis ini menambahkan sentimen per topik (B1), konteks penyebab pergerakan
+harga (B2), serta fitur topik/konteks di `gold.mart_ml` dan Feast (B3):
+`sentiment_topic_1h`, `context_1h`. Closeout D1 menambahkan 5 dataset baru ke
+katalog (total 16), 5 suite DQ, freshness SLO `sentiment_topic`/`context`, dan
+verifikasi lineage. Catatan rilis, evidence, dan deviasi yang diketahui ada di
+[`docs/releases/v1.1-topic-context.md`](docs/releases/v1.1-topic-context.md).
+
 ## Komponen
 
 | Lapisan | Teknologi |
