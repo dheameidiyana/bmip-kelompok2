@@ -66,13 +66,24 @@ def _store():
 
 def _apply(store) -> None:
     from feature_repo.features import (
+        context_1h,
         market_features_1m,
         market_hourly,
         sentiment_1h,
+        sentiment_topic_1h,
         symbol,
     )
 
-    store.apply([symbol, market_features_1m, sentiment_1h, market_hourly])
+    store.apply(
+        [
+            symbol,
+            market_features_1m,
+            sentiment_1h,
+            sentiment_topic_1h,
+            context_1h,
+            market_hourly,
+        ]
+    )
 
 
 def _materialize(store, start: datetime | None, end: datetime) -> None:
@@ -86,6 +97,8 @@ def _online_probe(store, symbol: str) -> dict[str, object]:
     features = [
         "market_features_1m:rv_60m",
         "sentiment_1h:sent_mean_1h",
+        "sentiment_topic_1h:topic_sent_mean_1h",
+        "context_1h:ctx_regulation_1h",
         "market_hourly:realized_vol_1h",
     ]
     store.get_online_features(

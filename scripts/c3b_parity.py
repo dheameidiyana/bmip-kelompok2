@@ -14,8 +14,10 @@ import pandas as pd
 
 from bmip.common.config import get_settings
 from bmip.ml.dataset import (
+    CONTEXT_FEATURES,
     MARKET_FEATURES,
     SENTIMENT_FEATURES,
+    SENTIMENT_TOPIC_FEATURES,
     load_frozen_snapshot,
     prepare_frame,
 )
@@ -26,7 +28,12 @@ if str(ROOT) not in sys.path:
 DEFAULT_SNAPSHOT = (
     ROOT / "data" / "ml" / "snapshots" / "mart_ml_3627445140691597595.parquet"
 )
-FEATURES = (*MARKET_FEATURES, *SENTIMENT_FEATURES)
+FEATURES = (
+    *MARKET_FEATURES,
+    *SENTIMENT_FEATURES,
+    *SENTIMENT_TOPIC_FEATURES,
+    *CONTEXT_FEATURES,
+)
 
 
 def latest_metadata() -> Path:
@@ -34,6 +41,17 @@ def latest_metadata() -> Path:
     if not paths:
         raise FileNotFoundError("no dataset_*.json evidence")
     return paths[-1]
+
+
+def snapshot_from_metadata(metadata_path: Path) -> Path:
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    recorded = metadata.get("path")
+    if not recorded:
+        return DEFAULT_SNAPSHOT
+    candidate = Path(str(recorded))
+    if not candidate.is_absolute():
+        candidate = ROOT / candidate
+    return candidate if candidate.exists() else DEFAULT_SNAPSHOT
 
 
 def _configure_feast_env() -> None:
@@ -66,11 +84,12 @@ def _hash(frame: pd.DataFrame) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT)
+    parser.add_argument("--snapshot", type=Path, default=None)
     parser.add_argument("--metadata", type=Path, default=None)
     args = parser.parse_args()
     metadata = args.metadata or latest_metadata()
-    snapshot = load_frozen_snapshot(args.snapshot, metadata)
+    snapshot_path = args.snapshot or snapshot_from_metadata(metadata)
+    snapshot = load_frozen_snapshot(snapshot_path, metadata)
     expected = prepare_frame(snapshot.frame).copy()
     expected["window_start"] = pd.to_datetime(expected["window_start"], utc=True)
     entity_df = expected[["symbol", "window_start"]].rename(
@@ -83,7 +102,9 @@ def main() -> int:
     actual = store.get_historical_features(
         entity_df=entity_df,
         features=[f"market_features_1m:{name}" for name in MARKET_FEATURES]
-        + [f"sentiment_1h:{name}" for name in SENTIMENT_FEATURES],
+        + [f"sentiment_1h:{name}" for name in SENTIMENT_FEATURES]
+        + [f"sentiment_topic_1h:{name}" for name in SENTIMENT_TOPIC_FEATURES]
+        + [f"context_1h:{name}" for name in CONTEXT_FEATURES],
     ).to_df()
     actual = actual.rename(columns={"event_timestamp": "window_start"})
     actual["window_start"] = pd.to_datetime(actual["window_start"], utc=True)
