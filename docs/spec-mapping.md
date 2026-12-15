@@ -105,7 +105,9 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 - 2026-12-15: closeout D1 — katalog 16 dataset (5 tabel baru B), 12 suite DQ
   lulus, freshness `sentiment_topic`/`context` terdaftar dan `ok`, lineage
   tabel baru terverifikasi lewat API.
-- 2026-12-15: rilis `v1.1-topic-context` — PR #14–#17 squash-merge ke `dev`
-  dengan deviasi review C; clean clone core pipeline PASS (stack inti fresh
-  volume, lihat `evidence/deploy/clean_clone_20261215T154500Z.json`); demo N1
-  terblokir karena `bmip-n1` offline (`evidence/deploy/demo_n1_20261215T154500Z.json`).
+- 2026-12-15: kandidat rilis `v1.1-topic-context` — PR #14–#18 squash-merge ke
+  `dev` dengan deviasi review C; `main` tidak diubah (tetap `99a3117`,
+  `v1.0.1-final`) dan PR #19 (`dev → main`) ditutup tanpa merge; clean clone
+  core pipeline PASS (stack inti fresh volume, lihat
+  `evidence/deploy/clean_clone_20261215T154500Z.json`); demo N1 terblokir karena
+  `bmip-n1` offline (`evidence/deploy/demo_n1_20261215T154500Z.json`).
