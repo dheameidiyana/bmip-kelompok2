@@ -193,6 +193,19 @@ def _iceberg_ml_schema() -> Schema:
         NestedField(23, "event_date", DateType(), required=True),
         NestedField(24, "event_hour", TimestamptzType(), required=False),
         NestedField(25, "snapshot_id", StringType(), required=False),
+        NestedField(26, "topic_sent_mean_1h", DoubleType(), required=False),
+        NestedField(27, "topic_sent_pos_share", DoubleType(), required=False),
+        NestedField(28, "topic_sent_neg_share", DoubleType(), required=False),
+        NestedField(29, "topic_post_count_1h", LongType(), required=False),
+        NestedField(30, "topic_engagement_1h", DoubleType(), required=False),
+        NestedField(31, "ctx_regulation_1h", DoubleType(), required=False),
+        NestedField(32, "ctx_etf_1h", DoubleType(), required=False),
+        NestedField(33, "ctx_macro_1h", DoubleType(), required=False),
+        NestedField(34, "ctx_security_1h", DoubleType(), required=False),
+        NestedField(35, "ctx_technical_1h", DoubleType(), required=False),
+        NestedField(36, "ctx_adoption_1h", DoubleType(), required=False),
+        NestedField(37, "ctx_bull_share_1h", DoubleType(), required=False),
+        NestedField(38, "ctx_bear_share_1h", DoubleType(), required=False),
     )
 
 
@@ -314,6 +327,19 @@ ML_ARROW_SCHEMA = pa.schema(
         _field("event_date", pa.date32()),
         _field("event_hour", TS),
         _field("snapshot_id", pa.large_string()),
+        _field("topic_sent_mean_1h", pa.float64(), nullable=True),
+        _field("topic_sent_pos_share", pa.float64(), nullable=True),
+        _field("topic_sent_neg_share", pa.float64(), nullable=True),
+        _field("topic_post_count_1h", pa.int64(), nullable=True),
+        _field("topic_engagement_1h", pa.float64(), nullable=True),
+        _field("ctx_regulation_1h", pa.float64(), nullable=True),
+        _field("ctx_etf_1h", pa.float64(), nullable=True),
+        _field("ctx_macro_1h", pa.float64(), nullable=True),
+        _field("ctx_security_1h", pa.float64(), nullable=True),
+        _field("ctx_technical_1h", pa.float64(), nullable=True),
+        _field("ctx_adoption_1h", pa.float64(), nullable=True),
+        _field("ctx_bull_share_1h", pa.float64(), nullable=True),
+        _field("ctx_bear_share_1h", pa.float64(), nullable=True),
     ]
 )
 

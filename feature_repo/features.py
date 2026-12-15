@@ -31,6 +31,23 @@ SENTIMENT_FEATURES = (
     "post_count_1h",
     "engagement_1h",
 )
+SENTIMENT_TOPIC_FEATURES = (
+    "topic_sent_mean_1h",
+    "topic_sent_pos_share",
+    "topic_sent_neg_share",
+    "topic_post_count_1h",
+    "topic_engagement_1h",
+)
+CONTEXT_FEATURES = (
+    "ctx_regulation_1h",
+    "ctx_etf_1h",
+    "ctx_macro_1h",
+    "ctx_security_1h",
+    "ctx_technical_1h",
+    "ctx_adoption_1h",
+    "ctx_bull_share_1h",
+    "ctx_bear_share_1h",
+)
 MARKET_HOURLY_FEATURES = (
     "open",
     "high",
@@ -86,6 +103,28 @@ sentiment_1h = FeatureView(
         Field(name="sent_neg_share", dtype=Float64),
         Field(name="post_count_1h", dtype=Float64),
         Field(name="engagement_1h", dtype=Float64),
+    ],
+    source=offline_source,
+    online=True,
+)
+
+sentiment_topic_1h = FeatureView(
+    name="sentiment_topic_1h",
+    entities=[symbol],
+    ttl=timedelta(hours=2),
+    schema=[
+        *[Field(name=name, dtype=Float64) for name in SENTIMENT_TOPIC_FEATURES],
+    ],
+    source=offline_source,
+    online=True,
+)
+
+context_1h = FeatureView(
+    name="context_1h",
+    entities=[symbol],
+    ttl=timedelta(hours=2),
+    schema=[
+        *[Field(name=name, dtype=Float64) for name in CONTEXT_FEATURES],
     ],
     source=offline_source,
     online=True,

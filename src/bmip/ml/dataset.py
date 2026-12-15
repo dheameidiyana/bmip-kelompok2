@@ -41,6 +41,24 @@ SENTIMENT_FEATURES = (
     "post_count_1h",
     "engagement_1h",
 )
+SENTIMENT_TOPIC_FEATURES = (
+    "topic_sent_mean_1h",
+    "topic_sent_pos_share",
+    "topic_sent_neg_share",
+    "topic_post_count_1h",
+    "topic_engagement_1h",
+)
+CONTEXT_FEATURES = (
+    "ctx_regulation_1h",
+    "ctx_etf_1h",
+    "ctx_macro_1h",
+    "ctx_security_1h",
+    "ctx_technical_1h",
+    "ctx_adoption_1h",
+    "ctx_bull_share_1h",
+    "ctx_bear_share_1h",
+)
+TEXT_FEATURES = (*SENTIMENT_TOPIC_FEATURES, *CONTEXT_FEATURES)
 SYMBOL_FEATURES = tuple(f"symbol_{symbol}" for symbol in MARKET_SYMBOLS)
 REQUIRED_COLUMNS = (
     "symbol",
@@ -153,7 +171,9 @@ def prepare_frame(frame: pd.DataFrame) -> pd.DataFrame:
     prepared = prepared[prepared["dq_status"] == "pass"]
     prepared = prepared[prepared[LABEL_COLUMN].notna()]
     prepared = prepared.dropna(subset=list(MARKET_FEATURES))
-    for column in SENTIMENT_FEATURES:
+    for column in (*SENTIMENT_FEATURES, *TEXT_FEATURES):
+        if column not in prepared.columns:
+            prepared[column] = 0.0
         prepared[column] = pd.to_numeric(prepared[column], errors="coerce").fillna(0.0)
     for symbol in MARKET_SYMBOLS:
         prepared[f"symbol_{symbol}"] = (prepared["symbol"] == symbol).astype("int8")

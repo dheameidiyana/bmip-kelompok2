@@ -292,6 +292,58 @@ models:
         description: Post volume in the previous hour.
       - name: engagement_1h
         description: Engagement per post in the previous hour.
+      - name: topic_sent_mean_1h
+        description: Mean sentiment of previous-hour posts matched to this symbol's topic; 0 when none.
+        tests:
+          - not_null
+      - name: topic_sent_pos_share
+        description: Positive share of previous-hour posts for this symbol's topic; 0 when none.
+        tests:
+          - not_null
+      - name: topic_sent_neg_share
+        description: Negative share of previous-hour posts for this symbol's topic; 0 when none.
+        tests:
+          - not_null
+      - name: topic_post_count_1h
+        description: Previous-hour post count matched to this symbol's topic; 0 when none.
+        tests:
+          - not_null
+      - name: topic_engagement_1h
+        description: Engagement per post in the previous hour for this symbol's topic; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_regulation_1h
+        description: Previous-hour share of posts whose cause is regulation; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_etf_1h
+        description: Previous-hour share of posts whose cause is etf_institutional; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_macro_1h
+        description: Previous-hour share of posts whose cause is macro; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_security_1h
+        description: Previous-hour share of posts whose cause is security_incident; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_technical_1h
+        description: Previous-hour share of posts whose cause is technical; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_adoption_1h
+        description: Previous-hour share of posts whose cause is adoption; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_bull_share_1h
+        description: Previous-hour share of posts classified as bullish; 0 when none.
+        tests:
+          - not_null
+      - name: ctx_bear_share_1h
+        description: Previous-hour share of posts classified as bearish; 0 when none.
+        tests:
+          - not_null
       - name: label_rv_next_1h
         description: Realized volatility over (window_start, window_start + 1h].
       - name: label_start

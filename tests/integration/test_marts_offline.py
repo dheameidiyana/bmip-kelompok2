@@ -169,6 +169,46 @@ def test_mart_ml_labels_start_at_window_start(built):
     assert all(row["feature_snapshot_id"] == "dev" for row in rows)
 
 
+def test_mart_ml_includes_previous_hour_topic_and_context_features(built):
+    rows = built["fixtures"].read_mart(built["duckdb"], "mart_ml")
+    assert rows
+    by_hour = {row["window_start"].astimezone(UTC).hour: row for row in rows}
+    new_columns = (
+        "topic_sent_mean_1h",
+        "topic_sent_pos_share",
+        "topic_sent_neg_share",
+        "topic_post_count_1h",
+        "topic_engagement_1h",
+        "ctx_regulation_1h",
+        "ctx_etf_1h",
+        "ctx_macro_1h",
+        "ctx_security_1h",
+        "ctx_technical_1h",
+        "ctx_adoption_1h",
+        "ctx_bull_share_1h",
+        "ctx_bear_share_1h",
+    )
+    for row in rows:
+        for column in new_columns:
+            assert row[column] is not None, column
+
+    first = by_hour[1]
+    assert first["topic_sent_mean_1h"] == pytest.approx(0.11)
+    assert first["topic_sent_pos_share"] == pytest.approx(0.5)
+    assert first["topic_sent_neg_share"] == pytest.approx(0.5)
+    assert first["topic_post_count_1h"] == 2
+    assert first["topic_engagement_1h"] == pytest.approx(9.0)
+    assert first["ctx_bull_share_1h"] == pytest.approx(0.5)
+    assert first["ctx_bear_share_1h"] == pytest.approx(0.0)
+    assert first["ctx_regulation_1h"] == pytest.approx(0.0)
+
+    for hour in (2, 3, 4):
+        row = by_hour[hour]
+        assert row["topic_post_count_1h"] == 0
+        assert row["topic_sent_mean_1h"] == pytest.approx(0.0)
+        assert row["ctx_bull_share_1h"] == pytest.approx(0.0)
+
+
 def test_mart_ml_features_do_not_leak_from_the_future(built):
     fixtures = built["fixtures"]
     base_rows = fixtures.read_mart(built["duckdb"], "mart_ml")
@@ -200,6 +240,19 @@ def test_mart_ml_features_do_not_leak_from_the_future(built):
         "trade_count_60m",
         "hl_range_1m",
         "vwap_dev",
+        "topic_sent_mean_1h",
+        "topic_sent_pos_share",
+        "topic_sent_neg_share",
+        "topic_post_count_1h",
+        "topic_engagement_1h",
+        "ctx_regulation_1h",
+        "ctx_etf_1h",
+        "ctx_macro_1h",
+        "ctx_security_1h",
+        "ctx_technical_1h",
+        "ctx_adoption_1h",
+        "ctx_bull_share_1h",
+        "ctx_bear_share_1h",
     )
     checked = 0
     for row in spike_rows:

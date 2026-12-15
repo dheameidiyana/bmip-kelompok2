@@ -11,8 +11,10 @@ import psycopg
 
 from bmip.common.config import get_settings
 from bmip.ml.dataset import (
+    CONTEXT_FEATURES,
     MARKET_FEATURES,
     SENTIMENT_FEATURES,
+    SENTIMENT_TOPIC_FEATURES,
     load_frozen_snapshot,
     prepare_frame,
 )
@@ -44,7 +46,14 @@ def snapshot_from_metadata(metadata_path: Path) -> Path:
 def build_offline(snapshot_path: Path, metadata_path: Path) -> dict[str, object]:
     snapshot = load_frozen_snapshot(snapshot_path, metadata_path)
     prepared = prepare_frame(snapshot.frame)
-    columns = ["symbol", "window_start", *MARKET_FEATURES, *SENTIMENT_FEATURES]
+    columns = [
+        "symbol",
+        "window_start",
+        *MARKET_FEATURES,
+        *SENTIMENT_FEATURES,
+        *SENTIMENT_TOPIC_FEATURES,
+        *CONTEXT_FEATURES,
+    ]
     offline = prepared[columns].sort_values(["window_start", "symbol"]).reset_index(drop=True)
     offline["feature_ts_epoch"] = (
         offline["window_start"].astype("int64") // 1_000_000
