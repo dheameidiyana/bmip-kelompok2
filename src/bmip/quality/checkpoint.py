@@ -18,8 +18,17 @@ SILVER_DATASETS = (
     "silver.market_trades",
     "silver.social_post",
     "silver.social_sentiment",
+    "silver.social_post_topic",
+    "silver.social_context",
 )
-GOLD_DATASETS = ("gold.mart_market", "gold.mart_sentiment", "gold.mart_ml")
+GOLD_DATASETS = (
+    "gold.mart_market",
+    "gold.mart_sentiment",
+    "gold.mart_sentiment_topic",
+    "gold.mart_context_hourly",
+    "gold.mart_context_price_link",
+    "gold.mart_ml",
+)
 ALL_DATASETS = SILVER_DATASETS + GOLD_DATASETS
 
 PROJECTIONS: dict[str, tuple[str, ...]] = {

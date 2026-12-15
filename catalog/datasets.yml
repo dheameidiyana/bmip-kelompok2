@@ -95,6 +95,38 @@ datasets:
     contains_pii: false
     tags: [silver, social, sentiment]
 
+  - id: silver.social_post_topic
+    name: Silver social post topics
+    layer: silver
+    domain: social
+    kind: iceberg
+    location: silver.social_post_topic
+    description: One row per (post_key, topic) with cashtag, hashtag, keyword, or MARKET fallback signal.
+    owner: vio
+    classification: internal
+    retention_days: 30
+    refresh_schedule: hourly at :40 UTC
+    sla: within 90 minutes of the hour
+    license: Bluesky public AT Protocol data
+    contains_pii: false
+    tags: [silver, social, topics, b1]
+
+  - id: silver.social_context
+    name: Silver social cause context
+    layer: silver
+    domain: social
+    kind: iceberg
+    location: silver.social_context
+    description: Rule-based cause category, direction, keywords, confidence, and model version per post.
+    owner: vio
+    classification: internal
+    retention_days: 30
+    refresh_schedule: hourly at :40 UTC
+    sla: within 90 minutes of the hour
+    license: Bluesky public AT Protocol data
+    contains_pii: false
+    tags: [silver, social, context, b2]
+
   - id: gold.mart_market
     name: Market mart
     layer: gold
@@ -127,13 +159,61 @@ datasets:
     contains_pii: false
     tags: [gold, social, mart]
 
+  - id: gold.mart_sentiment_topic
+    name: Sentiment topic mart
+    layer: gold
+    domain: social
+    kind: iceberg
+    location: gold.mart_sentiment_topic
+    description: Hourly per-topic post count, sentiment shares, engagement, and top hashtags.
+    owner: vio
+    classification: internal
+    retention_days: 90
+    refresh_schedule: hourly at :50 UTC
+    sla: within 90 minutes of silver
+    license: Bluesky public AT Protocol data
+    contains_pii: false
+    tags: [gold, social, mart, topics, b1]
+
+  - id: gold.mart_context_hourly
+    name: Cause context hourly mart
+    layer: gold
+    domain: social
+    kind: iceberg
+    location: gold.mart_context_hourly
+    description: Hourly cause category and direction share per topic with top rule keywords.
+    owner: vio
+    classification: internal
+    retention_days: 90
+    refresh_schedule: hourly at :50 UTC
+    sla: within 90 minutes of silver
+    license: Bluesky public AT Protocol data
+    contains_pii: false
+    tags: [gold, social, mart, context, b2]
+
+  - id: gold.mart_context_price_link
+    name: Cause context price link mart
+    layer: gold
+    domain: market
+    kind: iceberg
+    location: gold.mart_context_price_link
+    description: Point-in-time link from hourly bullish/bearish causes to the symbol's next-hour return.
+    owner: vio
+    classification: internal
+    retention_days: 90
+    refresh_schedule: hourly at :50 UTC
+    sla: within 90 minutes of silver
+    license: Derived from Binance market data and Bluesky public posts
+    contains_pii: false
+    tags: [gold, market, social, mart, context, b2]
+
   - id: gold.mart_ml
     name: ML feature mart
     layer: gold
     domain: ml
     kind: iceberg
     location: gold.mart_ml
-    description: Point-in-time feature row per symbol and hour plus the next-hour volatility label.
+    description: Point-in-time feature row per symbol and hour plus topic/context features and the next-hour volatility label.
     owner: dhea
     classification: internal
     retention_days: 90

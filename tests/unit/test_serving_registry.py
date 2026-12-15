@@ -9,12 +9,19 @@ from bmip.serving.registry import (
 )
 
 
-def test_registry_file_has_the_eleven_datasets():
+def test_registry_file_has_the_sixteen_datasets():
     datasets = load_registry()
-    assert len(datasets) == 11
+    assert len(datasets) == 16
     ids = {dataset.id for dataset in datasets}
     assert "gold.mart_market" in ids
     assert "serving.predictions" in ids
+    assert {
+        "silver.social_post_topic",
+        "silver.social_context",
+        "gold.mart_sentiment_topic",
+        "gold.mart_context_hourly",
+        "gold.mart_context_price_link",
+    }.issubset(ids)
     assert len(ids) == len(datasets)
 
 
@@ -77,4 +84,4 @@ def test_registry_yaml_is_valid_yaml():
 
     root = Path(__file__).resolve().parents[2]
     payload = yaml.safe_load((root / "catalog" / "datasets.yml").read_text(encoding="utf-8"))
-    assert len(payload["datasets"]) == 11
+    assert len(payload["datasets"]) == 16

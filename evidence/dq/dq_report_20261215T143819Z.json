@@ -1,0 +1,718 @@
+{
+  "generated_at": "2026-12-15T14:39:29.884248Z",
+  "commit": "1f12e17",
+  "owner": "vio",
+  "warning_only": false,
+  "status": "pass",
+  "critical_failures": 0,
+  "warning_failures": 0,
+  "suites": [
+    {
+      "suite": "gold_context_hourly",
+      "dataset": "gold.mart_context_hourly",
+      "rows": 132,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "gold-context-hourly-key-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectCompoundColumnsToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-hourly-category-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-hourly-direction-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-hourly-count-non-negative",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-hourly-share-range",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-hourly-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 132,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "gold_context_price_link",
+      "dataset": "gold.mart_context_price_link",
+      "rows": 95,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "gold-context-price-key-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectCompoundColumnsToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-price-symbol-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-price-move-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-price-return-range",
+          "kind": "expectation",
+          "severity": "warning",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "gold-context-price-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 95,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "gold_market",
+      "dataset": "gold.mart_market",
+      "rows": 3840,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "gold-market-hour-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectCompoundColumnsToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "gold-market-ohlc-bounds",
+          "kind": "expression",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "failing_rows": 0,
+            "rows": 3840
+          },
+          "expected": "low <= open and open <= high and low <= close and close <= high and volume >= 0 and trade_count > 0",
+          "detail": ""
+        },
+        {
+          "id": "gold-market-lag",
+          "kind": "lag",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "gold_latest": "2026-12-11T23:00:00+00:00",
+            "silver_latest": "2026-12-11T23:59:00+00:00",
+            "lag_minutes": 59.0
+          },
+          "expected": "<= 90.0 minutes behind silver.market_ohlcv_1m",
+          "detail": ""
+        },
+        {
+          "id": "gold-market-duplicate-rate",
+          "kind": "duplicate_rate",
+          "severity": "warning",
+          "status": "pass",
+          "observed": {
+            "duplicate_rate": 0.0,
+            "duplicate_rows": 0,
+            "rows": 3840
+          },
+          "expected": "<= 0.02",
+          "detail": ""
+        },
+        {
+          "id": "gold-market-hourly-gap",
+          "kind": "gap",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "largest_gap_hours": 1.0,
+            "hours_checked": 25
+          },
+          "expected": "<= 1.0 hours",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "gold_ml",
+      "dataset": "gold.mart_ml",
+      "rows": 3840,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "gold-ml-snapshot-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        },
+        {
+          "id": "gold-ml-dq-status",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "gold-ml-no-leakage",
+          "kind": "leakage",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "bad_label_start": 0,
+            "bad_label_end": 0,
+            "labelled_rows": 3835,
+            "rows": 3840
+          },
+          "expected": "label_start == window_start and label_end == window_start + 1h",
+          "detail": ""
+        },
+        {
+          "id": "gold-ml-label-coverage",
+          "kind": "expectation",
+          "severity": "warning",
+          "status": "pass",
+          "observed": 0.9986979166666666,
+          "expected": "ExpectColumnProportionOfNonNullValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "gold-ml-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 3840,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "gold_sentiment",
+      "dataset": "gold.mart_sentiment",
+      "rows": 754,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "gold-sentiment-hour-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "gold-sentiment-count-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        },
+        {
+          "id": "gold-sentiment-count-non-negative",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "gold-sentiment-mean-range",
+          "kind": "expectation",
+          "severity": "warning",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "gold_sentiment_topic",
+      "dataset": "gold.mart_sentiment_topic",
+      "rows": 98,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "gold-sentiment-topic-key-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectCompoundColumnsToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "gold-sentiment-topic-topic-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "gold-sentiment-topic-count-non-negative",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "gold-sentiment-topic-share-range",
+          "kind": "expectation",
+          "severity": "warning",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "gold-sentiment-topic-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 98,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "silver_market",
+      "dataset": "silver.market_ohlcv_1m",
+      "rows": 230400,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "market-minute-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectCompoundColumnsToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "market-ohlc-bounds",
+          "kind": "expression",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "failing_rows": 0,
+            "rows": 230400
+          },
+          "expected": "low <= open and open <= high and low <= close and close <= high and high >= low",
+          "detail": ""
+        },
+        {
+          "id": "market-volume-non-negative",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "market-trade-count-positive",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "market-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 230400,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "silver_market_trades",
+      "dataset": "silver.market_trades",
+      "rows": 282000,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "market-trade-id-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        },
+        {
+          "id": "market-trade-duplicate-rate",
+          "kind": "duplicate_rate",
+          "severity": "warning",
+          "status": "pass",
+          "observed": {
+            "duplicate_rate": 0.0,
+            "duplicate_rows": 0,
+            "rows": 282000
+          },
+          "expected": "<= 0.02",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "silver_social_context",
+      "dataset": "silver.social_context",
+      "rows": 113,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "social-context-post-key-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "social-context-category-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "social-context-direction-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "social-context-confidence-range",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "social-context-model-version",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        },
+        {
+          "id": "social-context-no-raw-pii",
+          "kind": "no_pii_columns",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "present": [],
+            "columns": [
+              "post_key",
+              "cause_category",
+              "cause_direction",
+              "context_keywords",
+              "confidence",
+              "model_version",
+              "event_date"
+            ]
+          },
+          "expected": "none of ['post_uri', 'author_did', 'author_handle', 'display_name', 'avatar', 'did', 'handle']",
+          "detail": ""
+        },
+        {
+          "id": "social-context-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 113,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "silver_social_post",
+      "dataset": "silver.social_post",
+      "rows": 115,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "social-post-key-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "social-text-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        },
+        {
+          "id": "social-author-key-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        },
+        {
+          "id": "social-no-raw-pii",
+          "kind": "no_pii_columns",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "present": [],
+            "columns": [
+              "post_key",
+              "author_key",
+              "event_ts",
+              "ingest_ts",
+              "lang",
+              "text",
+              "hashtags",
+              "like_count",
+              "repost_count",
+              "reply_count",
+              "quote_count",
+              "source",
+              "payload_hash",
+              "event_date",
+              "updated_at"
+            ]
+          },
+          "expected": "none of ['post_uri', 'author_did', 'author_handle', 'display_name', 'avatar', 'did', 'handle']",
+          "detail": ""
+        },
+        {
+          "id": "social-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 115,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "silver_social_post_topic",
+      "dataset": "silver.social_post_topic",
+      "rows": 144,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "social-topic-key-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectCompoundColumnsToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "social-topic-topic-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        },
+        {
+          "id": "social-topic-topic-approved",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeInSet",
+          "detail": ""
+        },
+        {
+          "id": "social-topic-confidence-range",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "social-topic-no-raw-pii",
+          "kind": "no_pii_columns",
+          "severity": "critical",
+          "status": "pass",
+          "observed": {
+            "present": [],
+            "columns": [
+              "post_key",
+              "topic",
+              "match_type",
+              "confidence",
+              "event_date"
+            ]
+          },
+          "expected": "none of ['post_uri', 'author_did', 'author_handle', 'display_name', 'avatar', 'did', 'handle']",
+          "detail": ""
+        },
+        {
+          "id": "social-topic-rows-present",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 144,
+          "expected": "ExpectTableRowCountToBeBetween",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "suite": "silver_social_sentiment",
+      "dataset": "silver.social_sentiment",
+      "rows": 115,
+      "status": "pass",
+      "critical_failures": 0,
+      "warning_failures": 0,
+      "rules": [
+        {
+          "id": "sentiment-post-key-unique",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeUnique",
+          "detail": ""
+        },
+        {
+          "id": "sentiment-score-range",
+          "kind": "expectation",
+          "severity": "critical",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToBeBetween",
+          "detail": ""
+        },
+        {
+          "id": "sentiment-model-version",
+          "kind": "expectation",
+          "severity": "warning",
+          "status": "pass",
+          "observed": 0,
+          "expected": "ExpectColumnValuesToNotBeNull",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

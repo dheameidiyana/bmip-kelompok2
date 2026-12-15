@@ -33,6 +33,13 @@ def test_suites_load_from_disk():
     datasets = {suite.dataset for suite in suites}
     assert "silver.social_post" in datasets
     assert "gold.mart_ml" in datasets
+    assert {
+        "silver.social_post_topic",
+        "silver.social_context",
+        "gold.mart_sentiment_topic",
+        "gold.mart_context_hourly",
+        "gold.mart_context_price_link",
+    }.issubset(datasets)
     assert all(suite.rules for suite in suites)
 
 

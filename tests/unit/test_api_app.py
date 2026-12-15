@@ -111,6 +111,7 @@ class FakeRepository:
     def __init__(self) -> None:
         self.inserted: list[dict] = []
         self.closed = False
+        self.freshness_metrics: list[str] = []
 
     def ping(self) -> bool:
         return True
@@ -151,6 +152,7 @@ class FakeRepository:
         ]
 
     def freshness_one(self, metric):
+        self.freshness_metrics.append(metric)
         return self.freshness()[0]
 
     def datasets(
@@ -539,6 +541,23 @@ def test_context_routes_report_lake_failure_as_503(harness):
         response = client.get(path, headers=auth())
         assert response.status_code == 503
         assert response.json()["type"].endswith("/lake-unavailable")
+
+
+def test_topics_and_context_use_dedicated_freshness_metrics(harness):
+    client, repository, _, _ = harness
+    calls = (
+        ("/v1/sentiment/topics", {"symbol": "BTCUSDT"}),
+        ("/v1/context/latest", {"symbol": "BTCUSDT"}),
+        ("/v1/context/causes", {"symbol": "BTCUSDT"}),
+    )
+    for path, params in calls:
+        response = client.get(path, params=params, headers=auth())
+        assert response.status_code == 200
+    assert repository.freshness_metrics == [
+        "sentiment_topic",
+        "context",
+        "context",
+    ]
 
 
 def test_freshness_is_recomputed_at_request_time(harness):

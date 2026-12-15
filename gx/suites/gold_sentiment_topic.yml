@@ -1,0 +1,41 @@
+suite: gold_sentiment_topic
+dataset: gold.mart_sentiment_topic
+rules:
+  - id: gold-sentiment-topic-key-unique
+    kind: expectation
+    expectation: ExpectCompoundColumnsToBeUnique
+    column_list: ["topic", "window_start"]
+    severity: critical
+    description: One hourly row per topic.
+
+  - id: gold-sentiment-topic-topic-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: topic
+    value_set: ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "MARKET"]
+    severity: critical
+    description: Topic values come from the approved vocabulary.
+
+  - id: gold-sentiment-topic-count-non-negative
+    kind: expectation
+    expectation: ExpectColumnValuesToBeBetween
+    column: post_count
+    min_value: 0
+    severity: critical
+    description: Post counts cannot be negative.
+
+  - id: gold-sentiment-topic-share-range
+    kind: expectation
+    expectation: ExpectColumnValuesToBeBetween
+    column: positive_share
+    min_value: 0
+    max_value: 1
+    severity: warning
+    description: Positive share stays in [0, 1] when present.
+
+  - id: gold-sentiment-topic-rows-present
+    kind: expectation
+    expectation: ExpectTableRowCountToBeBetween
+    min_value: 1
+    severity: critical
+    description: Topic sentiment mart must not be empty.

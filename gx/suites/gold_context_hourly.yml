@@ -1,0 +1,59 @@
+suite: gold_context_hourly
+dataset: gold.mart_context_hourly
+rules:
+  - id: gold-context-hourly-key-unique
+    kind: expectation
+    expectation: ExpectCompoundColumnsToBeUnique
+    column_list: ["topic", "window_start", "category", "direction"]
+    severity: critical
+    description: One hourly bucket per topic, category, and direction.
+
+  - id: gold-context-hourly-category-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: category
+    value_set:
+      - regulation
+      - etf_institutional
+      - macro
+      - security_incident
+      - technical
+      - adoption
+      - tokenomics
+      - exchange
+      - sentiment_hype
+      - other
+    severity: critical
+    description: Category is limited to the approved taxonomy.
+
+  - id: gold-context-hourly-direction-approved
+    kind: expectation
+    expectation: ExpectColumnValuesToBeInSet
+    column: direction
+    value_set: ["bullish", "bearish", "neutral"]
+    severity: critical
+    description: Direction is a closed vocabulary.
+
+  - id: gold-context-hourly-count-non-negative
+    kind: expectation
+    expectation: ExpectColumnValuesToBeBetween
+    column: post_count
+    min_value: 0
+    severity: critical
+    description: Post counts cannot be negative.
+
+  - id: gold-context-hourly-share-range
+    kind: expectation
+    expectation: ExpectColumnValuesToBeBetween
+    column: share
+    min_value: 0
+    max_value: 1
+    severity: critical
+    description: Share stays in [0, 1].
+
+  - id: gold-context-hourly-rows-present
+    kind: expectation
+    expectation: ExpectTableRowCountToBeBetween
+    min_value: 1
+    severity: critical
+    description: Context hourly mart must not be empty.

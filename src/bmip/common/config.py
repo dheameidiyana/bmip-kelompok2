@@ -112,6 +112,8 @@ class Settings:
     market_symbols: tuple[str, ...] = DEFAULT_MARKET_SYMBOLS
     freshness_market_slo_seconds: int = 5400
     freshness_sentiment_slo_seconds: int = 5400
+    freshness_sentiment_topic_slo_seconds: int = 5400
+    freshness_context_slo_seconds: int = 5400
     freshness_predictions_slo_seconds: int = 7200
     freshness_quality_slo_seconds: int = 86400
     bmip_as_of: str = ""
@@ -230,6 +232,12 @@ class Settings:
             ),
             freshness_sentiment_slo_seconds=int(
                 os.getenv("FRESHNESS_SENTIMENT_SLO_SECONDS", "5400")
+            ),
+            freshness_sentiment_topic_slo_seconds=int(
+                os.getenv("FRESHNESS_SENTIMENT_TOPIC_SLO_SECONDS", "5400")
+            ),
+            freshness_context_slo_seconds=int(
+                os.getenv("FRESHNESS_CONTEXT_SLO_SECONDS", "5400")
             ),
             freshness_predictions_slo_seconds=int(
                 os.getenv("FRESHNESS_PREDICTIONS_SLO_SECONDS", "7200")
