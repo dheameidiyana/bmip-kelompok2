@@ -23,6 +23,8 @@ from mlflow.tracking import MlflowClient
 
 from bmip.common.config import get_settings
 from bmip.ml.dataset import (
+    feature_columns,
+    frame_sha256,
     load_frozen_snapshot,
     load_mart_ml,
     save_snapshot,
@@ -45,10 +47,18 @@ from bmip.ml.training import (
     feature_importance,
     select_candidate,
 )
+from bmip.observability.metrics import Registry, batch_run
 
 ROOT = Path(__file__).resolve().parents[1]
 EXPERIMENT = "volatility"
 REGISTERED_MODEL = "volatility_model"
+SCHEDULE = {
+    "deployment": "train-volatility/train-volatility",
+    "cron": "0 2 * * 0",
+    "timezone": "UTC",
+    "manual_trigger": "prefect deployment run 'train-volatility/train-volatility'",
+}
+STALE_AFTER_SECONDS = 8 * 24 * 60 * 60
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -375,24 +385,29 @@ def comparison(candidates: list[Candidate], best: Candidate | None = None) -> st
     return "\n".join(lines)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--no-mlflow", action="store_true")
-    parser.add_argument("--ignore-champion", action="store_true")
-    parser.add_argument("--snapshot", type=Path, default=None)
-    parser.add_argument(
-        "--feature-source",
-        choices=("gold", "feast"),
-        default=os.getenv("TRAIN_FEATURE_SOURCE", "gold"),
-    )
-    args = parser.parse_args()
-
+def _train(args: argparse.Namespace, metrics: Registry) -> int:
     settings = get_settings()
     if args.feature_source == "feast":
         source = args.snapshot or latest_snapshot_path()
         base = load_frozen_snapshot(source, latest_metadata_path())
         frame = feast_training_frame(settings, base)
-        snapshot = replace(base, frame=frame, row_count=len(frame))
+        columns = feature_columns(include_sentiment=True)
+        snapshot = replace(
+            base,
+            frame=frame,
+            row_count=len(frame),
+            sha256=frame_sha256(frame, columns),
+        )
+    elif args.feature_source == "snapshot":
+        source = args.snapshot or latest_snapshot_path()
+        base = load_frozen_snapshot(source, latest_metadata_path())
+        columns = feature_columns(include_sentiment=True)
+        snapshot = replace(
+            base,
+            frame=base.frame,
+            row_count=len(base.frame),
+            sha256=frame_sha256(base.frame, columns),
+        )
     else:
         frame, snapshot_id = load_mart_ml(settings)
         snapshot = save_snapshot(settings, frame, snapshot_id)
@@ -502,9 +517,15 @@ def main() -> int:
         )
     result = {
         "timestamp": stamp,
+        "run_id": metrics.default_labels.get("run_id"),
+        "trigger": os.getenv("BMIP_TRAIN_TRIGGER", "manual"),
+        "schedule": SCHEDULE,
+        "stale_after_seconds": STALE_AFTER_SECONDS,
         "dataset_id": snapshot.dataset_id,
         "snapshot_id": snapshot.snapshot_id,
         "sha256": snapshot.sha256,
+        "feature_count": len(best.features),
+        "feature_columns": list(best.features),
         "best": best.name,
         "gate_pass": best.gate_pass,
         "gate_comparison": best.gate.get("comparison"),
@@ -524,10 +545,36 @@ def main() -> int:
             for candidate in candidates
         ],
     }
-    output = ROOT / "evidence" / "ml" / f"train_{stamp}.json"
+    if args.infer:
+        from bmip.ml.batch import run_batch
+
+        result["inference"] = run_batch(settings)
+    metrics.set("bmip_train_gate_pass", int(best.gate_pass))
+    metrics.set("bmip_train_rows", snapshot.row_count)
+    metrics.set("bmip_train_feature_count", len(best.features))
+    metrics.set("bmip_train_sentiment_coverage", coverage)
+    output = ROOT / "evidence" / "ml" / f"train-weekly_{stamp}.json"
     output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2, sort_keys=True))
+    if args.infer and result["inference"].get("failed"):
+        raise RuntimeError("training finished but batch inference still has stale symbols")
     return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-mlflow", action="store_true")
+    parser.add_argument("--ignore-champion", action="store_true")
+    parser.add_argument("--snapshot", type=Path, default=None)
+    parser.add_argument("--infer", action="store_true")
+    parser.add_argument(
+        "--feature-source",
+        choices=("gold", "feast", "snapshot"),
+        default=os.getenv("TRAIN_FEATURE_SOURCE", "gold"),
+    )
+    args = parser.parse_args()
+    with batch_run("train") as metrics:
+        return _train(args, metrics)
 
 
 if __name__ == "__main__":

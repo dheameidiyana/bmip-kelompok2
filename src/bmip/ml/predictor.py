@@ -15,19 +15,6 @@ from bmip.api.models import PredictRequest
 from bmip.common.config import Settings
 from bmip.ml.features import latest_features
 
-MARKET_FEATURES = {
-    "ret_5m",
-    "ret_15m",
-    "ret_60m",
-    "rv_5m",
-    "rv_15m",
-    "rv_60m",
-    "volume_z_60m",
-    "trade_count_60m",
-    "hl_range_1m",
-    "vwap_dev",
-}
-
 
 class VolatilityPredictor:
     def __init__(self, settings: Settings) -> None:
@@ -79,12 +66,11 @@ class VolatilityPredictor:
         missing = [
             feature
             for feature in self.features
-            if feature not in row or pd.isna(row[feature])
+            if not feature.startswith("symbol_")
+            and (feature not in row or pd.isna(row[feature]))
         ]
-        if any(feature in MARKET_FEATURES for feature in missing):
+        if missing:
             return None
-        for feature in missing:
-            row[feature] = 0.0
         if row.get("trade_count_60m") is not None:
             row["trade_count_60m"] = int(row["trade_count_60m"])
         row.setdefault("window_start", feature_ts)

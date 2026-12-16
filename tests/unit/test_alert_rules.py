@@ -1,7 +1,7 @@
 """Static checks on the W2-B observability configuration.
 
 These run in CI without Docker: they prove the files that ship are the files
-the workplan asked for (16 rules, three classes, runbooks that exist, five
+the workplan asked for (17 rules, three classes, runbooks that exist, five
 scrape jobs, two provisioned dashboards).
 """
 
@@ -21,9 +21,9 @@ def _rules() -> list[dict]:
     return [rule for group in document["groups"] for rule in group["rules"]]
 
 
-def test_sixteen_rules_in_three_classes() -> None:
+def test_seventeen_rules_in_three_classes() -> None:
     rules = _rules()
-    assert len(rules) == 16
+    assert len(rules) == 17
     classes = {rule["labels"]["alert_class"] for rule in rules}
     assert classes == {"job-failure", "stream-lag", "service"}
 
@@ -85,9 +85,16 @@ def test_two_dashboards_are_provisioned() -> None:
 
 def test_batch_rules_carry_the_run_id_template() -> None:
     batch = [r for r in _rules() if r["labels"]["alert_class"] == "job-failure"]
-    assert len(batch) == 4
+    assert len(batch) == 5
     for rule in batch:
         assert rule["labels"]["run_id"] == "{{ $labels.run_id }}"
+
+
+def test_training_stale_alert_uses_eight_days_and_retraining_runbook() -> None:
+    rule = next(r for r in _rules() if r["alert"] == "BmipTrainingStale")
+    assert 'job="train"' in rule["expr"]
+    assert "691200" in rule["expr"]
+    assert rule["annotations"]["runbook"] == "docs/runbooks/retraining.md"
 
 
 def test_target_down_excludes_api_and_stream() -> None:

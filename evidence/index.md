@@ -29,9 +29,10 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | backfill | `backfill/bluesky_20261212T062324Z.json` | 838 post diterima, 843 terlihat, 0 failure; silver 840 post, 0 duplikat | `python scripts/backfill_bluesky.py --start 2026-11-13 --end 2026-12-11 --window-hours 12 --sleep 0.2` |
 | ml | `ml/dataset_20261215T122533Z.json` | B2-B3: snapshot `mart_ml@5140919656823466503` 3.830 baris, 5 simbol, 13 fitur teks non-null | `python scripts/c3b_feast_build.py` (metadata dibangkitkan dari `gold.mart_ml`) |
 | ml | `ml/feast-apply_20261215T122725Z.json` | B3: 5 feature view materialized (termasuk `sentiment_topic_1h`, `context_1h`), online probe 5,5 ms | `python scripts/c3b_feast.py --skip-db-create` |
+| ml | `ml/feast-apply_20261216T081456Z.json` | C1: refresh 5 feature view dari snapshot B3, online probe 2,9 ms | `python scripts/c3b_feast.py --skip-db-create` |
 | ml | `ml/pit-parity_20261215T122923Z.json` | B3: parity Feast 3.830 baris x 28 fitur, `max_abs_diff=0` semua fitur | `python scripts/c3b_parity.py` |
 | ml | `ml/feature-age_20261215T123014Z.json` | B3: feature age online 5.400 s (SLO 7.200 s) untuk 5 simbol, semua `ok` | `FEATURE_SOURCE=feast python scripts/c3b_feature_age.py --as-of 2026-12-12T00:30:00Z` |
-| ml | `_(belum ada)_` | — | `python scripts/w2a_train.py` |
+| ml | `ml/train-weekly_20261216T090603Z.json` | C1: snapshot `mart_ml@5140919656823466503`, E1/E2 + gate, champion v2, prediksi 5 simbol | `python scripts/w2a_train.py --feature-source snapshot --ignore-champion` |
 | dq | `dq/dq_report_20261215T143819Z.json` | D1: `quality.py --scope all` PASS 12 suite, termasuk 5 suite baru `social_post_topic`, `social_context`, `mart_sentiment_topic`, `mart_context_hourly`, `mart_context_price_link` | `python scripts/quality.py --scope all --output evidence/dq/dq_report_<stamp>.json` |
 | observability | _(belum ada)_ | — | `make metrics-check` |
 | security | _(belum ada)_ | — | `python scripts/w2c_scan.py` |
