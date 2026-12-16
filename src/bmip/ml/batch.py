@@ -123,8 +123,33 @@ def run_batch(settings: Settings) -> dict[str, Any]:
             for feature in predictor.features:
                 if feature.startswith("symbol_"):
                     row[feature] = int(feature == f"symbol_{symbol}")
-                if row[feature] is None:
-                    row[feature] = 0.0
+            missing = [
+                feature
+                for feature in predictor.features
+                if not feature.startswith("symbol_") and pd.isna(row.get(feature))
+            ]
+            if missing:
+                failed = True
+                detail = f"missing model features: {', '.join(missing)}"
+                results[symbol] = {
+                    "status": "error",
+                    "detail": detail,
+                    "feature_ts": feature_ts.isoformat(),
+                }
+                _insert(
+                    connection,
+                    settings,
+                    symbol=symbol,
+                    window_start=feature_ts,
+                    feature_ts=feature_ts,
+                    status="error",
+                    detail=detail,
+                    model_version=version,
+                    predicted=None,
+                    input_hash=None,
+                    request_id=request_id,
+                )
+                continue
             if row.get("trade_count_60m") is not None:
                 row["trade_count_60m"] = int(row["trade_count_60m"])
             frame = pd.DataFrame([row])

@@ -127,7 +127,18 @@ def load_frozen_snapshot(
         frame["split_date"] = pd.to_datetime(frame["split_date"]).dt.date
 
     expected_sha = str(metadata["sha256"])
-    actual_sha = frame_sha256(frame, feature_columns(include_sentiment=True))
+    recorded_columns = metadata.get("feature_columns")
+    columns = (
+        tuple(str(column) for column in recorded_columns)
+        if recorded_columns
+        else feature_columns(include_sentiment=True)
+    )
+    missing = [column for column in columns if column not in frame.columns]
+    if missing:
+        raise RuntimeError(
+            f"snapshot is missing metadata feature columns: {', '.join(missing)}"
+        )
+    actual_sha = frame_sha256(frame, columns)
     if actual_sha != expected_sha:
         raise RuntimeError(
             f"snapshot SHA mismatch: expected {expected_sha}, got {actual_sha}"
@@ -159,10 +170,14 @@ def sentiment_coverage(frame: pd.DataFrame) -> float:
     )
 
 
-def feature_columns(*, include_sentiment: bool) -> tuple[str, ...]:
+def feature_columns(
+    *, include_sentiment: bool, include_text: bool = True
+) -> tuple[str, ...]:
     columns = (*MARKET_FEATURES, *SYMBOL_FEATURES)
     if include_sentiment:
         columns = (*columns, *SENTIMENT_FEATURES)
+        if include_text:
+            columns = (*columns, *TEXT_FEATURES)
     return columns
 
 

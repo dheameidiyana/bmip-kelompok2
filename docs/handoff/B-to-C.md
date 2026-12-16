@@ -5,7 +5,7 @@
 | Dari | B |
 | Untuk | C |
 | Tanggal | 2026-12-15 |
-| Status | Selesai (B1–B3); sudah di-merge ke `dev` via PR #14–#16 dengan deviasi review C |
+| Status | Accepted with deviations (C, 2026-12-16); B1–B3 sudah di-merge ke `dev` via PR #14–#16 |
 | Branch tujuan | `dev` |
 
 ## 1. Ringkasan pekerjaan B
@@ -131,3 +131,17 @@ parity `pass=true` dengan hash expected/actual sama, feature age 5.400 s.
 - B1: `git revert 74f80bd d308fcc`.
 - Semua perubahan tabel Iceberg bersifat aditif; data lama tetap dapat dibaca
   setelah revert kode.
+
+## 8. Acceptance C
+
+Status: **accepted with deviations**. Base: `dev@1112bde`.
+
+- Review C dilakukan retroaktif saat preflight C1; tidak ada rework B.
+- Code, contract, unit test, dan environment lokal sudah diverifikasi.
+- Deviasi data lokal: `gold.mart_ml` saat ini hanya 42 baris/1 simbol dan tabel
+  B1/B2 belum ada di Lakekeeper lokal, sehingga snapshot B
+  `mart_ml@5140919656823466503` (3.830 baris) tidak dapat direproduksi dari
+  environment ini. C1 training evidence diblokir sampai data B dipulihkan.
+- `clean clone partial` dan `demo N1 offline` tetap dicatat; keduanya bukan
+  blocker untuk review code C1.
+- `main` tidak diubah dan tetap `99a3117`.

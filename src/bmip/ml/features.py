@@ -10,8 +10,10 @@ from typing import Any
 from bmip.common.config import Settings
 from bmip.common.logging import get_logger
 from bmip.ml.dataset import (
+    CONTEXT_FEATURES,
     MARKET_FEATURES,
     SENTIMENT_FEATURES,
+    SENTIMENT_TOPIC_FEATURES,
     DatasetSnapshot,
     latest_feature_row,
     prepare_frame,
@@ -22,6 +24,14 @@ log = get_logger(__name__)
 ROOT = Path(__file__).resolve().parents[3]
 MARKET_VIEW = "market_features_1m"
 SENTIMENT_VIEW = "sentiment_1h"
+SENTIMENT_TOPIC_VIEW = "sentiment_topic_1h"
+CONTEXT_VIEW = "context_1h"
+FEATURE_NAMES = (
+    *MARKET_FEATURES,
+    *SENTIMENT_FEATURES,
+    *SENTIMENT_TOPIC_FEATURES,
+    *CONTEXT_FEATURES,
+)
 
 
 def configure_feast_env(settings: Settings) -> None:
@@ -52,11 +62,22 @@ def _feature_store(settings: Settings):
 
 
 def _online_features() -> list[str]:
-    return [
-        f"{MARKET_VIEW}:{name}" for name in MARKET_FEATURES
-    ] + [f"{MARKET_VIEW}:feature_ts_epoch"] + [
-        f"{SENTIMENT_VIEW}:{name}" for name in SENTIMENT_FEATURES
-    ]
+    return (
+        [f"{MARKET_VIEW}:{name}" for name in MARKET_FEATURES]
+        + [f"{MARKET_VIEW}:feature_ts_epoch"]
+        + [f"{SENTIMENT_VIEW}:{name}" for name in SENTIMENT_FEATURES]
+        + [f"{SENTIMENT_TOPIC_VIEW}:{name}" for name in SENTIMENT_TOPIC_FEATURES]
+        + [f"{CONTEXT_VIEW}:{name}" for name in CONTEXT_FEATURES]
+    )
+
+
+def _training_features() -> list[str]:
+    return (
+        [f"{MARKET_VIEW}:{name}" for name in MARKET_FEATURES]
+        + [f"{SENTIMENT_VIEW}:{name}" for name in SENTIMENT_FEATURES]
+        + [f"{SENTIMENT_TOPIC_VIEW}:{name}" for name in SENTIMENT_TOPIC_FEATURES]
+        + [f"{CONTEXT_VIEW}:{name}" for name in CONTEXT_FEATURES]
+    )
 
 
 def feast_training_frame(
@@ -72,8 +93,7 @@ def feast_training_frame(
     store = _feature_store(settings)
     actual = store.get_historical_features(
         entity_df=entity_df,
-        features=[f"{MARKET_VIEW}:{name}" for name in MARKET_FEATURES]
-        + [f"{SENTIMENT_VIEW}:{name}" for name in SENTIMENT_FEATURES],
+        features=_training_features(),
     ).to_df()
     actual = actual.rename(columns={"event_timestamp": "window_start"})
     actual["window_start"] = pd.to_datetime(actual["window_start"], utc=True)
@@ -83,7 +103,7 @@ def feast_training_frame(
         raise RuntimeError(
             f"Feast historical row mismatch: {len(actual)} != {len(expected)}"
         )
-    for feature in (*MARKET_FEATURES, *SENTIMENT_FEATURES):
+    for feature in FEATURE_NAMES:
         expected[feature] = actual[feature].to_numpy()
     return expected
 
@@ -103,12 +123,17 @@ def latest_features(
             entity_rows=[{"symbol": symbol}],
         ).to_dict()
         row: dict[str, Any] = {}
-        for name in (*MARKET_FEATURES, *SENTIMENT_FEATURES):
+        for name in FEATURE_NAMES:
             values = response.get(name) or []
             row[name] = values[0] if values else None
+        missing = [name for name in FEATURE_NAMES if row[name] is None]
         epochs = response.get("feature_ts_epoch") or []
-        if not epochs or epochs[0] is None:
-            return None
+        if missing or not epochs or epochs[0] is None:
+            log.warning(
+                "feast online lookup incomplete; falling back to gold",
+                extra={"ctx_missing_features": ",".join(missing)},
+            )
+            return latest_feature_row(settings, symbol, at=at)
         row["window_start"] = datetime.fromtimestamp(
             float(epochs[0]), tz=UTC
         )

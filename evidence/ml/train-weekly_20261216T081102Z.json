@@ -1,0 +1,418 @@
+{
+  "best": "e1_ridge",
+  "candidates": [
+    {
+      "gate": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "comparison": "persistence-baseline",
+        "directional_accuracy": 0.6633333333333333,
+        "mae": 0.0002400570932462746,
+        "mae_improvement": 0.10618836658986058,
+        "rmse": 0.0003611393458241965,
+        "rmse_change": -0.1451588556141582
+      },
+      "gate_pass": true,
+      "name": "e1_ridge",
+      "per_symbol": {
+        "BNBUSDT": {
+          "baseline_mae": 0.00023720670679175826,
+          "baseline_rmse": 0.00036971065642124465,
+          "directional_accuracy": 0.675,
+          "mae": 0.00020146339820125748,
+          "mae_improvement": 0.1506842242107409,
+          "rmse": 0.0003095679954914177,
+          "rmse_change": -0.16267494562369603
+        },
+        "BTCUSDT": {
+          "baseline_mae": 0.00030072653573431175,
+          "baseline_rmse": 0.00044793216331803505,
+          "directional_accuracy": 0.6833333333333333,
+          "mae": 0.0002541954343136273,
+          "mae_improvement": 0.15472895102876494,
+          "rmse": 0.0003811902177294094,
+          "rmse_change": -0.14900011888907017
+        },
+        "ETHUSDT": {
+          "baseline_mae": 0.00028282081941475245,
+          "baseline_rmse": 0.000453491216730056,
+          "directional_accuracy": 0.6666666666666666,
+          "mae": 0.0002555422073995668,
+          "mae_improvement": 0.09645192341792198,
+          "rmse": 0.00038346809548346384,
+          "rmse_change": -0.15440899109689687
+        },
+        "SOLUSDT": {
+          "baseline_mae": 0.0002843215877570193,
+          "baseline_rmse": 0.0004513659837551685,
+          "directional_accuracy": 0.65,
+          "mae": 0.0002630707321178187,
+          "mae_improvement": 0.07474232191387996,
+          "rmse": 0.0003909805714360277,
+          "rmse_change": -0.1337837021229656
+        },
+        "XRPUSDT": {
+          "baseline_mae": 0.0002378084898293545,
+          "baseline_rmse": 0.0003816583909938261,
+          "directional_accuracy": 0.6416666666666667,
+          "mae": 0.0002260136941991028,
+          "mae_improvement": 0.04959787448595868,
+          "rmse": 0.0003332509896344138,
+          "rmse_change": -0.12683436943011003
+        }
+      },
+      "test": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "directional_accuracy": 0.6633333333333333,
+        "mae": 0.0002400570932462746,
+        "mae_improvement": 0.10618836658986058,
+        "rmse": 0.0003611393458241965,
+        "rmse_change": -0.1451588556141582
+      },
+      "validation": {
+        "baseline_mae": 0.0005234734117914164,
+        "baseline_rmse": 0.0009473986587650121,
+        "directional_accuracy": 0.5983333333333334,
+        "mae": 0.00045426216849041745,
+        "mae_improvement": 0.1322153938327949,
+        "rmse": 0.0008472803281541727,
+        "rmse_change": -0.10567708713177751
+      }
+    },
+    {
+      "gate": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "comparison": "persistence-baseline",
+        "directional_accuracy": 0.635,
+        "mae": 0.0002541559460328528,
+        "mae_improvement": 0.053693693477025455,
+        "rmse": 0.00038394688131483705,
+        "rmse_change": -0.09117188364647077
+      },
+      "gate_pass": true,
+      "name": "e1_xgboost",
+      "per_symbol": {
+        "BNBUSDT": {
+          "baseline_mae": 0.00023720670679175826,
+          "baseline_rmse": 0.00036971065642124465,
+          "directional_accuracy": 0.6666666666666666,
+          "mae": 0.0002156939168452882,
+          "mae_improvement": 0.09069216565346086,
+          "rmse": 0.0003205685296924399,
+          "rmse_change": -0.1329205038461556
+        },
+        "BTCUSDT": {
+          "baseline_mae": 0.00030072653573431175,
+          "baseline_rmse": 0.00044793216331803505,
+          "directional_accuracy": 0.65,
+          "mae": 0.0002704782683646089,
+          "mae_improvement": 0.10058396508257197,
+          "rmse": 0.0003999106905915226,
+          "rmse_change": -0.10720702074795384
+        },
+        "ETHUSDT": {
+          "baseline_mae": 0.00028282081941475245,
+          "baseline_rmse": 0.000453491216730056,
+          "directional_accuracy": 0.6583333333333333,
+          "mae": 0.0002766364822856986,
+          "mae_improvement": 0.021866626162286202,
+          "rmse": 0.0004197632397047398,
+          "rmse_change": -0.07437404690771111
+        },
+        "SOLUSDT": {
+          "baseline_mae": 0.0002843215877570193,
+          "baseline_rmse": 0.0004513659837551685,
+          "directional_accuracy": 0.6,
+          "mae": 0.0002733460713621315,
+          "mae_improvement": 0.038602472930291454,
+          "rmse": 0.000403633951117942,
+          "rmse_change": -0.10575017691877615
+        },
+        "XRPUSDT": {
+          "baseline_mae": 0.0002378084898293545,
+          "baseline_rmse": 0.0003816583909938261,
+          "directional_accuracy": 0.6,
+          "mae": 0.00023462499130653697,
+          "mae_improvement": 0.013386816110316061,
+          "rmse": 0.00036777948797599717,
+          "rmse_change": -0.036364726533821896
+        }
+      },
+      "test": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "directional_accuracy": 0.635,
+        "mae": 0.0002541559460328528,
+        "mae_improvement": 0.053693693477025455,
+        "rmse": 0.00038394688131483705,
+        "rmse_change": -0.09117188364647077
+      },
+      "validation": {
+        "baseline_mae": 0.0005234734117914164,
+        "baseline_rmse": 0.0009473986587650121,
+        "directional_accuracy": 0.6033333333333334,
+        "mae": 0.0005015203560805043,
+        "mae_improvement": 0.04193728891747336,
+        "rmse": 0.0009721283930893411,
+        "rmse_change": 0.026102775315900942
+      }
+    },
+    {
+      "gate": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "comparison": "persistence-baseline",
+        "directional_accuracy": 0.63,
+        "mae": 0.000285730376559852,
+        "mae_improvement": -0.0638683120512993,
+        "rmse": 0.00040430624581908406,
+        "rmse_change": -0.04297989722067901
+      },
+      "gate_pass": false,
+      "name": "e2_ridge",
+      "per_symbol": {
+        "BNBUSDT": {
+          "baseline_mae": 0.00023720670679175826,
+          "baseline_rmse": 0.00036971065642124465,
+          "directional_accuracy": 0.625,
+          "mae": 0.00025282038016358774,
+          "mae_improvement": -0.06582306876144352,
+          "rmse": 0.0003601436265505792,
+          "rmse_change": -0.02587707361013923
+        },
+        "BTCUSDT": {
+          "baseline_mae": 0.00030072653573431175,
+          "baseline_rmse": 0.00044793216331803505,
+          "directional_accuracy": 0.6916666666666667,
+          "mae": 0.00029330139413144476,
+          "mae_improvement": 0.024690676480332345,
+          "rmse": 0.0004131661211057507,
+          "rmse_change": -0.07761452527712369
+        },
+        "ETHUSDT": {
+          "baseline_mae": 0.00028282081941475245,
+          "baseline_rmse": 0.000453491216730056,
+          "directional_accuracy": 0.625,
+          "mae": 0.0002974508201162391,
+          "mae_improvement": -0.051728867527365274,
+          "rmse": 0.00042517946996730685,
+          "rmse_change": -0.06243063970873311
+        },
+        "SOLUSDT": {
+          "baseline_mae": 0.0002843215877570193,
+          "baseline_rmse": 0.0004513659837551685,
+          "directional_accuracy": 0.5916666666666667,
+          "mae": 0.00030929570251190896,
+          "mae_improvement": -0.0878375608124153,
+          "rmse": 0.0004303013889453238,
+          "rmse_change": -0.04666854740491608
+        },
+        "XRPUSDT": {
+          "baseline_mae": 0.0002378084898293545,
+          "baseline_rmse": 0.0003816583909938261,
+          "directional_accuracy": 0.6166666666666667,
+          "mae": 0.0002757835858760795,
+          "mae_improvement": -0.15968772214135413,
+          "rmse": 0.0003885500735517603,
+          "rmse_change": 0.01805720172950599
+        }
+      },
+      "test": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "directional_accuracy": 0.63,
+        "mae": 0.000285730376559852,
+        "mae_improvement": -0.0638683120512993,
+        "rmse": 0.00040430624581908406,
+        "rmse_change": -0.04297989722067901
+      },
+      "validation": {
+        "baseline_mae": 0.0005234734117914164,
+        "baseline_rmse": 0.0009473986587650121,
+        "directional_accuracy": 0.5966666666666667,
+        "mae": 0.00045483639019396635,
+        "mae_improvement": 0.13111844852360754,
+        "rmse": 0.0008483905441678645,
+        "rmse_change": -0.10450522985351306
+      }
+    },
+    {
+      "gate": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "comparison": "persistence-baseline",
+        "directional_accuracy": 0.645,
+        "mae": 0.0002511435190510894,
+        "mae_improvement": 0.06490995142919707,
+        "rmse": 0.00038148168155773156,
+        "rmse_change": -0.09700717743506179
+      },
+      "gate_pass": true,
+      "name": "e2_xgboost",
+      "per_symbol": {
+        "BNBUSDT": {
+          "baseline_mae": 0.00023720670679175826,
+          "baseline_rmse": 0.00036971065642124465,
+          "directional_accuracy": 0.6666666666666666,
+          "mae": 0.0002177101702236087,
+          "mae_improvement": 0.08219218095407987,
+          "rmse": 0.0003234829088997363,
+          "rmse_change": -0.12503763880919067
+        },
+        "BTCUSDT": {
+          "baseline_mae": 0.00030072653573431175,
+          "baseline_rmse": 0.00044793216331803505,
+          "directional_accuracy": 0.6583333333333333,
+          "mae": 0.00026617122588295735,
+          "mae_improvement": 0.11490608824052559,
+          "rmse": 0.0003921730435865422,
+          "rmse_change": -0.12448116991300638
+        },
+        "ETHUSDT": {
+          "baseline_mae": 0.00028282081941475245,
+          "baseline_rmse": 0.000453491216730056,
+          "directional_accuracy": 0.6666666666666666,
+          "mae": 0.0002647671092916007,
+          "mae_improvement": 0.06383444528769389,
+          "rmse": 0.0004003998126525987,
+          "rmse_change": -0.11707261820918645
+        },
+        "SOLUSDT": {
+          "baseline_mae": 0.0002843215877570193,
+          "baseline_rmse": 0.0004513659837551685,
+          "directional_accuracy": 0.625,
+          "mae": 0.00027986223820852997,
+          "mae_improvement": 0.015684175034574886,
+          "rmse": 0.0004202330510514585,
+          "rmse_change": -0.06897492018494064
+        },
+        "XRPUSDT": {
+          "baseline_mae": 0.0002378084898293545,
+          "baseline_rmse": 0.0003816583909938261,
+          "directional_accuracy": 0.6083333333333333,
+          "mae": 0.0002272068516487501,
+          "mae_improvement": 0.04458057064410061,
+          "rmse": 0.00036370956983031356,
+          "rmse_change": -0.047028498749298854
+        }
+      },
+      "test": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "directional_accuracy": 0.645,
+        "mae": 0.0002511435190510894,
+        "mae_improvement": 0.06490995142919707,
+        "rmse": 0.00038148168155773156,
+        "rmse_change": -0.09700717743506179
+      },
+      "validation": {
+        "baseline_mae": 0.0005234734117914164,
+        "baseline_rmse": 0.0009473986587650121,
+        "directional_accuracy": 0.605,
+        "mae": 0.0005022598597225267,
+        "mae_improvement": 0.040524602761185635,
+        "rmse": 0.0009718583897267508,
+        "rmse_change": 0.02581778086283485
+      }
+    }
+  ],
+  "dataset_id": "mart_ml@5140919656823466503",
+  "feature_columns": [
+    "ret_5m",
+    "ret_15m",
+    "ret_60m",
+    "rv_5m",
+    "rv_15m",
+    "rv_60m",
+    "volume_z_60m",
+    "trade_count_60m",
+    "hl_range_1m",
+    "vwap_dev",
+    "symbol_BTCUSDT",
+    "symbol_ETHUSDT",
+    "symbol_BNBUSDT",
+    "symbol_SOLUSDT",
+    "symbol_XRPUSDT"
+  ],
+  "feature_count": 15,
+  "feature_importance": [
+    {
+      "feature": "rv_60m",
+      "importance": 0.0002829621540308253,
+      "share": 0.316960713898563
+    },
+    {
+      "feature": "rv_15m",
+      "importance": 0.0001648979931006842,
+      "share": 0.18471086987816546
+    },
+    {
+      "feature": "hl_range_1m",
+      "importance": 0.00012717619014377242,
+      "share": 0.14245670470291313
+    },
+    {
+      "feature": "vwap_dev",
+      "importance": 7.457536700100128e-05,
+      "share": 0.08353577051618602
+    },
+    {
+      "feature": "rv_5m",
+      "importance": 5.42185477195706e-05,
+      "share": 0.060733032127915906
+    },
+    {
+      "feature": "trade_count_60m",
+      "importance": 4.0827241617546304e-05,
+      "share": 0.04573272950204102
+    },
+    {
+      "feature": "symbol_BTCUSDT",
+      "importance": 2.7012570108016414e-05,
+      "share": 0.030258193131860126
+    },
+    {
+      "feature": "ret_60m",
+      "importance": 2.216102425612095e-05,
+      "share": 0.024823722780178824
+    },
+    {
+      "feature": "volume_z_60m",
+      "importance": 2.2030586220477723e-05,
+      "share": 0.02467761231166543
+    },
+    {
+      "feature": "ret_5m",
+      "importance": 2.1755861151953783e-05,
+      "share": 0.024369878388224582
+    }
+  ],
+  "gate_comparison": "persistence-baseline",
+  "gate_pass": true,
+  "registry": {
+    "archived_version": null,
+    "champion": true,
+    "champion_after": "1",
+    "champion_before": null,
+    "decision": "promoted",
+    "gate_pass": true,
+    "run_id": "a41cbc87df514e0ab789ad99320a8314",
+    "version": "1"
+  },
+  "run_id": "train-20261216T081102Z",
+  "schedule": {
+    "cron": "0 2 * * 0",
+    "deployment": "train-volatility/train-volatility",
+    "manual_trigger": "prefect deployment run 'train-volatility/train-volatility'",
+    "timezone": "UTC"
+  },
+  "selection_note": "E1 won on validation MAE.",
+  "sentiment_coverage": 0.07180156657963446,
+  "sha256": "7784d9e682b16a3c531ce7c80f85e13bf7638cfbe71e1ef4b116eee91a4d9bc5",
+  "snapshot_id": "5140919656823466503",
+  "stale_after_seconds": 691200,
+  "timestamp": "20261216T081102Z",
+  "trigger": "manual"
+}

@@ -38,7 +38,7 @@ def infer_volatility_task() -> dict[str, Any]:
 def train_volatility_task() -> dict[str, Any]:
     load_dotenv(ROOT / ".env")
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "w2a_train.py")],
+        [sys.executable, str(ROOT / "scripts" / "w2a_train.py"), "--infer"],
         cwd=ROOT,
         text=True,
         capture_output=True,

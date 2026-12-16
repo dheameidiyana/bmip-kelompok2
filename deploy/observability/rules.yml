@@ -69,6 +69,23 @@ groups:
           runbook: docs/runbooks/alert-job-failure.md
           runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/alert-job-failure.md
 
+      - alert: BmipTrainingStale
+        expr: time() - max(bmip_last_success_timestamp_seconds{job="train"}) > 691200
+        for: 30m
+        labels:
+          severity: critical
+          owner: vio
+          channel: telegram
+          alert_class: job-failure
+          run_id: "{{ $labels.run_id }}"
+        annotations:
+          summary: "Training mingguan belum sukses lebih dari 8 hari"
+          description: "Tidak ada sampel sukses train-volatility dalam 8 hari terakhir."
+          impact: "Champion tidak mengikuti data terbaru; prediksi bisa memakai model dan fitur yang makin usang."
+          first_step: "Cek deployment train-volatility, worker Prefect, dan run terakhir di MLflow."
+          runbook: docs/runbooks/retraining.md
+          runbook_url: https://github.com/dheameidiyana/bmip-kelompok2/blob/dev/docs/runbooks/retraining.md
+
   - name: stream-lag-freshness
     rules:
       - alert: BmipConsumerLagHigh
