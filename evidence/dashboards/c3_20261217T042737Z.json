@@ -1,0 +1,55 @@
+{
+  "id": "C3-DASHBOARD",
+  "timestamp": "20261217T042737Z",
+  "generated_at": "2026-12-17T04:29:15.467917Z",
+  "api": "http://127.0.0.1:8000",
+  "dashboard": "http://127.0.0.1:8501",
+  "result": "pass",
+  "api_checks": [
+    {
+      "path": "/v1/sentiment/topics",
+      "params": {
+        "symbol": "BTCUSDT"
+      },
+      "status": 200,
+      "count": 20,
+      "source": "lake",
+      "stale": false,
+      "freshness": "stale"
+    },
+    {
+      "path": "/v1/context/latest",
+      "params": {
+        "symbol": "BTCUSDT"
+      },
+      "status": 200,
+      "count": 2,
+      "source": "lake",
+      "stale": false,
+      "freshness": "stale"
+    },
+    {
+      "path": "/v1/context/causes",
+      "params": {
+        "symbol": "BTCUSDT",
+        "limit": 500
+      },
+      "status": 200,
+      "count": 5,
+      "source": "lake",
+      "stale": false,
+      "freshness": "stale"
+    }
+  ],
+  "screenshots": {
+    "ringkasan": "evidence\\dashboards\\c3_ringkasan_20261217T042737Z.png",
+    "sentimen": "evidence\\dashboards\\c3_sentimen_20261217T042737Z.png",
+    "konteks": "evidence\\dashboards\\c3_konteks_20261217T042737Z.png"
+  },
+  "capture_errors": [],
+  "acceptance": {
+    "dashboard_loaded": true,
+    "api_all_200_nonempty": true,
+    "screenshots_present": true
+  }
+}

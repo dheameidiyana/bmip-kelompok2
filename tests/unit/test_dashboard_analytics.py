@@ -118,3 +118,112 @@ def test_context_keyword_ranking_counts_and_limits():
     assert list(ranking["keyword"]) == ["quantum", "fear"]
     assert list(ranking["count"]) == [2, 1]
     assert analytics.context_keyword_ranking([], top=5).empty
+
+
+def test_panel_state_flags_lake_freshness_stale():
+    state = analytics.panel_state(
+        {
+            "meta": {
+                "source": "lake",
+                "stale": False,
+                "freshness": {"status": "stale"},
+            }
+        }
+    )
+    assert state["source"] == "lake"
+    assert state["stale"] is False
+    assert state["freshness"] == "stale"
+    assert state["level"] == "warning"
+    assert "freshness stale" in state["message"]
+
+
+def test_panel_state_flags_serving_fallback():
+    state = analytics.panel_state(
+        {
+            "meta": {
+                "source": "serving",
+                "stale": True,
+                "freshness": {"status": "ok"},
+            }
+        }
+    )
+    assert state["level"] == "warning"
+    assert "serving fallback" in state["message"]
+
+
+def test_latest_topic_table_picks_latest_row_per_topic():
+    payloads = {
+        "BTCUSDT": {
+            "data": [
+                {
+                    "window_start": "2026-11-13T13:00:00Z",
+                    "post_count": 1,
+                    "unique_authors": 1,
+                    "mean_sentiment": 0.1,
+                    "positive_share": 1.0,
+                    "negative_share": 0.0,
+                    "sentiment_model_version": "vader",
+                },
+                {
+                    "window_start": "2026-11-13T14:00:00Z",
+                    "post_count": 2,
+                    "unique_authors": 2,
+                    "mean_sentiment": -0.4,
+                    "positive_share": 0.0,
+                    "negative_share": 1.0,
+                    "sentiment_model_version": "vader",
+                },
+            ],
+            "meta": {
+                "source": "lake",
+                "stale": False,
+                "freshness": {"status": "stale"},
+            },
+        },
+        "MARKET": {
+            "data": [
+                {
+                    "window_start": "2026-11-13T14:00:00Z",
+                    "post_count": 5,
+                    "unique_authors": 4,
+                    "mean_sentiment": 0.2,
+                    "positive_share": 0.6,
+                    "negative_share": 0.2,
+                    "sentiment_model_version": "vader",
+                }
+            ],
+            "meta": {
+                "source": "serving",
+                "stale": True,
+                "freshness": {"status": "ok"},
+            },
+        },
+    }
+    table = analytics.latest_topic_table(payloads)
+    assert list(table["topic"]) == ["BTCUSDT", "MARKET"]
+    btc = table.set_index("topic").loc["BTCUSDT"]
+    assert btc["window_start"] == "2026-11-13T14:00:00Z"
+    assert btc["post_count"] == 2
+    assert btc["mean_sentiment"] == -0.4
+    assert btc["source"] == "lake"
+    assert btc["freshness"] == "stale"
+    market = table.set_index("topic").loc["MARKET"]
+    assert market["source"] == "serving"
+    assert market["freshness"] == "ok"
+
+
+def test_latest_topic_table_has_explicit_empty_state():
+    table = analytics.latest_topic_table({"BTCUSDT": {"data": []}})
+    assert table.empty
+    assert list(table.columns) == [
+        "topic",
+        "window_start",
+        "post_count",
+        "unique_authors",
+        "mean_sentiment",
+        "positive_share",
+        "negative_share",
+        "sentiment_model_version",
+        "source",
+        "freshness",
+    ]

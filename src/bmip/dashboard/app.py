@@ -112,6 +112,13 @@ def fetch_sentiment_topics(
 
 
 @st.cache_data(ttl=30, show_spinner=False)
+def fetch_sentiment_topic_latest(
+    target: str, topic: str, start: str | None, end: str | None
+) -> dict[str, Any]:
+    return ApiClient(target).sentiment_topics(topic, start=start, end=end, limit=1)
+
+
+@st.cache_data(ttl=30, show_spinner=False)
 def fetch_context_latest(
     target: str, symbol: str, start: str | None, end: str | None
 ) -> dict[str, Any]:
@@ -496,31 +503,44 @@ def main() -> None:
         except ApiError as exc:
             st.error(f"Sentimen topik tidak bisa dimuat: {exc}")
             topic_payload = {"data": []}
+        topic_state = an.panel_state(topic_payload)
+        if topic_state["level"] == "warning":
+            st.warning(topic_state["message"])
+        else:
+            st.caption(topic_state["message"])
         topic_frame = an.utc_frame(topic_payload.get("data") or [])
         if topic_frame.empty:
             st.info(f"Belum ada sentimen untuk topik {topic} pada rentang ini.")
         else:
             st.altair_chart(
-                theme.value_bars(
+                theme.value_line(
                     topic_frame,
                     "mean_sentiment",
                     color=theme.NAVY,
                     domain=(-1.0, 1.0),
                 )
             )
-            topic_summary = (
-                topic_frame[["post_count", "mean_sentiment"]]
-                .agg(["count", "mean", "min", "max"])
-                .reset_index()
-                .rename(columns={"index": "metrik"})
-            )
-            st.dataframe(topic_summary, width="stretch", hide_index=True)
             latest_topic = topic_frame.iloc[-1]
             st.caption(
                 f"post terakhir {int(latest_topic['post_count'])} · "
                 f"mean {fmt(latest_topic['mean_sentiment'], 3)} · "
-                f"versi {latest_topic.get('sentiment_model_version', '—')}"
+                f"versi {latest_topic.get('sentiment_model_version') or '-'}"
             )
+
+        st.markdown("**Ringkasan per simbol**")
+        try:
+            latest_payloads = {
+                name: fetch_sentiment_topic_latest(target, name, start, end)
+                for name in [*SYMBOLS, "MARKET"]
+            }
+            topic_table = an.latest_topic_table(latest_payloads)
+        except ApiError as exc:
+            st.caption(f"Ringkasan per simbol belum bisa dimuat: {exc}")
+            topic_table = an.latest_topic_table({})
+        if topic_table.empty:
+            st.info("Belum ada sentimen topik terbaru untuk simbol mana pun.")
+        else:
+            st.dataframe(topic_table, width="stretch", hide_index=True)
 
     with tabs[5]:
         st.subheader("Konteks Penyebab Pergerakan")
@@ -533,6 +553,11 @@ def main() -> None:
         except ApiError as exc:
             st.error(f"Konteks pergerakan tidak bisa dimuat: {exc}")
             causes_payload = {"data": []}
+        cause_state = an.panel_state(causes_payload)
+        if cause_state["level"] == "warning":
+            st.warning(cause_state["message"])
+        else:
+            st.caption(cause_state["message"])
         cause_rows = causes_payload.get("data") or []
         cause_summary = an.context_cause_summary(cause_rows)
         if cause_summary.empty:
@@ -546,6 +571,11 @@ def main() -> None:
         except ApiError as exc:
             st.error(f"Konteks terbaru tidak bisa dimuat: {exc}")
             latest_context = {"data": []}
+        latest_state = an.panel_state(latest_context)
+        if latest_state["level"] == "warning":
+            st.warning(latest_state["message"])
+        else:
+            st.caption(latest_state["message"])
         latest_rows = latest_context.get("data") or []
         if latest_rows:
             st.markdown(f"**Konteks terbaru · {symbol}**")
@@ -569,6 +599,7 @@ def main() -> None:
                 st.dataframe(keyword_ranking, width="stretch", hide_index=True)
         else:
             st.info(f"Belum ada konteks terbaru untuk {symbol} pada rentang ini.")
+
 
     with tabs[6]:
         st.subheader("Kualitas data")

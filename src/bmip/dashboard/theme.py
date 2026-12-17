@@ -166,6 +166,32 @@ def value_bars(
     return (bars + baseline).properties(height=height, width="container", background=WHITE)
 
 
+def value_line(
+    frame: pd.DataFrame,
+    column: str,
+    *,
+    color: str = NAVY,
+    height: int = 260,
+    domain: tuple[float, float] | None = None,
+) -> alt.Chart:
+    if frame.empty:
+        return alt.Chart(pd.DataFrame({"x": [], "y": []})).mark_line()
+    scale = alt.Scale(domain=list(domain)) if domain else alt.Scale()
+    return (
+        alt.Chart(frame)
+        .mark_line(color=color, strokeWidth=2)
+        .encode(
+            x=alt.X("window_start:T", axis=_axis()),
+            y=alt.Y(f"{column}:Q", axis=_axis(), scale=scale),
+            tooltip=[
+                alt.Tooltip("window_start:T", title="window_start"),
+                alt.Tooltip(f"{column}:Q", format=".4f"),
+            ],
+        )
+        .properties(height=height, width="container", background=WHITE)
+    )
+
+
 def multi_line(
     frame: pd.DataFrame,
     column: str,
