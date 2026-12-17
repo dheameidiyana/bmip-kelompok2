@@ -184,3 +184,72 @@ def context_keyword_ranking(rows: list[dict], top: int = 10) -> pd.DataFrame:
         return pd.DataFrame(columns=["keyword", "count"])
     ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:top]
     return pd.DataFrame(ranked, columns=["keyword", "count"])
+
+
+def panel_state(payload: dict | None) -> dict[str, str | bool]:
+    """Summarise a Query API payload for a dashboard freshness notice."""
+    meta = (payload or {}).get("meta") or {}
+    source = str(meta.get("source") or "unknown")
+    stale = bool(meta.get("stale"))
+    freshness = meta.get("freshness") or {}
+    freshness_status = str(freshness.get("status") or "unknown")
+    fallback = source == "serving" or stale
+    if fallback:
+        level = "warning"
+        message = (
+            f"Sumber data: serving fallback; freshness {freshness_status}. "
+            "Angka ini bisa tertinggal dari lakehouse."
+        )
+    elif freshness_status in {"stale", "warn", "unknown"}:
+        level = "warning"
+        message = f"Sumber data: {source}; freshness {freshness_status}."
+    else:
+        level = "caption"
+        message = f"Sumber data: {source}; freshness {freshness_status}."
+    return {
+        "source": source,
+        "stale": stale,
+        "freshness": freshness_status,
+        "level": level,
+        "message": message,
+    }
+
+
+def latest_topic_table(payloads: dict[str, dict]) -> pd.DataFrame:
+    """Build one latest-row-per-topic table for the sentiment tab."""
+    columns = [
+        "topic",
+        "window_start",
+        "post_count",
+        "unique_authors",
+        "mean_sentiment",
+        "positive_share",
+        "negative_share",
+        "sentiment_model_version",
+        "source",
+        "freshness",
+    ]
+    rows: list[dict] = []
+    for topic, payload in (payloads or {}).items():
+        data = (payload or {}).get("data") or []
+        if not data:
+            continue
+        latest = max(data, key=lambda row: str(row.get("window_start") or ""))
+        state = panel_state(payload)
+        rows.append(
+            {
+                "topic": topic,
+                "window_start": latest.get("window_start"),
+                "post_count": latest.get("post_count"),
+                "unique_authors": latest.get("unique_authors"),
+                "mean_sentiment": latest.get("mean_sentiment"),
+                "positive_share": latest.get("positive_share"),
+                "negative_share": latest.get("negative_share"),
+                "sentiment_model_version": latest.get("sentiment_model_version"),
+                "source": state["source"],
+                "freshness": state["freshness"],
+            }
+        )
+    if not rows:
+        return pd.DataFrame(columns=columns)
+    return pd.DataFrame(rows, columns=columns)
