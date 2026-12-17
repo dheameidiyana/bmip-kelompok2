@@ -22,7 +22,9 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | api | `api/sentiment-topic_20261215T113413Z.json` | B1: `/v1/sentiment/topics` BTCUSDT 3 baris, MARKET 1 baris, source `lake`, `stale=false` | `LAKE_READER=pyiceberg BMIP_AS_OF=2026-12-12T00:30:00Z make api-dev` lalu `GET /v1/sentiment/topics?symbol=BTCUSDT&from=2026-11-11T00:00:00Z&to=2026-12-11T23:59:59Z&limit=3` dan `symbol=MARKET` dengan header `X-API-Key` |
 | api | `api/context_20261215T120612Z.json` | B2: `/v1/context/latest` BTCUSDT + MARKET `200`, `/v1/context/causes` 48 baris; classifier `rules-v1` 91,15% non-`other` | `LAKE_READER=pyiceberg BMIP_AS_OF=2026-12-12T00:30:00Z make api-dev` lalu `GET /v1/context/latest?symbol=BTCUSDT`, `GET /v1/context/latest?symbol=MARKET`, dan `GET /v1/context/causes?symbol=BTCUSDT&from=2026-11-11T00:00:00Z&to=2026-12-11T23:59:59Z&limit=500` dengan header `X-API-Key` |
 | api | `api/dod_closeout_20261215T144320Z.json` | D1: katalog 16 dataset (5 baru B), freshness `sentiment_topic` + `context` `ok` SLO 5.400 s, lineage/schema tabel baru, `/v1/sentiment/topics` + `/v1/context/latest` `200` | server API in-process (`LAKE_READER=pyiceberg`, `BMIP_AS_OF=2026-12-12T00:30:00Z`) lalu `GET /v1/freshness`, `/v1/dataset?limit=100`, `/v1/lineage/gold.mart_sentiment_topic`, `/v1/lineage/silver.social_context`, `/v1/dataset/gold.mart_context_price_link/schema`, `/v1/sentiment/topics?symbol=BTCUSDT`, `/v1/context/latest?symbol=BTCUSDT` |
+| api | `api/c2_20261216T134517Z.json` | C2: `/v1/sentiment/topics` BTCUSDT 20, `/v1/context/latest` 2, `/v1/context/causes` 5; semua `200`, source `lake`, `stale=false`, header `X-Data-Source`/`X-Data-Stale` ada | host API `LAKE_READER=pyiceberg .venv/Scripts/python.exe -m uvicorn bmip.api.main:create_app --factory --host 127.0.0.1 --port 8010`, lalu `GET /v1/sentiment/topics?symbol=BTCUSDT`, `/v1/context/latest?symbol=BTCUSDT`, `/v1/context/causes?symbol=BTCUSDT` dengan header `X-API-Key` |
 | serving | `serving/counts_20261212T063815Z.json` | market 3.840, sentiment 754, latest 5, predictions 3 | `python scripts/serve_load.py --counts` |
+| serving | `serving/c2_20261216T134517Z.json` | C2: loader idempoten dua run, `logical_hash` sama `5571d51e…`, sentiment_topic 26, context 29, context_price_link 5; catatan deviasi rebuild/publish manual B1/B2 | `python scripts/serve_load.py --skip-registry --skip-quality` dua kali setelah gold B1/B2 ter-publish |
 | catalog | `catalog/migration_20261212T063609Z.json` | migrasi `status`/`search_vector` PASS | `python scripts/c3c_migrate.py` |
 | api | _(belum ada)_ | — | `make e2e-smoke` |
 | backfill | `backfill/binance_klines_20261212T054112Z.json` | 230.400 bar, 5 simbol, 32 hari, 0 failure | `python scripts/backfill_binance.py --start 2026-11-10 --end 2026-12-11` |
@@ -37,6 +39,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | observability | _(belum ada)_ | — | `make metrics-check` |
 | security | _(belum ada)_ | — | `python scripts/w2c_scan.py` |
 | tests | `tests/b1_offline_20261213T022839Z.json` | B1 offline: 232 test PASS (matcher, silver, dbt offline, API) | `pytest -q` |
+| tests | `tests/c2_20261217T010427Z.json` | C2: full offline 277 test PASS, 0 failure/error/skip; `ruff` PASS | `.venv/Scripts/python.exe -m pytest -q` |
 
 ## Aturan pembaruan
 

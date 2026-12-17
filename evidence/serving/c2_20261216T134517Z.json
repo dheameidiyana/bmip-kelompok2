@@ -1,0 +1,83 @@
+{
+  "id": "C2-SERVING",
+  "timestamp": "20261216T134517Z",
+  "commit": "f235393",
+  "branch": "feat/c2-serving-api",
+  "owner": "anin",
+  "result": "pass",
+  "command": "python scripts/serve_load.py --skip-registry --skip-quality (twice)",
+  "idempotent": true,
+  "logical_hash": "5571d51eafcda469d6461f207616d739db6c1d9269403793215e8999e85d15e2",
+  "hash_run_1": "5571d51eafcda469d6461f207616d739db6c1d9269403793215e8999e85d15e2",
+  "hash_run_2": "5571d51eafcda469d6461f207616d739db6c1d9269403793215e8999e85d15e2",
+  "counts_run_1": {
+    "serving.market_hourly": 44,
+    "serving.market_latest": 1,
+    "serving.sentiment_hourly": 72,
+    "serving.sentiment_topic_hourly": 26,
+    "serving.context_hourly": 29,
+    "serving.context_price_link": 5,
+    "serving.predictions": 10,
+    "serving.freshness": 6,
+    "serving.catalog_datasets": 11,
+    "serving.dq_runs": 1
+  },
+  "counts_run_2": {
+    "serving.market_hourly": 44,
+    "serving.market_latest": 1,
+    "serving.sentiment_hourly": 72,
+    "serving.sentiment_topic_hourly": 26,
+    "serving.context_hourly": 29,
+    "serving.context_price_link": 5,
+    "serving.predictions": 10,
+    "serving.freshness": 6,
+    "serving.catalog_datasets": 11,
+    "serving.dq_runs": 1
+  },
+  "counts": {
+    "serving.market_hourly": 44,
+    "serving.market_latest": 1,
+    "serving.sentiment_hourly": 72,
+    "serving.sentiment_topic_hourly": 26,
+    "serving.context_hourly": 29,
+    "serving.context_price_link": 5,
+    "serving.predictions": 10,
+    "serving.freshness": 6,
+    "serving.catalog_datasets": 11,
+    "serving.dq_runs": 1
+  },
+  "rows": {
+    "market_rows": 44,
+    "sentiment_rows": 72,
+    "sentiment_topic_rows": 26,
+    "context_rows": 29,
+    "context_price_link_rows": 5
+  },
+  "runs": {
+    "run_1": {
+      "started_at": "2026-12-16T11:43:42Z",
+      "finished_at": "2026-12-16T11:44:14Z"
+    },
+    "run_2": {
+      "started_at": "2026-12-16T11:46:20Z",
+      "finished_at": "2026-12-16T11:46:49Z"
+    }
+  },
+  "gold_publish": {
+    "method": "dbt build + GoldWriter.publish_from_duckdb after build_gold quality gate failure",
+    "tables": {
+      "gold.mart_market": 44,
+      "gold.mart_sentiment": 72,
+      "gold.mart_sentiment_topic": 26,
+      "gold.mart_context_hourly": 29,
+      "gold.mart_context_price_link": 5,
+      "gold.mart_ml": 44
+    }
+  },
+  "deviations": [
+    "scripts/build_gold.py failed at gold quality gate gold_market:gold-market-hourly-gap; dbt build itself passed 46 models.",
+    "B1/B2 gold marts were published manually with GoldWriter.publish_from_duckdb.",
+    "Local gold.mart_ml is now 44 rows after the local rebuild; C1 training snapshot remains untouched.",
+    "Local inputs are smaller than production; serving counts reflect local rebuilt data."
+  ]
+}

@@ -65,6 +65,60 @@ CREATE TABLE IF NOT EXISTS serving.sentiment_hourly (
 CREATE INDEX IF NOT EXISTS sentiment_hourly_window_idx
     ON serving.sentiment_hourly (window_start DESC);
 
+CREATE TABLE IF NOT EXISTS serving.sentiment_topic_hourly (
+    topic                    text             NOT NULL,
+    window_start             timestamptz      NOT NULL,
+    post_count               integer          NOT NULL,
+    unique_authors           integer          NOT NULL,
+    mean_sentiment           double precision,
+    positive_share           double precision,
+    negative_share           double precision,
+    neutral_share            double precision,
+    engagement_per_post      double precision,
+    top_hashtags             text[],
+    sentiment_model_version  text             NOT NULL,
+    event_date               date             NOT NULL,
+    updated_at               timestamptz      NOT NULL,
+    loaded_at                timestamptz      NOT NULL DEFAULT now(),
+    PRIMARY KEY (topic, window_start)
+);
+
+CREATE INDEX IF NOT EXISTS sentiment_topic_hourly_window_idx
+    ON serving.sentiment_topic_hourly (topic, window_start DESC);
+
+CREATE TABLE IF NOT EXISTS serving.context_hourly (
+    topic        text             NOT NULL,
+    window_start timestamptz      NOT NULL,
+    category     text             NOT NULL,
+    direction    text             NOT NULL,
+    post_count   integer          NOT NULL,
+    share        double precision,
+    top_keywords text[],
+    event_date   date             NOT NULL,
+    updated_at   timestamptz      NOT NULL,
+    loaded_at    timestamptz      NOT NULL DEFAULT now(),
+    PRIMARY KEY (topic, window_start, category, direction)
+);
+
+CREATE INDEX IF NOT EXISTS context_hourly_window_idx
+    ON serving.context_hourly (topic, window_start DESC);
+
+CREATE TABLE IF NOT EXISTS serving.context_price_link (
+    symbol              text             NOT NULL,
+    window_start        timestamptz      NOT NULL,
+    next_1h_return      double precision,
+    price_move          text             NOT NULL,
+    dominant_cause_up   text,
+    dominant_cause_down text,
+    event_date          date             NOT NULL,
+    updated_at          timestamptz      NOT NULL,
+    loaded_at           timestamptz      NOT NULL DEFAULT now(),
+    PRIMARY KEY (symbol, window_start)
+);
+
+CREATE INDEX IF NOT EXISTS context_price_link_window_idx
+    ON serving.context_price_link (window_start DESC, symbol);
+
 CREATE OR REPLACE VIEW serving.volatility AS
 SELECT
     symbol,

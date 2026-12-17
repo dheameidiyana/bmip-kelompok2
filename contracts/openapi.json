@@ -1967,7 +1967,29 @@
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "headers": {
+              "X-Data-Source": {
+                "description": "lake or serving",
+                "schema": {
+                  "enum": [
+                    "lake",
+                    "serving"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Data-Stale": {
+                "description": "true when served from the PostgreSQL fallback",
+                "schema": {
+                  "enum": [
+                    "true",
+                    "false"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
           },
           "422": {
             "content": {
@@ -2046,7 +2068,29 @@
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "headers": {
+              "X-Data-Source": {
+                "description": "lake or serving",
+                "schema": {
+                  "enum": [
+                    "lake",
+                    "serving"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Data-Stale": {
+                "description": "true when served from the PostgreSQL fallback",
+                "schema": {
+                  "enum": [
+                    "true",
+                    "false"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
           },
           "422": {
             "content": {
@@ -3486,7 +3530,29 @@
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "Successful Response",
+            "headers": {
+              "X-Data-Source": {
+                "description": "lake or serving",
+                "schema": {
+                  "enum": [
+                    "lake",
+                    "serving"
+                  ],
+                  "type": "string"
+                }
+              },
+              "X-Data-Stale": {
+                "description": "true when served from the PostgreSQL fallback",
+                "schema": {
+                  "enum": [
+                    "true",
+                    "false"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
           },
           "422": {
             "content": {

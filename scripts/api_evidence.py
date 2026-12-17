@@ -250,7 +250,9 @@ def step_routes(ctx: dict[str, Any]) -> dict[str, Any]:
         }
     ]
     (ROOT / "contracts" / "openapi.json").write_text(
-        json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(spec, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
     )
 
     lines = [

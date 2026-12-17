@@ -29,8 +29,11 @@ from bmip.serving.registry import (
     postgres_columns,
 )
 from bmip.serving.repository import (
+    CONTEXT_HOURLY_COLUMNS,
+    CONTEXT_PRICE_LINK_COLUMNS,
     MARKET_COLUMNS,
     SENTIMENT_COLUMNS,
+    SENTIMENT_TOPIC_COLUMNS,
     ServingRepository,
     connect,
     ensure_schema,
@@ -44,6 +47,7 @@ MART_MARKET = "gold.mart_market"
 MART_SENTIMENT = "gold.mart_sentiment"
 MART_SENTIMENT_TOPIC = "gold.mart_sentiment_topic"
 MART_CONTEXT_HOURLY = "gold.mart_context_hourly"
+MART_CONTEXT_PRICE_LINK = "gold.mart_context_price_link"
 
 FRESHNESS_MARKET = "market"
 FRESHNESS_SENTIMENT = "sentiment"
@@ -66,6 +70,9 @@ class LoadResult:
     logical_hash: str = ""
     market_rows: int = 0
     sentiment_rows: int = 0
+    sentiment_topic_rows: int = 0
+    context_rows: int = 0
+    context_price_link_rows: int = 0
     quality_run: str | None = None
     registry_rows: int = 0
     started_at: str = ""
@@ -78,6 +85,9 @@ class LoadResult:
             "logical_hash": self.logical_hash,
             "market_rows": self.market_rows,
             "sentiment_rows": self.sentiment_rows,
+            "sentiment_topic_rows": self.sentiment_topic_rows,
+            "context_rows": self.context_rows,
+            "context_price_link_rows": self.context_price_link_rows,
             "quality_run": self.quality_run,
             "registry_rows": self.registry_rows,
             "started_at": self.started_at,
@@ -173,7 +183,7 @@ def _sentiment_rows(
     return rows
 
 
-def _window_rows(
+def _sentiment_topic_rows(
     raw: list[dict[str, Any]], *, start: datetime | None, end: datetime | None
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
@@ -185,7 +195,90 @@ def _window_rows(
             continue
         if end is not None and window_start >= end:
             continue
-        rows.append({"window_start": window_start})
+        rows.append(
+            {
+                "topic": str(row.get("topic") or "").strip().upper(),
+                "window_start": window_start,
+                "post_count": int(row.get("post_count") or 0),
+                "unique_authors": int(row.get("unique_authors") or 0),
+                "mean_sentiment": _float(row.get("mean_sentiment")),
+                "positive_share": _float(row.get("positive_share")),
+                "negative_share": _float(row.get("negative_share")),
+                "neutral_share": _float(row.get("neutral_share")),
+                "engagement_per_post": _float(row.get("engagement_per_post")),
+                "top_hashtags": _string_list(row.get("top_hashtags")),
+                "sentiment_model_version": str(
+                    row.get("sentiment_model_version") or "unknown"
+                ),
+                "event_date": _date(row.get("event_date"), window_start),
+                "updated_at": _ts(row.get("updated_at")) or datetime.now(UTC),
+            }
+        )
+    rows.sort(key=lambda item: (item["topic"], item["window_start"]))
+    return rows
+
+
+def _context_hourly_rows(
+    raw: list[dict[str, Any]], *, start: datetime | None, end: datetime | None
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for row in raw:
+        window_start = _ts(row.get("window_start"))
+        if window_start is None:
+            continue
+        if start is not None and window_start < start:
+            continue
+        if end is not None and window_start >= end:
+            continue
+        rows.append(
+            {
+                "topic": str(row.get("topic") or "").strip().upper(),
+                "window_start": window_start,
+                "category": str(row.get("category") or ""),
+                "direction": str(row.get("direction") or ""),
+                "post_count": int(row.get("post_count") or 0),
+                "share": _float(row.get("share")),
+                "top_keywords": _string_list(row.get("top_keywords")),
+                "event_date": _date(row.get("event_date"), window_start),
+                "updated_at": _ts(row.get("updated_at")) or datetime.now(UTC),
+            }
+        )
+    rows.sort(
+        key=lambda item: (
+            item["topic"],
+            item["window_start"],
+            item["category"],
+            item["direction"],
+        )
+    )
+    return rows
+
+
+def _context_price_link_rows(
+    raw: list[dict[str, Any]], *, start: datetime | None, end: datetime | None
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    for row in raw:
+        window_start = _ts(row.get("window_start"))
+        if window_start is None:
+            continue
+        if start is not None and window_start < start:
+            continue
+        if end is not None and window_start >= end:
+            continue
+        rows.append(
+            {
+                "symbol": str(row.get("symbol") or "").strip().upper(),
+                "window_start": window_start,
+                "next_1h_return": _float(row.get("next_1h_return")),
+                "price_move": str(row.get("price_move") or "flat"),
+                "dominant_cause_up": _optional_str(row.get("dominant_cause_up")),
+                "dominant_cause_down": _optional_str(row.get("dominant_cause_down")),
+                "event_date": _date(row.get("event_date"), window_start),
+                "updated_at": _ts(row.get("updated_at")) or datetime.now(UTC),
+            }
+        )
+    rows.sort(key=lambda item: (item["symbol"], item["window_start"]))
     return rows
 
 
@@ -301,11 +394,14 @@ def load_serving(
             ).counts()
         return result
 
-    sentiment_topic = _window_rows(
+    sentiment_topic = _sentiment_topic_rows(
         _arrow_rows(settings, MART_SENTIMENT_TOPIC), start=start, end=end
     )
-    context = _window_rows(
+    context = _context_hourly_rows(
         _arrow_rows(settings, MART_CONTEXT_HOURLY), start=start, end=end
+    )
+    context_price_link = _context_price_link_rows(
+        _arrow_rows(settings, MART_CONTEXT_PRICE_LINK), start=start, end=end
     )
 
     with connect(settings) as connection:
@@ -316,6 +412,11 @@ def load_serving(
             _latest_per_symbol(market)
         )
         result.sentiment_rows = repository.upsert_sentiment(sentiment)
+        result.sentiment_topic_rows = repository.upsert_sentiment_topic(sentiment_topic)
+        result.context_rows = repository.upsert_context_hourly(context)
+        result.context_price_link_rows = repository.upsert_context_price_link(
+            context_price_link
+        )
 
         quality_payload = None
         report_path = Path(settings.dq_report_path)
@@ -359,6 +460,30 @@ def load_serving(
             {key: value for key, value in row.items() if key in SENTIMENT_COLUMNS}
             for row in sentiment
         ]
+        + [
+            {
+                key: value
+                for key, value in row.items()
+                if key in SENTIMENT_TOPIC_COLUMNS
+            }
+            for row in sentiment_topic
+        ]
+        + [
+            {
+                key: value
+                for key, value in row.items()
+                if key in CONTEXT_HOURLY_COLUMNS
+            }
+            for row in context
+        ]
+        + [
+            {
+                key: value
+                for key, value in row.items()
+                if key in CONTEXT_PRICE_LINK_COLUMNS
+            }
+            for row in context_price_link
+        ]
     )
     result.finished_at = freshness_policy.iso(datetime.now(UTC)) or ""
     log.info(
@@ -366,6 +491,9 @@ def load_serving(
         extra={
             "ctx_market_rows": result.market_rows,
             "ctx_sentiment_rows": result.sentiment_rows,
+            "ctx_sentiment_topic_rows": result.sentiment_topic_rows,
+            "ctx_context_rows": result.context_rows,
+            "ctx_context_price_link_rows": result.context_price_link_rows,
             "ctx_registry_rows": result.registry_rows,
             "ctx_hash": result.logical_hash[:12],
         },
@@ -384,6 +512,9 @@ def _emit_serving_lineage() -> None:
             for target, source in (
                 ("market_hourly", "mart_market"),
                 ("sentiment_hourly", "mart_sentiment"),
+                ("sentiment_topic_hourly", "mart_sentiment_topic"),
+                ("context_hourly", "mart_context_hourly"),
+                ("context_price_link", "mart_context_price_link"),
             ):
                 emitter.emit(
                     "COMPLETE",
@@ -484,6 +615,27 @@ def _float(value: Any) -> float | None:
     return float(value)
 
 
+def _string_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            return [value] if value else []
+        value = parsed
+    if isinstance(value, (list, tuple, set)):
+        return [str(item) for item in value if item is not None]
+    return [str(value)] if value else []
+
+
+def _optional_str(value: Any) -> str | None:
+    if value is None:
+        return None
+    cleaned = str(value).strip()
+    return cleaned or None
+
+
 def _ts(value: Any) -> datetime | None:
     if value is None:
         return None
@@ -516,7 +668,13 @@ def prune_serving(settings: Settings, *, days: int = 30) -> dict[str, int]:
     with connect(settings) as connection:
         repository = ServingRepository(settings, connection=connection)
         deleted: dict[str, int] = {}
-        for table in ("serving.market_hourly", "serving.sentiment_hourly"):
+        for table in (
+            "serving.market_hourly",
+            "serving.sentiment_hourly",
+            "serving.sentiment_topic_hourly",
+            "serving.context_hourly",
+            "serving.context_price_link",
+        ):
             cursor = connection.execute(
                 f"DELETE FROM {table} WHERE window_start < %s", (cutoff,)
             )

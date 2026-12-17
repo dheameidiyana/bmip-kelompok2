@@ -64,6 +64,45 @@ SENTIMENT_COLUMNS = (
     "updated_at",
 )
 
+SENTIMENT_TOPIC_COLUMNS = (
+    "topic",
+    "window_start",
+    "post_count",
+    "unique_authors",
+    "mean_sentiment",
+    "positive_share",
+    "negative_share",
+    "neutral_share",
+    "engagement_per_post",
+    "top_hashtags",
+    "sentiment_model_version",
+    "event_date",
+    "updated_at",
+)
+
+CONTEXT_HOURLY_COLUMNS = (
+    "topic",
+    "window_start",
+    "category",
+    "direction",
+    "post_count",
+    "share",
+    "top_keywords",
+    "event_date",
+    "updated_at",
+)
+
+CONTEXT_PRICE_LINK_COLUMNS = (
+    "symbol",
+    "window_start",
+    "next_1h_return",
+    "price_move",
+    "dominant_cause_up",
+    "dominant_cause_down",
+    "event_date",
+    "updated_at",
+)
+
 
 class ServingNotReady(RuntimeError):
     """The serving schema has not been created yet (the pipeline never ran)."""
@@ -290,6 +329,101 @@ class ServingRepository:
             SELECT * FROM serving.sentiment_hourly
             {where}
             ORDER BY window_start DESC
+            LIMIT %s
+            """,
+            params,
+        )
+        return _page(rows, limit)
+
+    def sentiment_topic_range(
+        self,
+        topic: str,
+        *,
+        start: datetime | None = None,
+        end: datetime | None = None,
+        limit: int = 100,
+        cursor: str | None = None,
+    ) -> Page:
+        clauses = ["topic = %s"]
+        params: list[Any] = [topic]
+        if start is not None:
+            clauses.append("window_start >= %s")
+            params.append(start)
+        if end is not None:
+            clauses.append("window_start < %s")
+            params.append(end)
+        if cursor is not None:
+            clauses.append("window_start < %s")
+            params.append(decode_cursor(cursor))
+        params.append(limit + 1)
+        rows = _many(
+            self.connection,
+            f"""
+            SELECT * FROM serving.sentiment_topic_hourly
+            WHERE {' AND '.join(clauses)}
+            ORDER BY window_start DESC
+            LIMIT %s
+            """,
+            params,
+        )
+        return _page(rows, limit)
+
+    def context_latest(
+        self,
+        topic: str,
+        *,
+        start: datetime | None = None,
+        end: datetime | None = None,
+    ) -> list[dict[str, Any]]:
+        clauses = ["topic = %s"]
+        params: list[Any] = [topic]
+        if start is not None:
+            clauses.append("window_start >= %s")
+            params.append(start)
+        if end is not None:
+            clauses.append("window_start < %s")
+            params.append(end)
+        return _many(
+            self.connection,
+            f"""
+            WITH filtered AS (
+                SELECT * FROM serving.context_hourly
+                WHERE {' AND '.join(clauses)}
+            )
+            SELECT * FROM filtered
+            WHERE window_start = (SELECT max(window_start) FROM filtered)
+            ORDER BY category, direction
+            """,
+            params,
+        )
+
+    def context_price_link_range(
+        self,
+        symbol: str | None = None,
+        *,
+        start: datetime | None = None,
+        end: datetime | None = None,
+        limit: int = 100,
+    ) -> Page:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if symbol is not None:
+            clauses.append("symbol = %s")
+            params.append(symbol)
+        if start is not None:
+            clauses.append("window_start >= %s")
+            params.append(start)
+        if end is not None:
+            clauses.append("window_start < %s")
+            params.append(end)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit + 1)
+        rows = _many(
+            self.connection,
+            f"""
+            SELECT * FROM serving.context_price_link
+            {where}
+            ORDER BY window_start DESC, symbol ASC
             LIMIT %s
             """,
             params,
@@ -623,6 +757,94 @@ class ServingRepository:
         self.connection.commit()
         return len(payload)
 
+    def upsert_sentiment_topic(self, rows: Iterable[dict[str, Any]]) -> int:
+        payload = [dict(row) for row in rows]
+        if not payload:
+            return 0
+        sql = f"""
+            INSERT INTO serving.sentiment_topic_hourly
+                ({', '.join(SENTIMENT_TOPIC_COLUMNS)})
+            VALUES ({', '.join(['%s'] * len(SENTIMENT_TOPIC_COLUMNS))})
+            ON CONFLICT (topic, window_start) DO UPDATE SET
+                post_count = EXCLUDED.post_count,
+                unique_authors = EXCLUDED.unique_authors,
+                mean_sentiment = EXCLUDED.mean_sentiment,
+                positive_share = EXCLUDED.positive_share,
+                negative_share = EXCLUDED.negative_share,
+                neutral_share = EXCLUDED.neutral_share,
+                engagement_per_post = EXCLUDED.engagement_per_post,
+                top_hashtags = EXCLUDED.top_hashtags,
+                sentiment_model_version = EXCLUDED.sentiment_model_version,
+                event_date = EXCLUDED.event_date,
+                updated_at = EXCLUDED.updated_at,
+                loaded_at = now()
+        """
+        with self.connection.cursor() as cursor:
+            cursor.executemany(
+                sql,
+                [
+                    [row[column] for column in SENTIMENT_TOPIC_COLUMNS]
+                    for row in payload
+                ],
+            )
+        self.connection.commit()
+        return len(payload)
+
+    def upsert_context_hourly(self, rows: Iterable[dict[str, Any]]) -> int:
+        payload = [dict(row) for row in rows]
+        if not payload:
+            return 0
+        sql = f"""
+            INSERT INTO serving.context_hourly
+                ({', '.join(CONTEXT_HOURLY_COLUMNS)})
+            VALUES ({', '.join(['%s'] * len(CONTEXT_HOURLY_COLUMNS))})
+            ON CONFLICT (topic, window_start, category, direction) DO UPDATE SET
+                post_count = EXCLUDED.post_count,
+                share = EXCLUDED.share,
+                top_keywords = EXCLUDED.top_keywords,
+                event_date = EXCLUDED.event_date,
+                updated_at = EXCLUDED.updated_at,
+                loaded_at = now()
+        """
+        with self.connection.cursor() as cursor:
+            cursor.executemany(
+                sql,
+                [
+                    [row[column] for column in CONTEXT_HOURLY_COLUMNS]
+                    for row in payload
+                ],
+            )
+        self.connection.commit()
+        return len(payload)
+
+    def upsert_context_price_link(self, rows: Iterable[dict[str, Any]]) -> int:
+        payload = [dict(row) for row in rows]
+        if not payload:
+            return 0
+        sql = f"""
+            INSERT INTO serving.context_price_link
+                ({', '.join(CONTEXT_PRICE_LINK_COLUMNS)})
+            VALUES ({', '.join(['%s'] * len(CONTEXT_PRICE_LINK_COLUMNS))})
+            ON CONFLICT (symbol, window_start) DO UPDATE SET
+                next_1h_return = EXCLUDED.next_1h_return,
+                price_move = EXCLUDED.price_move,
+                dominant_cause_up = EXCLUDED.dominant_cause_up,
+                dominant_cause_down = EXCLUDED.dominant_cause_down,
+                event_date = EXCLUDED.event_date,
+                updated_at = EXCLUDED.updated_at,
+                loaded_at = now()
+        """
+        with self.connection.cursor() as cursor:
+            cursor.executemany(
+                sql,
+                [
+                    [row[column] for column in CONTEXT_PRICE_LINK_COLUMNS]
+                    for row in payload
+                ],
+            )
+        self.connection.commit()
+        return len(payload)
+
     def upsert_freshness(self, rows: Iterable[dict[str, Any]]) -> int:
         payload = [dict(row) for row in rows]
         if not payload:
@@ -840,6 +1062,9 @@ class ServingRepository:
             "serving.market_hourly",
             "serving.market_latest",
             "serving.sentiment_hourly",
+            "serving.sentiment_topic_hourly",
+            "serving.context_hourly",
+            "serving.context_price_link",
             "serving.predictions",
             "serving.freshness",
             "serving.catalog_datasets",

@@ -139,6 +139,43 @@ class FakeRepository:
         rows = [sentiment(HOUR - timedelta(hours=index)) for index in range(2)]
         return Page(rows=rows[:limit])
 
+    def sentiment_topic_range(
+        self, topic, *, start=None, end=None, limit=100, cursor=None
+    ):
+        rows = [
+            topic_sentiment(HOUR - timedelta(hours=index), topic)
+            for index in range(3)
+        ]
+        page = rows[:limit]
+        next_cursor = "next-page" if len(rows) > limit else None
+        return Page(rows=page, next_cursor=next_cursor)
+
+    def context_latest(self, topic, *, start=None, end=None):
+        return [
+            context_hour(HOUR, topic, "adoption", "neutral", 1, 0.25),
+            context_hour(HOUR, topic, "technical", "bullish", 2, 0.5),
+            context_hour(HOUR, topic, "sentiment_hype", "bearish", 1, 0.25),
+            context_hour(HOUR - timedelta(hours=1), topic, "macro", "neutral", 1, 1.0),
+        ]
+
+    def context_price_link_range(
+        self, symbol=None, *, start=None, end=None, limit=100
+    ):
+        rows = [
+            context_link(HOUR, "BTCUSDT", "up", "technical", "sentiment_hype"),
+            context_link(
+                HOUR - timedelta(hours=1),
+                "BTCUSDT",
+                "down",
+                "macro",
+                "security_incident",
+            ),
+            context_link(HOUR, "ETHUSDT", "flat", None, None),
+        ]
+        if symbol is not None:
+            rows = [row for row in rows if row["symbol"] == symbol]
+        return Page(rows=rows[:limit])
+
     def freshness(self):
         return [
             {
@@ -467,14 +504,37 @@ def test_sentiment_topics_rejects_an_unknown_topic(harness):
     assert response.json()["type"].endswith("/unknown-topic")
 
 
-def test_sentiment_topics_reports_lake_failure_as_503(harness):
-    client, _, lake, _ = harness
+def test_sentiment_topics_falls_back_to_serving(harness):
+    client, _, lake, app = harness
     lake.fail = True
     response = client.get(
         "/v1/sentiment/topics", params={"symbol": "BTCUSDT"}, headers=auth()
     )
-    assert response.status_code == 503
-    assert response.json()["type"].endswith("/lake-unavailable")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["source"] == "serving"
+    assert body["meta"]["stale"] is True
+    assert body["meta"]["count"] == 3
+    assert {row["topic"] for row in body["data"]} == {"BTCUSDT"}
+    assert response.headers["X-Data-Source"] == "serving"
+    assert response.headers["X-Data-Stale"] == "true"
+    assert app.state.metrics["fallbacks"] == 1
+
+
+def test_sentiment_topics_fallback_pages_and_marks_cursor(harness):
+    client, _, lake, app = harness
+    lake.fail = True
+    response = client.get(
+        "/v1/sentiment/topics",
+        params={"symbol": "BTCUSDT", "limit": 2},
+        headers=auth(),
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["count"] == 2
+    assert body["meta"]["next_cursor"] == "next-page"
+    assert body["meta"]["source"] == "serving"
+    assert app.state.metrics["fallbacks"] == 1
 
 
 def test_context_latest_returns_only_the_newest_hour(harness):
@@ -534,13 +594,45 @@ def test_context_causes_rejects_unknown_symbol(harness):
     assert response.json()["type"].endswith("/unknown-symbol")
 
 
-def test_context_routes_report_lake_failure_as_503(harness):
-    client, _, lake, _ = harness
+def test_context_latest_falls_back_to_serving(harness):
+    client, _, lake, app = harness
     lake.fail = True
-    for path in ("/v1/context/latest", "/v1/context/causes"):
-        response = client.get(path, headers=auth())
-        assert response.status_code == 503
-        assert response.json()["type"].endswith("/lake-unavailable")
+    response = client.get(
+        "/v1/context/latest", params={"symbol": "BTCUSDT"}, headers=auth()
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["source"] == "serving"
+    assert body["meta"]["stale"] is True
+    assert body["meta"]["count"] == 3
+    hour_z = HOUR.isoformat().replace("+00:00", "Z")
+    assert {row["window_start"] for row in body["data"]} == {hour_z}
+    assert [row["category"] for row in body["data"]] == [
+        "adoption",
+        "sentiment_hype",
+        "technical",
+    ]
+    assert response.headers["X-Data-Source"] == "serving"
+    assert response.headers["X-Data-Stale"] == "true"
+    assert app.state.metrics["fallbacks"] == 1
+
+
+def test_context_causes_falls_back_to_serving(harness):
+    client, _, lake, app = harness
+    lake.fail = True
+    response = client.get(
+        "/v1/context/causes", params={"symbol": "BTCUSDT"}, headers=auth()
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["meta"]["source"] == "serving"
+    assert body["meta"]["stale"] is True
+    assert body["meta"]["count"] == 2
+    assert {row["symbol"] for row in body["data"]} == {"BTCUSDT"}
+    assert body["data"][0]["window_start"] == HOUR.isoformat().replace("+00:00", "Z")
+    assert response.headers["X-Data-Source"] == "serving"
+    assert response.headers["X-Data-Stale"] == "true"
+    assert app.state.metrics["fallbacks"] == 1
 
 
 def test_topics_and_context_use_dedicated_freshness_metrics(harness):
@@ -694,6 +786,19 @@ def test_event_date_is_serialised(harness):
     client, *_ = harness
     response = client.get("/v1/market/latest", headers=auth())
     assert response.json()["data"]["event_date"] == HOUR.date().isoformat()
+
+
+def test_c2_openapi_documents_fallback_headers(harness):
+    _, _, _, app = harness
+    paths = app.openapi()["paths"]
+    for path in (
+        "/v1/sentiment/topics",
+        "/v1/context/latest",
+        "/v1/context/causes",
+    ):
+        headers = paths[path]["get"]["responses"]["200"]["headers"]
+        assert "X-Data-Source" in headers
+        assert "X-Data-Stale" in headers
 
 
 def test_committed_openapi_tracks_the_app(harness):
