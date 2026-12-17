@@ -1,0 +1,105 @@
+{
+  "id": "C4-CLEAN-CLONE",
+  "timestamp": "20261217T152825Z",
+  "generated_at": "2026-12-17T15:28:25Z",
+  "result": "pass",
+  "source": {
+    "branch": "feat/c4-promotion",
+    "commit": "1ee3c53",
+    "clone_path": "E:\\SMT 5\\Desain Aplikasi Big Data\\0.Projek\\bmip-c4-clean",
+    "docker_project": "bmip-c4-clean",
+    "fresh_volumes": true,
+    "python": "3.11.8"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "compose": [
+      "deploy/compose.base.yml",
+      "deploy/compose.dev.yml",
+      "deploy/compose.ml.yml"
+    ],
+    "profiles": ["n1", "n2", "n3", "n4"],
+    "running_containers": 19,
+    "healthy_containers": 18,
+    "postgres_exporter": "running (no healthcheck)",
+    "dashboard_health_http": 200,
+    "api_ready_http": 200,
+    "mlflow_health_http": 200,
+    "docker_memory_limit_bytes": 12541165568
+  },
+  "checks": {
+    "clone_and_venv": {
+      "status": "pass",
+      "detail": "clean clone feat/c4-promotion at 1ee3c53; .venv Python 3.11.8; bmip editable install points to clean clone"
+    },
+    "fresh_stack": {
+      "status": "pass",
+      "detail": "compose project bmip-c4-clean created fresh networks and volumes; 19 containers running; dashboard/api/mlflow health 200"
+    },
+    "replay_market": {
+      "status": "pass",
+      "detail": "tests/fixtures/binance_agg_trades.jsonl -> 3 rows bronze"
+    },
+    "replay_social": {
+      "status": "pass_with_fixture_date_adjustment",
+      "detail": "data/replay/bluesky_posts_20261210.json (fixture dates shifted +30 days) -> 2 rows bronze"
+    },
+    "stream_once": {
+      "status": "pass",
+      "detail": "3 events processed -> 1 silver OHLCV row; lag 0"
+    },
+    "backfill_binance": {
+      "status": "pass",
+      "detail": "2026-11-10..2026-12-11, 5 symbols, 230400 rows, 0 failures, 359.8 s",
+      "evidence": "evidence/backfill/binance_klines_20261217T145028Z.json"
+    },
+    "gold": {
+      "status": "pass",
+      "detail": "gold.mart_ml 3840 rows; serving market 3840, sentiment 1"
+    },
+    "registry_bootstrap": {
+      "status": "pass",
+      "detail": "w2a_train --feature-source gold --infer registered version 2 as champion; gate vs persistence baseline pass; 5 symbols inferred ok",
+      "evidence": "evidence/ml/train-weekly_20261217T145716Z.json"
+    },
+    "live_promotion": {
+      "status": "pass",
+      "detail": "normal gate v4 rejected (champion stays v2); bootstrap accept v5 promoted; aliases changed; API model/latest and predict 200; acceptance all true",
+      "evidence": "evidence/ml/promotion-live_20261217T151007Z.json",
+      "normal_gate": {
+        "decision": "rejected",
+        "candidate_version": "4",
+        "aliases_after": {"challenger": "4", "champion": "2"}
+      },
+      "bootstrap_accept": {
+        "decision": "promoted",
+        "candidate_version": "5",
+        "aliases_after": {"archived": "2", "challenger": "5", "champion": "5"}
+      },
+      "acceptance": {
+        "api_model_latest_consistent": true,
+        "gate_logic_not_regressed": true,
+        "live_accept_archive_verified": true,
+        "live_reject_verified": true,
+        "mlflow_aliases_changed": true
+      }
+    },
+    "predictions": {
+      "status": "pass",
+      "detail": "serving.predictions 7 rows, model versions 2..5; serving market 3840, sentiment 1"
+    }
+  },
+  "deviations": [
+    "Replay sosial memakai salinan fixture bertanggal 2026-12-10 karena fixture asli sudah >30 hari pada jam sistem.",
+    "Compose dijalankan manual karena GNU make tidak tersedia di PowerShell; langkah secrets/certs/users, up, dan bootstrap dijalankan langsung.",
+    "Image bmip/api:dev, bmip/dashboard:dev, bmip/mlflow:dev, dan bmip/notify:dev memakai image lokal yang sudah ada; rebuild mlflow gagal karena boto3==1.43.117 tidak dapat diambil dari package index saat run. Verifikasi C4 dijalankan dari clean clone .venv pada commit 1ee3c53.",
+    "Profil governance/Marquez tidak dijalankan sehingga emitter lineage mencatat peringatan; tidak memengaruhi replay, gold, serving, registry, atau promosi.",
+    "Dashboard diverifikasi lewat container healthy dan endpoint health 200; AppTest UI tidak dijalankan ulang."
+  ],
+  "evidence": [
+    "evidence/backfill/binance_klines_20261217T145028Z.json",
+    "evidence/ml/train-weekly_20261217T145716Z.json",
+    "evidence/ml/train-weekly_20261217T152019Z.json",
+    "evidence/ml/promotion-live_20261217T151007Z.json"
+  ]
+}

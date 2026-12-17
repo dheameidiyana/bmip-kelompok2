@@ -34,7 +34,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | F-12 | Serving PostgreSQL dan query rentang | `src/bmip/serving/`, `src/bmip/api/routers/market.py` | `make serving`, `make e2e-smoke` | Terimplementasi |
 | F-13 | Dashboard Streamlit dan Grafana | `src/bmip/dashboard/`, `deploy/observability/` | buka `:8501` dan `:3000` | Terimplementasi |
 | F-14 | Analisis sentimen | `src/bmip/transform/social.py`, `dbt/models/marts/mart_sentiment.sql` | `make gold` | Terimplementasi |
-| F-15 | Training, registry, inference, drift, retraining | `src/bmip/ml/`, `scripts/w2a_train.py`, `scripts/c3b_drift.py` | `python scripts/c3b_*.py` | Partial: promosi live dan clean-clone registry masuk workplan |
+| F-15 | Training, registry, inference, drift, retraining | `src/bmip/ml/`, `scripts/w2a_train.py`, `scripts/c3b_drift.py` | `python scripts/c3b_*.py` | Terimplementasi; promosi live dan clean-clone registry terverifikasi di C4 |
 | F-16 | Observability, metrics, log, alerting | `src/bmip/observability/`, `deploy/observability/` | `make metrics-check` | Terimplementasi |
 | F-17 | Keamanan: auth, RBAC, TLS, scan, ACL | `src/bmip/api/`, `deploy/traefik/`, `scripts/w2c_scan.py` | `make scan-w2c`, `make c3c-acl` | Terimplementasi |
 | F-18 | Governance, katalog, lineage | `src/bmip/catalog/`, `dbt` OpenLineage | `make c3c-catalog`, `make c3c-governance` | Terimplementasi |
@@ -50,7 +50,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | Processing | `src/bmip/transform/`, `dbt/models/` | Terimplementasi |
 | Storage | MinIO, Iceberg, Lakekeeper | Terimplementasi |
 | Query Layer | FastAPI, DuckDB, PostgreSQL serving | Terimplementasi |
-| Machine Learning | `src/bmip/ml/`, MLflow | Partial; retrain mingguan diverifikasi di workplan |
+| Machine Learning | `src/bmip/ml/`, MLflow | Terimplementasi; retrain mingguan, promosi live, dan clean-clone registry terverifikasi |
 | Dashboard and Visualization | Streamlit, Grafana | Terimplementasi |
 | Alerting | Prometheus, Alertmanager, notifier | Terimplementasi |
 | Security | API key, RBAC, TLS, Tailscale ACL | Terimplementasi |
@@ -67,7 +67,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | Review PR nol | DoD review belum terpenuhi | Proses baru: reviewer rotasi | Semua |
 | Coverage tidak digerbang | Klaim 40% tidak otomatis | Ditutup di A1 | A1 |
 | Four-node: N1 SPOF, firewall/hosts, N3/N4 belum diukur | Deployment belum tuntas | Partial | D2 |
-| Promosi live dan clean-clone registry | Klaim ML belum penuh | Partial | C4 |
+| Promosi live dan clean-clone registry | Klaim ML belum penuh | Ditutup di C4 | C4 |
 | `gold-market-lag` critical di snapshot live | Gate gold belum hijau penuh | Partial | D1 |
 | Fault injection dan benchmark | Hasil lama tidak lengkap | Partial | D3 |
 | Ingestion sosial live bisa nol post | Live run gagal keras | Partial | A3 |

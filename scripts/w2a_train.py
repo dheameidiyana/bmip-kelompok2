@@ -33,12 +33,7 @@ from bmip.ml.dataset import (
 )
 from bmip.ml.features import feast_training_frame
 from bmip.ml.metrics import baseline_metrics
-from bmip.ml.registry import (
-    archive_champion_metrics,
-    promotion_plan,
-    record_decision,
-    upsert_model_metric,
-)
+from bmip.ml.registry import apply_promotion, promotion_plan
 from bmip.ml.training import (
     SEED,
     XGB_PARAMS,
@@ -229,13 +224,6 @@ def log_best(candidate: Candidate, snapshot, frame: pd.DataFrame) -> dict[str, A
             champion_before=champion_version,
             candidate_version=version,
         )
-        client.set_registered_model_alias(REGISTERED_MODEL, "challenger", version)
-        if plan["archived_version"]:
-            client.set_registered_model_alias(
-                REGISTERED_MODEL, "archived", str(plan["archived_version"])
-            )
-        if candidate.gate_pass:
-            client.set_registered_model_alias(REGISTERED_MODEL, "champion", version)
         return {
             "run_id": run.info.run_id,
             "version": version,
@@ -480,9 +468,11 @@ def _train(args: argparse.Namespace, metrics: Registry) -> int:
         mlflow.set_experiment(EXPERIMENT)
         for candidate in candidates:
             run_candidate(candidate, snapshot, snapshot.frame)
-        registry = log_best(best, snapshot, snapshot.frame)
-        MlflowClient().log_artifact(
-            registry["run_id"],
+        client = MlflowClient()
+        logged = log_best(best, snapshot, snapshot.frame)
+        run_id = logged["run_id"]
+        client.log_artifact(
+            run_id,
             str(card_path),
             artifact_path="model_card",
         )
@@ -497,24 +487,24 @@ def _train(args: argparse.Namespace, metrics: Registry) -> int:
             "sentiment_coverage": coverage,
             "selection_note": selection_note,
         }
-        upsert_model_metric(
-            settings,
-            version=registry["version"],
-            alias="champion" if registry["champion"] else "challenger",
-            metrics=serving_metrics,
-        )
-        if registry["champion"]:
-            archive_champion_metrics(
-                settings, new_champion_version=registry["version"]
+        plan = {
+            key: logged[key]
+            for key in (
+                "decision",
+                "champion_before",
+                "champion_after",
+                "archived_version",
             )
-        record_decision(
+        }
+        registry = apply_promotion(
+            client,
             settings,
-            champion_version=registry.get("champion_after"),
-            challenger_version=registry["version"],
-            decision="promoted" if registry["champion"] else "rejected",
-            reason=selection_note,
+            candidate_version=logged["version"],
+            plan=plan,
             metrics=serving_metrics,
+            reason=selection_note,
         )
+        registry["run_id"] = run_id
     result = {
         "timestamp": stamp,
         "run_id": metrics.default_labels.get("run_id"),

@@ -1,0 +1,742 @@
+{
+  "acceptance": {
+    "api_model_latest_consistent": true,
+    "gate_logic_not_regressed": true,
+    "live_accept_archive_verified": true,
+    "live_reject_verified": true,
+    "mlflow_aliases_changed": true
+  },
+  "branch": "feat/c4-promotion",
+  "deviations": [
+    "Snapshot/model pada stage gate normal identik dengan champion; gate dijalankan penuh terhadap champion.",
+    "Bila gate normal reject, stage accept/archive memakai mode bootstrap --ignore-champion (gate membandingkan dengan persistence baseline), sama seperti evidence C1; alias champion tetap berubah lewat jalur live.",
+    "Batch inference tidak dijalankan pada evidence produksi karena gold.mart_ml lokal saat ini hanya 44 baris (stale); prediksi champion baru diverifikasi lewat /v1/predict dan end-to-end di clean clone."
+  ],
+  "generated_at": "2026-12-17T15:10:07.021543Z",
+  "git_sha": "1ee3c53",
+  "id": "C4-PROMOTION-LIVE",
+  "initial_state": {
+    "aliases": {
+      "challenger": "3",
+      "champion": "2"
+    },
+    "serving": {
+      "model_metrics": [
+        {
+          "alias": "challenger",
+          "created_at": "2026-12-17 14:40:39.907333+00:00",
+          "model_name": "volatility_model",
+          "version": "1"
+        },
+        {
+          "alias": "champion",
+          "created_at": "2026-12-17 14:57:46.869657+00:00",
+          "model_name": "volatility_model",
+          "version": "2"
+        },
+        {
+          "alias": "challenger",
+          "created_at": "2026-12-17 15:04:02.106454+00:00",
+          "model_name": "volatility_model",
+          "version": "3"
+        }
+      ],
+      "predictions": {
+        "count": 6,
+        "latest_window_start": "2026-12-12 00:00:00+00:00",
+        "ok_count": 6,
+        "versions": [
+          "2"
+        ]
+      },
+      "recent_decisions": [
+        {
+          "challenger_version": "3",
+          "champion_version": "2",
+          "decision": "rejected",
+          "decision_ts": "2026-12-17 15:04:02.115517+00:00",
+          "reason": "E1 won on validation MAE."
+        },
+        {
+          "challenger_version": "2",
+          "champion_version": "2",
+          "decision": "promoted",
+          "decision_ts": "2026-12-17 14:57:51.884500+00:00",
+          "reason": "E1 won on validation MAE."
+        },
+        {
+          "challenger_version": "1",
+          "champion_version": null,
+          "decision": "rejected",
+          "decision_ts": "2026-12-17 14:40:39.927566+00:00",
+          "reason": "E1 won on validation MAE."
+        }
+      ]
+    },
+    "versions": [
+      {
+        "aliases": [],
+        "run_id": "69b2b38976e64bcb8504472c579fecd8",
+        "status": "READY",
+        "version": "1"
+      },
+      {
+        "aliases": [],
+        "run_id": "ed480deaaf944bcaa286c306a31fb13a",
+        "status": "READY",
+        "version": "2"
+      },
+      {
+        "aliases": [],
+        "run_id": "ee85ecb35edc4494b31f32ef81a371c0",
+        "status": "READY",
+        "version": "3"
+      }
+    ]
+  },
+  "mlflow": {
+    "registered_model": "volatility_model",
+    "tracking_uri": "http://127.0.0.1:5000"
+  },
+  "result": "pass",
+  "stages": {
+    "bootstrap_accept": {
+      "after": {
+        "aliases": {
+          "archived": "2",
+          "challenger": "5",
+          "champion": "5"
+        },
+        "serving": {
+          "model_metrics": [
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 14:40:39.907333+00:00",
+              "model_name": "volatility_model",
+              "version": "1"
+            },
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 15:04:02.106454+00:00",
+              "model_name": "volatility_model",
+              "version": "3"
+            },
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 15:15:08.657686+00:00",
+              "model_name": "volatility_model",
+              "version": "4"
+            },
+            {
+              "alias": "champion",
+              "created_at": "2026-12-17 15:20:49.731640+00:00",
+              "model_name": "volatility_model",
+              "version": "5"
+            },
+            {
+              "alias": "archived",
+              "created_at": "2026-12-17 15:20:54.754074+00:00",
+              "model_name": "volatility_model",
+              "version": "2"
+            }
+          ],
+          "predictions": {
+            "count": 6,
+            "latest_window_start": "2026-12-12 00:00:00+00:00",
+            "ok_count": 6,
+            "versions": [
+              "2"
+            ]
+          },
+          "recent_decisions": [
+            {
+              "challenger_version": "5",
+              "champion_version": "5",
+              "decision": "promoted",
+              "decision_ts": "2026-12-17 15:20:54.763640+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "4",
+              "champion_version": "2",
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 15:15:08.668057+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "3",
+              "champion_version": "2",
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 15:04:02.115517+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "2",
+              "champion_version": "2",
+              "decision": "promoted",
+              "decision_ts": "2026-12-17 14:57:51.884500+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "1",
+              "champion_version": null,
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 14:40:39.927566+00:00",
+              "reason": "E1 won on validation MAE."
+            }
+          ]
+        }
+      },
+      "api": {
+        "base_url": "http://127.0.0.1:58315",
+        "model_latest": {
+          "body": {
+            "alias": "champion",
+            "detail": null,
+            "meta": {
+              "as_of": "2026-12-12T00:30:00Z",
+              "clock": "replay",
+              "count": null,
+              "freshness": null,
+              "instance": "LAPTOP-SCCD4168",
+              "next_cursor": null,
+              "request_id": "req-7485429003674703",
+              "source": "serving",
+              "stale": false
+            },
+            "metrics": {
+              "dataset_id": "mart_ml@8962279393011582761",
+              "gate": {
+                "baseline_mae": 0.00026857682790543927,
+                "baseline_rmse": 0.00042246369187535544,
+                "comparison": "persistence-baseline",
+                "directional_accuracy": 0.6633333333333333,
+                "mae": 0.0002400570932462746,
+                "mae_improvement": 0.10618836658986058,
+                "rmse": 0.0003611393458241965,
+                "rmse_change": -0.1451588556141582
+              },
+              "per_symbol": {
+                "BNBUSDT": {
+                  "baseline_mae": 0.00023720670679175826,
+                  "baseline_rmse": 0.00036971065642124465,
+                  "directional_accuracy": 0.675,
+                  "mae": 0.00020146339820125748,
+                  "mae_improvement": 0.1506842242107409,
+                  "rmse": 0.0003095679954914177,
+                  "rmse_change": -0.16267494562369603
+                },
+                "BTCUSDT": {
+                  "baseline_mae": 0.00030072653573431175,
+                  "baseline_rmse": 0.00044793216331803505,
+                  "directional_accuracy": 0.6833333333333333,
+                  "mae": 0.0002541954343136273,
+                  "mae_improvement": 0.15472895102876494,
+                  "rmse": 0.0003811902177294094,
+                  "rmse_change": -0.14900011888907017
+                },
+                "ETHUSDT": {
+                  "baseline_mae": 0.00028282081941475245,
+                  "baseline_rmse": 0.000453491216730056,
+                  "directional_accuracy": 0.6666666666666666,
+                  "mae": 0.0002555422073995668,
+                  "mae_improvement": 0.09645192341792198,
+                  "rmse": 0.00038346809548346384,
+                  "rmse_change": -0.15440899109689687
+                },
+                "SOLUSDT": {
+                  "baseline_mae": 0.0002843215877570193,
+                  "baseline_rmse": 0.0004513659837551685,
+                  "directional_accuracy": 0.65,
+                  "mae": 0.0002630707321178187,
+                  "mae_improvement": 0.07474232191387996,
+                  "rmse": 0.0003909805714360277,
+                  "rmse_change": -0.1337837021229656
+                },
+                "XRPUSDT": {
+                  "baseline_mae": 0.0002378084898293545,
+                  "baseline_rmse": 0.0003816583909938261,
+                  "directional_accuracy": 0.6416666666666667,
+                  "mae": 0.0002260136941991028,
+                  "mae_improvement": 0.04959787448595868,
+                  "rmse": 0.0003332509896344138,
+                  "rmse_change": -0.12683436943011003
+                }
+              },
+              "selection_note": "E1 won on validation MAE.",
+              "sentiment_coverage": 0.0013054830287206266,
+              "sha256": "6b5e269d0e5fa3a693339b3711f4a37f9030ca5914ad9a81444ebec194f4afbe",
+              "snapshot_id": "8962279393011582761",
+              "test": {
+                "baseline_mae": 0.00026857682790543927,
+                "baseline_rmse": 0.00042246369187535544,
+                "directional_accuracy": 0.6633333333333333,
+                "mae": 0.0002400570932462746,
+                "mae_improvement": 0.10618836658986058,
+                "rmse": 0.0003611393458241965,
+                "rmse_change": -0.1451588556141582
+              },
+              "validation": {
+                "baseline_mae": 0.0005234734117914164,
+                "baseline_rmse": 0.0009473986587650121,
+                "directional_accuracy": 0.5983333333333334,
+                "mae": 0.00045426216849041745,
+                "mae_improvement": 0.1322153938327949,
+                "rmse": 0.0008472803281541727,
+                "rmse_change": -0.10567708713177751
+              }
+            },
+            "model_name": "volatility_model",
+            "status": "available",
+            "version": "5"
+          },
+          "status": 200,
+          "x_data_source": null
+        },
+        "predict": {
+          "body": {
+            "detail": null,
+            "feature_ts": "2026-12-12T00:00:00Z",
+            "meta": {
+              "as_of": "2026-12-12T00:30:00Z",
+              "clock": "replay",
+              "count": null,
+              "freshness": null,
+              "instance": "LAPTOP-SCCD4168",
+              "next_cursor": null,
+              "request_id": "req-0bc7b5480397432c",
+              "source": "serving",
+              "stale": false
+            },
+            "model_name": "volatility_model",
+            "model_version": "5",
+            "predicted_rv_next_1h": 0.0005549316825952935,
+            "status": "ok",
+            "symbol": "BTCUSDT",
+            "window_start": "2026-12-11T23:00:00Z"
+          },
+          "status": 200,
+          "x_data_source": null,
+          "x_data_stale": null
+        }
+      },
+      "before": {
+        "aliases": {
+          "challenger": "4",
+          "champion": "2"
+        },
+        "serving": {
+          "model_metrics": [
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 14:40:39.907333+00:00",
+              "model_name": "volatility_model",
+              "version": "1"
+            },
+            {
+              "alias": "champion",
+              "created_at": "2026-12-17 14:57:46.869657+00:00",
+              "model_name": "volatility_model",
+              "version": "2"
+            },
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 15:04:02.106454+00:00",
+              "model_name": "volatility_model",
+              "version": "3"
+            },
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 15:15:08.657686+00:00",
+              "model_name": "volatility_model",
+              "version": "4"
+            }
+          ],
+          "predictions": {
+            "count": 6,
+            "latest_window_start": "2026-12-12 00:00:00+00:00",
+            "ok_count": 6,
+            "versions": [
+              "2"
+            ]
+          },
+          "recent_decisions": [
+            {
+              "challenger_version": "4",
+              "champion_version": "2",
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 15:15:08.668057+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "3",
+              "champion_version": "2",
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 15:04:02.115517+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "2",
+              "champion_version": "2",
+              "decision": "promoted",
+              "decision_ts": "2026-12-17 14:57:51.884500+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "1",
+              "champion_version": null,
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 14:40:39.927566+00:00",
+              "reason": "E1 won on validation MAE."
+            }
+          ]
+        }
+      },
+      "candidate_version": "5",
+      "checks": {
+        "api_model_latest_200": true,
+        "api_model_latest_matches_mlflow": true,
+        "api_predict_200": true,
+        "api_predict_matches_mlflow": true,
+        "challenger_alias_set": true,
+        "champion_changed": true,
+        "decision_champion_is_candidate": true,
+        "decision_is_promoted": true,
+        "decision_recorded": true,
+        "gate_pass_true": true,
+        "mlflow_archived_previous_champion": true,
+        "serving_archived_previous_champion": true,
+        "serving_champion_is_candidate": true,
+        "serving_champion_matches_mlflow": true,
+        "training_returncode_zero": true
+      },
+      "command": "python scripts/w2a_train.py --feature-source snapshot --ignore-champion",
+      "decision": "promoted",
+      "env_overrides": {},
+      "gate": {
+        "baseline_mae": 0.00026857682790543927,
+        "baseline_rmse": 0.00042246369187535544,
+        "comparison": "persistence-baseline",
+        "directional_accuracy": 0.6633333333333333,
+        "mae": 0.0002400570932462746,
+        "mae_improvement": 0.10618836658986058,
+        "rmse": 0.0003611393458241965,
+        "rmse_change": -0.1451588556141582
+      },
+      "gate_pass": true,
+      "pass": true,
+      "returncode": 0,
+      "selection_note": "E1 won on validation MAE.",
+      "stderr_tail": "sing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.\n  warnings.warn(\n\nDownloading artifacts:   0%|          | 0/7 [00:00<?, ?it/s]\nDownloading artifacts:  14%|\u2588\u258d        | 1/7 [00:00<?, ?it/s]\nDownloading artifacts:  29%|\u2588\u2588\u258a       | 2/7 [00:00<?, ?it/s]\nDownloading artifacts:  43%|\u2588\u2588\u2588\u2588\u258e     | 3/7 [00:00<00:00, 2969.07it/s]\nDownloading artifacts:  57%|\u2588\u2588\u2588\u2588\u2588\u258b    | 4/7 [00:00<00:00, 3958.76it/s]\nDownloading artifacts:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f  | 5/7 [00:00<00:00, 4948.45it/s]\nDownloading artifacts:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 6/7 [00:00<00:00, 2380.65it/s]\nDownloading artifacts: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7/7 [00:00<00:00, 2777.42it/s]\nDownloading artifacts: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7/7 [00:00<00:00, 1981.65it/s]\nRegistered model 'volatility_model' already exists. Creating a new version of this model...\n2026/12/17 22:20:44 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: volatility_model, version 5\nCreated version '5' of model 'volatility_model'.\n",
+      "stdout_tail": "6\n    },\n    {\n      \"feature\": \"trade_count_60m\",\n      \"importance\": 4.0827241617546304e-05,\n      \"share\": 0.04573272950204102\n    },\n    {\n      \"feature\": \"symbol_BTCUSDT\",\n      \"importance\": 2.7012570108016414e-05,\n      \"share\": 0.030258193131860126\n    },\n    {\n      \"feature\": \"ret_60m\",\n      \"importance\": 2.216102425612095e-05,\n      \"share\": 0.024823722780178824\n    },\n    {\n      \"feature\": \"volume_z_60m\",\n      \"importance\": 2.2030586220477723e-05,\n      \"share\": 0.02467761231166543\n    },\n    {\n      \"feature\": \"ret_5m\",\n      \"importance\": 2.1755861151953783e-05,\n      \"share\": 0.024369878388224582\n    }\n  ],\n  \"gate_comparison\": \"persistence-baseline\",\n  \"gate_pass\": true,\n  \"registry\": {\n    \"archived_version\": \"2\",\n    \"champion\": true,\n    \"champion_after\": \"5\",\n    \"champion_before\": \"2\",\n    \"decision\": \"promoted\",\n    \"gate_pass\": true,\n    \"run_id\": \"75df09f845504694ac27803f2f2b98f3\",\n    \"version\": \"5\"\n  },\n  \"run_id\": \"train-20261217T152019Z\",\n  \"schedule\": {\n    \"cron\": \"0 2 * * 0\",\n    \"deployment\": \"train-volatility/train-volatility\",\n    \"manual_trigger\": \"prefect deployment run 'train-volatility/train-volatility'\",\n    \"timezone\": \"UTC\"\n  },\n  \"selection_note\": \"E1 won on validation MAE.\",\n  \"sentiment_coverage\": 0.0013054830287206266,\n  \"sha256\": \"6b5e269d0e5fa3a693339b3711f4a37f9030ca5914ad9a81444ebec194f4afbe\",\n  \"snapshot_id\": \"8962279393011582761\",\n  \"stale_after_seconds\": 691200,\n  \"timestamp\": \"20261217T152019Z\",\n  \"trigger\": \"manual\"\n}\n",
+      "train_evidence": "evidence/ml/train-weekly_20261217T152019Z.json"
+    },
+    "normal_gate": {
+      "after": {
+        "aliases": {
+          "challenger": "4",
+          "champion": "2"
+        },
+        "serving": {
+          "model_metrics": [
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 14:40:39.907333+00:00",
+              "model_name": "volatility_model",
+              "version": "1"
+            },
+            {
+              "alias": "champion",
+              "created_at": "2026-12-17 14:57:46.869657+00:00",
+              "model_name": "volatility_model",
+              "version": "2"
+            },
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 15:04:02.106454+00:00",
+              "model_name": "volatility_model",
+              "version": "3"
+            },
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 15:15:08.657686+00:00",
+              "model_name": "volatility_model",
+              "version": "4"
+            }
+          ],
+          "predictions": {
+            "count": 6,
+            "latest_window_start": "2026-12-12 00:00:00+00:00",
+            "ok_count": 6,
+            "versions": [
+              "2"
+            ]
+          },
+          "recent_decisions": [
+            {
+              "challenger_version": "4",
+              "champion_version": "2",
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 15:15:08.668057+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "3",
+              "champion_version": "2",
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 15:04:02.115517+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "2",
+              "champion_version": "2",
+              "decision": "promoted",
+              "decision_ts": "2026-12-17 14:57:51.884500+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "1",
+              "champion_version": null,
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 14:40:39.927566+00:00",
+              "reason": "E1 won on validation MAE."
+            }
+          ]
+        }
+      },
+      "api": {
+        "base_url": "http://127.0.0.1:56531",
+        "model_latest": {
+          "body": {
+            "alias": "champion",
+            "detail": null,
+            "meta": {
+              "as_of": "2026-12-12T00:30:00Z",
+              "clock": "replay",
+              "count": null,
+              "freshness": null,
+              "instance": "LAPTOP-SCCD4168",
+              "next_cursor": null,
+              "request_id": "req-86d4d9da4a4045a7",
+              "source": "serving",
+              "stale": false
+            },
+            "metrics": {
+              "dataset_id": "mart_ml@8962279393011582761",
+              "gate": {
+                "baseline_mae": 0.00026857682790543927,
+                "baseline_rmse": 0.00042246369187535544,
+                "comparison": "persistence-baseline",
+                "directional_accuracy": 0.6633333333333333,
+                "mae": 0.0002400570932462746,
+                "mae_improvement": 0.10618836658986058,
+                "rmse": 0.0003611393458241965,
+                "rmse_change": -0.1451588556141582
+              },
+              "per_symbol": {
+                "BNBUSDT": {
+                  "baseline_mae": 0.00023720670679175826,
+                  "baseline_rmse": 0.00036971065642124465,
+                  "directional_accuracy": 0.675,
+                  "mae": 0.00020146339820125748,
+                  "mae_improvement": 0.1506842242107409,
+                  "rmse": 0.0003095679954914177,
+                  "rmse_change": -0.16267494562369603
+                },
+                "BTCUSDT": {
+                  "baseline_mae": 0.00030072653573431175,
+                  "baseline_rmse": 0.00044793216331803505,
+                  "directional_accuracy": 0.6833333333333333,
+                  "mae": 0.0002541954343136273,
+                  "mae_improvement": 0.15472895102876494,
+                  "rmse": 0.0003811902177294094,
+                  "rmse_change": -0.14900011888907017
+                },
+                "ETHUSDT": {
+                  "baseline_mae": 0.00028282081941475245,
+                  "baseline_rmse": 0.000453491216730056,
+                  "directional_accuracy": 0.6666666666666666,
+                  "mae": 0.0002555422073995668,
+                  "mae_improvement": 0.09645192341792198,
+                  "rmse": 0.00038346809548346384,
+                  "rmse_change": -0.15440899109689687
+                },
+                "SOLUSDT": {
+                  "baseline_mae": 0.0002843215877570193,
+                  "baseline_rmse": 0.0004513659837551685,
+                  "directional_accuracy": 0.65,
+                  "mae": 0.0002630707321178187,
+                  "mae_improvement": 0.07474232191387996,
+                  "rmse": 0.0003909805714360277,
+                  "rmse_change": -0.1337837021229656
+                },
+                "XRPUSDT": {
+                  "baseline_mae": 0.0002378084898293545,
+                  "baseline_rmse": 0.0003816583909938261,
+                  "directional_accuracy": 0.6416666666666667,
+                  "mae": 0.0002260136941991028,
+                  "mae_improvement": 0.04959787448595868,
+                  "rmse": 0.0003332509896344138,
+                  "rmse_change": -0.12683436943011003
+                }
+              },
+              "selection_note": "E1 won on validation MAE.",
+              "sentiment_coverage": 0.0013054830287206266,
+              "sha256": "6b5e269d0e5fa3a693339b3711f4a37f9030ca5914ad9a81444ebec194f4afbe",
+              "snapshot_id": "8962279393011582761",
+              "test": {
+                "baseline_mae": 0.00026857682790543927,
+                "baseline_rmse": 0.00042246369187535544,
+                "directional_accuracy": 0.6633333333333333,
+                "mae": 0.0002400570932462746,
+                "mae_improvement": 0.10618836658986058,
+                "rmse": 0.0003611393458241965,
+                "rmse_change": -0.1451588556141582
+              },
+              "validation": {
+                "baseline_mae": 0.0005234734117914164,
+                "baseline_rmse": 0.0009473986587650121,
+                "directional_accuracy": 0.5983333333333334,
+                "mae": 0.00045426216849041745,
+                "mae_improvement": 0.1322153938327949,
+                "rmse": 0.0008472803281541727,
+                "rmse_change": -0.10567708713177751
+              }
+            },
+            "model_name": "volatility_model",
+            "status": "available",
+            "version": "2"
+          },
+          "status": 200,
+          "x_data_source": null
+        },
+        "predict": {
+          "body": {
+            "detail": null,
+            "feature_ts": "2026-12-12T00:00:00Z",
+            "meta": {
+              "as_of": "2026-12-12T00:30:00Z",
+              "clock": "replay",
+              "count": null,
+              "freshness": null,
+              "instance": "LAPTOP-SCCD4168",
+              "next_cursor": null,
+              "request_id": "req-e84958b1491a4d20",
+              "source": "serving",
+              "stale": false
+            },
+            "model_name": "volatility_model",
+            "model_version": "2",
+            "predicted_rv_next_1h": 0.0005549316825952935,
+            "status": "ok",
+            "symbol": "BTCUSDT",
+            "window_start": "2026-12-11T23:00:00Z"
+          },
+          "status": 200,
+          "x_data_source": null,
+          "x_data_stale": null
+        }
+      },
+      "before": {
+        "aliases": {
+          "challenger": "3",
+          "champion": "2"
+        },
+        "serving": {
+          "model_metrics": [
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 14:40:39.907333+00:00",
+              "model_name": "volatility_model",
+              "version": "1"
+            },
+            {
+              "alias": "champion",
+              "created_at": "2026-12-17 14:57:46.869657+00:00",
+              "model_name": "volatility_model",
+              "version": "2"
+            },
+            {
+              "alias": "challenger",
+              "created_at": "2026-12-17 15:04:02.106454+00:00",
+              "model_name": "volatility_model",
+              "version": "3"
+            }
+          ],
+          "predictions": {
+            "count": 6,
+            "latest_window_start": "2026-12-12 00:00:00+00:00",
+            "ok_count": 6,
+            "versions": [
+              "2"
+            ]
+          },
+          "recent_decisions": [
+            {
+              "challenger_version": "3",
+              "champion_version": "2",
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 15:04:02.115517+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "2",
+              "champion_version": "2",
+              "decision": "promoted",
+              "decision_ts": "2026-12-17 14:57:51.884500+00:00",
+              "reason": "E1 won on validation MAE."
+            },
+            {
+              "challenger_version": "1",
+              "champion_version": null,
+              "decision": "rejected",
+              "decision_ts": "2026-12-17 14:40:39.927566+00:00",
+              "reason": "E1 won on validation MAE."
+            }
+          ]
+        }
+      },
+      "candidate_version": "4",
+      "checks": {
+        "api_model_latest_200": true,
+        "api_model_latest_matches_mlflow": true,
+        "api_predict_200": true,
+        "api_predict_matches_mlflow": true,
+        "archived_unchanged": true,
+        "challenger_alias_set": true,
+        "challenger_only_in_serving": true,
+        "champion_unchanged": true,
+        "decision_keeps_champion": true,
+        "decision_matches_gate": true,
+        "decision_recorded": true,
+        "serving_champion_matches_mlflow": true,
+        "serving_champion_unchanged": true,
+        "training_returncode_zero": true
+      },
+      "command": "python scripts/w2a_train.py --feature-source snapshot",
+      "decision": "rejected",
+      "env_overrides": {},
+      "gate": {
+        "baseline_mae": 0.0002400570932462746,
+        "baseline_rmse": 0.0003611393458241965,
+        "champion_mae": 0.0002400570932462746,
+        "champion_rmse": 0.0003611393458241965,
+        "comparison": "champion",
+        "directional_accuracy": 0.0,
+        "mae": 0.0002400570932462746,
+        "mae_improvement": 0.0,
+        "rmse": 0.0003611393458241965,
+        "rmse_change": 0.0
+      },
+      "gate_comparison": "champion",
+      "gate_pass": false,
+      "pass": true,
+      "returncode": 0,
+      "selection_note": "E1 won on validation MAE.",
+      "stderr_tail": "s. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.\n  warnings.warn(\n\nDownloading artifacts:   0%|          | 0/7 [00:00<?, ?it/s]\nDownloading artifacts:  14%|\u2588\u258d        | 1/7 [00:00<?, ?it/s]\nDownloading artifacts:  29%|\u2588\u2588\u258a       | 2/7 [00:00<00:00, 1997.29it/s]\nDownloading artifacts:  43%|\u2588\u2588\u2588\u2588\u258e     | 3/7 [00:00<00:00, 2995.93it/s]\nDownloading artifacts:  57%|\u2588\u2588\u2588\u2588\u2588\u258b    | 4/7 [00:00<00:00, 3994.58it/s]\nDownloading artifacts:  71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258f  | 5/7 [00:00<00:00, 2498.10it/s]\nDownloading artifacts:  86%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258c | 6/7 [00:00<00:00, 2997.72it/s]\nDownloading artifacts: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7/7 [00:00<00:00, 1820.90it/s]\nDownloading artifacts: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 7/7 [00:00<00:00, 1820.90it/s]\nRegistered model 'volatility_model' already exists. Creating a new version of this model...\n2026/12/17 22:15:03 INFO mlflow.store.model_registry.abstract_store: Waiting up to 300 seconds for model version to finish creation. Model name: volatility_model, version 4\nCreated version '4' of model 'volatility_model'.\n",
+      "stdout_tail": "127915906\n    },\n    {\n      \"feature\": \"trade_count_60m\",\n      \"importance\": 4.0827241617546304e-05,\n      \"share\": 0.04573272950204102\n    },\n    {\n      \"feature\": \"symbol_BTCUSDT\",\n      \"importance\": 2.7012570108016414e-05,\n      \"share\": 0.030258193131860126\n    },\n    {\n      \"feature\": \"ret_60m\",\n      \"importance\": 2.216102425612095e-05,\n      \"share\": 0.024823722780178824\n    },\n    {\n      \"feature\": \"volume_z_60m\",\n      \"importance\": 2.2030586220477723e-05,\n      \"share\": 0.02467761231166543\n    },\n    {\n      \"feature\": \"ret_5m\",\n      \"importance\": 2.1755861151953783e-05,\n      \"share\": 0.024369878388224582\n    }\n  ],\n  \"gate_comparison\": \"champion\",\n  \"gate_pass\": false,\n  \"registry\": {\n    \"archived_version\": null,\n    \"champion\": false,\n    \"champion_after\": \"2\",\n    \"champion_before\": \"2\",\n    \"decision\": \"rejected\",\n    \"gate_pass\": false,\n    \"run_id\": \"c32aaf87dec7419eb4e9e050f609e550\",\n    \"version\": \"4\"\n  },\n  \"run_id\": \"train-20261217T151438Z\",\n  \"schedule\": {\n    \"cron\": \"0 2 * * 0\",\n    \"deployment\": \"train-volatility/train-volatility\",\n    \"manual_trigger\": \"prefect deployment run 'train-volatility/train-volatility'\",\n    \"timezone\": \"UTC\"\n  },\n  \"selection_note\": \"E1 won on validation MAE.\",\n  \"sentiment_coverage\": 0.0013054830287206266,\n  \"sha256\": \"6b5e269d0e5fa3a693339b3711f4a37f9030ca5914ad9a81444ebec194f4afbe\",\n  \"snapshot_id\": \"8962279393011582761\",\n  \"stale_after_seconds\": 691200,\n  \"timestamp\": \"20261217T151438Z\",\n  \"trigger\": \"manual\"\n}\n",
+      "train_evidence": "evidence/ml/train-weekly_20261217T151438Z.json"
+    }
+  },
+  "timestamp": "20261217T151007Z"
+}
