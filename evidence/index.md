@@ -35,6 +35,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | ml | `ml/pit-parity_20261215T122923Z.json` | B3: parity Feast 3.830 baris x 28 fitur, `max_abs_diff=0` semua fitur | `python scripts/c3b_parity.py` |
 | ml | `ml/feature-age_20261215T123014Z.json` | B3: feature age online 5.400 s (SLO 7.200 s) untuk 5 simbol, semua `ok` | `FEATURE_SOURCE=feast python scripts/c3b_feature_age.py --as-of 2026-12-12T00:30:00Z` |
 | ml | `ml/train-weekly_20261216T090603Z.json` | C1: snapshot `mart_ml@5140919656823466503`, E1/E2 + gate, champion v2, prediksi 5 simbol | `python scripts/w2a_train.py --feature-source snapshot --ignore-champion` |
+| ml | `ml/promotion-live_20261217T045757Z.json` | C4: live reject + bootstrap accept/archive, alias MLflow berubah, `/v1/model/latest` dan `/v1/predict` konsisten, gate tidak regresi; clean-clone model/prediksi belum tercakup | `python scripts/c4_promotion_live.py --api-key $env:BMIP_API_KEY` dengan MLflow/API aktif |
 | dq | `dq/dq_report_20261215T143819Z.json` | D1: `quality.py --scope all` PASS 12 suite, termasuk 5 suite baru `social_post_topic`, `social_context`, `mart_sentiment_topic`, `mart_context_hourly`, `mart_context_price_link` | `python scripts/quality.py --scope all --output evidence/dq/dq_report_<stamp>.json` |
 | observability | _(belum ada)_ | — | `make metrics-check` |
 | security | _(belum ada)_ | — | `python scripts/w2c_scan.py` |
