@@ -16,6 +16,21 @@ from bmip.common.config import Settings
 from bmip.serving.freshness import clock_for, parse_as_of
 from bmip.serving.repository import Page, ServingRepository
 
+FALLBACK_RESPONSES = {
+    200: {
+        "headers": {
+            "X-Data-Source": {
+                "description": "lake or serving",
+                "schema": {"type": "string", "enum": ["lake", "serving"]},
+            },
+            "X-Data-Stale": {
+                "description": "true when served from the PostgreSQL fallback",
+                "schema": {"type": "string", "enum": ["true", "false"]},
+            },
+        }
+    }
+}
+
 
 def get_settings(request: Request) -> Settings:
     return request.app.state.settings

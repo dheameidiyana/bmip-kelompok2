@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Request, Response
 
 from bmip.api.deps import (
+    FALLBACK_RESPONSES,
     build_meta,
     freshness_payload,
     get_clock,
@@ -39,6 +40,7 @@ router = APIRouter(prefix="/context", tags=["context"])
     "/latest",
     response_model=ContextLatestOut,
     summary="Latest hourly cause context rows for a topic",
+    responses=FALLBACK_RESPONSES,
 )
 def context_latest(
     request: Request,
@@ -56,38 +58,27 @@ def context_latest(
         rows = lake.context_hourly_range(
             topic, start, end, max(settings.serving_page_size_max, 100)
         )
+        source, stale = "lake", False
     except LakeUnavailable as exc:
         log.warning(
-            "context hourly range failed",
+            "context hourly range falling back to serving",
             extra={"ctx_reason": f"{type(exc).__name__}: {exc}"},
         )
-        raise ApiProblem(
-            503,
-            "lake-unavailable",
-            "Context data unavailable",
-            "The lakehouse could not answer; retry once MinIO and Lakekeeper recover.",
-        ) from exc
+        request.app.state.metrics["fallbacks"] += 1
+        rows = repository.context_latest(topic, start=start, end=end)
+        source, stale = "serving", True
 
-    latest_rows: list[dict[str, Any]] = []
-    if rows:
-        latest = max(row["window_start"] for row in rows)
-        latest_rows = [row for row in rows if row["window_start"] == latest]
-        latest_rows.sort(
-            key=lambda row: (
-                str(row.get("category") or ""),
-                str(row.get("direction") or ""),
-            )
-        )
+    latest_rows = _latest_context_rows(rows)
 
     now, clock = get_clock(request)
-    response.headers["X-Data-Source"] = "lake"
-    response.headers["X-Data-Stale"] = "false"
+    response.headers["X-Data-Source"] = source
+    response.headers["X-Data-Stale"] = "true" if stale else "false"
     return ContextLatestOut(
         data=[ContextHour.model_validate(row) for row in latest_rows],
         meta=build_meta(
             request,
-            source="lake",
-            stale=False,
+            source=source,
+            stale=stale,
             freshness=freshness_payload(
                 repository.freshness_one("context"), now=now, clock=clock
             ),
@@ -100,6 +91,7 @@ def context_latest(
     "/causes",
     response_model=ContextCausesOut,
     summary="Context categories linked to the next hour's price move",
+    responses=FALLBACK_RESPONSES,
 )
 def context_causes(
     request: Request,
@@ -117,37 +109,52 @@ def context_causes(
     size = page_limit(limit, settings)
     try:
         rows = lake.context_price_link_range(cleaned, start, end, size)
+        source, stale = "lake", False
     except LakeUnavailable as exc:
         log.warning(
-            "context price link range failed",
+            "context price link range falling back to serving",
             extra={"ctx_reason": f"{type(exc).__name__}: {exc}"},
         )
-        raise ApiProblem(
-            503,
-            "lake-unavailable",
-            "Context price link unavailable",
-            "The lakehouse could not answer; retry once MinIO and Lakekeeper recover.",
-        ) from exc
+        request.app.state.metrics["fallbacks"] += 1
+        page = repository.context_price_link_range(
+            cleaned, start=start, end=end, limit=size
+        )
+        rows = page.rows
+        source, stale = "serving", True
 
     rows.sort(
         key=lambda row: (row["window_start"], str(row.get("symbol") or "")),
         reverse=True,
     )
     now, clock = get_clock(request)
-    response.headers["X-Data-Source"] = "lake"
-    response.headers["X-Data-Stale"] = "false"
+    response.headers["X-Data-Source"] = source
+    response.headers["X-Data-Stale"] = "true" if stale else "false"
     return ContextCausesOut(
         data=[ContextPriceLink.model_validate(row) for row in rows],
         meta=build_meta(
             request,
-            source="lake",
-            stale=False,
+            source=source,
+            stale=stale,
             freshness=freshness_payload(
                 repository.freshness_one("context"), now=now, clock=clock
             ),
             count=len(rows),
         ),
     )
+
+
+def _latest_context_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not rows:
+        return []
+    latest = max(row["window_start"] for row in rows)
+    latest_rows = [row for row in rows if row["window_start"] == latest]
+    latest_rows.sort(
+        key=lambda row: (
+            str(row.get("category") or ""),
+            str(row.get("direction") or ""),
+        )
+    )
+    return latest_rows
 
 
 def _topic(value: str) -> str:

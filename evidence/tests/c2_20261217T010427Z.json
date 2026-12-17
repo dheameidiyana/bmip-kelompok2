@@ -1,0 +1,22 @@
+{
+  "id": "C2-TESTS",
+  "generated_at": "2026-12-17T01:04:27.662652Z",
+  "timestamp": "20261217T010427Z",
+  "commit": "f235393",
+  "branch": "feat/c2-serving-api",
+  "owner": "anin",
+  "suite": "c2-full-offline",
+  "command": ".venv/Scripts/python.exe -m pytest -q",
+  "totals": {
+    "tests": 277,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_seconds": 91.237
+  },
+  "result": "pass",
+  "ruff": {
+    "command": ".venv/Scripts/python.exe -m ruff check src scripts tests deploy feature_repo",
+    "result": "All checks passed!"
+  }
+}

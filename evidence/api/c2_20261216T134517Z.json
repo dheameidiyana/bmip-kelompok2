@@ -1,0 +1,208 @@
+{
+  "id": "C2-API",
+  "timestamp": "20261216T134517Z",
+  "commit": "f235393",
+  "branch": "feat/c2-serving-api",
+  "owner": "anin",
+  "result": "pass",
+  "base_url": "http://127.0.0.1:8010",
+  "lake_reader": "pyiceberg",
+  "endpoints": [
+    {
+      "name": "sentiment_topics",
+      "method": "GET",
+      "path": "/v1/sentiment/topics",
+      "params": {
+        "symbol": "BTCUSDT"
+      },
+      "status": 200,
+      "data_source": "lake",
+      "stale": false,
+      "count": 20,
+      "headers": {
+        "x-data-source": "lake",
+        "x-data-stale": "false",
+        "x-request-id": "req-839d7dbef5864078",
+        "content-type": "application/json"
+      },
+      "meta": {
+        "request_id": "req-839d7dbef5864078",
+        "instance": "LAPTOP-SCCD4168",
+        "source": "lake",
+        "stale": false,
+        "clock": "live",
+        "as_of": "2026-12-16T13:45:25.727388Z",
+        "count": 20,
+        "next_cursor": null,
+        "freshness": {
+          "metric": "sentiment_topic",
+          "data_ts": "2026-11-13T14:00:00Z",
+          "age_seconds": 2850320.71,
+          "slo_seconds": 5400,
+          "status": "stale",
+          "as_of": "2026-12-16T13:45:20Z",
+          "clock": "live"
+        }
+      },
+      "sample": [
+        {
+          "topic": "BTCUSDT",
+          "window_start": "2026-11-13T13:00:00Z",
+          "post_count": 2,
+          "unique_authors": 2,
+          "mean_sentiment": -0.48839999999999995,
+          "positive_share": 0.0,
+          "negative_share": 1.0,
+          "neutral_share": 0.0,
+          "engagement_per_post": 0.5,
+          "top_hashtags": [
+            "bitcoin",
+            "crypto"
+          ],
+          "sentiment_model_version": "vaderSentiment-3.3.2"
+        },
+        {
+          "topic": "BTCUSDT",
+          "window_start": "2026-11-13T08:00:00Z",
+          "post_count": 1,
+          "unique_authors": 1,
+          "mean_sentiment": 0.128,
+          "positive_share": 1.0,
+          "negative_share": 0.0,
+          "neutral_share": 0.0,
+          "engagement_per_post": 5.0,
+          "top_hashtags": [
+            "btc",
+            "crypto",
+            "mining"
+          ],
+          "sentiment_model_version": "vaderSentiment-3.3.2"
+        }
+      ]
+    },
+    {
+      "name": "context_latest",
+      "method": "GET",
+      "path": "/v1/context/latest",
+      "params": {
+        "symbol": "BTCUSDT"
+      },
+      "status": 200,
+      "data_source": "lake",
+      "stale": false,
+      "count": 2,
+      "headers": {
+        "x-data-source": "lake",
+        "x-data-stale": "false",
+        "x-request-id": "req-c3f32114038647b5",
+        "content-type": "application/json"
+      },
+      "meta": {
+        "request_id": "req-c3f32114038647b5",
+        "instance": "LAPTOP-SCCD4168",
+        "source": "lake",
+        "stale": false,
+        "clock": "live",
+        "as_of": "2026-12-16T13:45:32.916211Z",
+        "count": 2,
+        "next_cursor": null,
+        "freshness": {
+          "metric": "context",
+          "data_ts": "2026-11-13T14:00:00Z",
+          "age_seconds": 2850327.887,
+          "slo_seconds": 5400,
+          "status": "stale",
+          "as_of": "2026-12-16T13:45:27Z",
+          "clock": "live"
+        }
+      },
+      "sample": [
+        {
+          "topic": "BTCUSDT",
+          "window_start": "2026-11-13T13:00:00Z",
+          "category": "adoption",
+          "direction": "neutral",
+          "post_count": 1,
+          "share": 0.5,
+          "top_keywords": [
+            "wallet"
+          ]
+        },
+        {
+          "topic": "BTCUSDT",
+          "window_start": "2026-11-13T13:00:00Z",
+          "category": "macro",
+          "direction": "bearish",
+          "post_count": 1,
+          "share": 0.5,
+          "top_keywords": [
+            "cpi",
+            "macro",
+            "risk-off"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "context_causes",
+      "method": "GET",
+      "path": "/v1/context/causes",
+      "params": {
+        "symbol": "BTCUSDT"
+      },
+      "status": 200,
+      "data_source": "lake",
+      "stale": false,
+      "count": 5,
+      "headers": {
+        "x-data-source": "lake",
+        "x-data-stale": "false",
+        "x-request-id": "req-257d977c347a4024",
+        "content-type": "application/json"
+      },
+      "meta": {
+        "request_id": "req-257d977c347a4024",
+        "instance": "LAPTOP-SCCD4168",
+        "source": "lake",
+        "stale": false,
+        "clock": "live",
+        "as_of": "2026-12-16T13:45:40.039686Z",
+        "count": 5,
+        "next_cursor": null,
+        "freshness": {
+          "metric": "context",
+          "data_ts": "2026-11-13T14:00:00Z",
+          "age_seconds": 2850335.026,
+          "slo_seconds": 5400,
+          "status": "stale",
+          "as_of": "2026-12-16T13:45:35Z",
+          "clock": "live"
+        }
+      },
+      "sample": [
+        {
+          "symbol": "BTCUSDT",
+          "window_start": "2026-11-13T13:00:00Z",
+          "next_1h_return": -1.8379751395998724e-05,
+          "price_move": "down",
+          "dominant_cause_up": null,
+          "dominant_cause_down": "macro"
+        },
+        {
+          "symbol": "BTCUSDT",
+          "window_start": "2026-11-13T08:00:00Z",
+          "next_1h_return": 0.0,
+          "price_move": "flat",
+          "dominant_cause_up": null,
+          "dominant_cause_down": "etf_institutional"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "all_status_200": true,
+    "all_source_lake": true,
+    "all_non_empty": true,
+    "headers_present": true
+  }
+}

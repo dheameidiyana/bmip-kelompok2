@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Query, Request, Response
 
 from bmip.api.deps import (
+    FALLBACK_RESPONSES,
     build_meta,
     freshness_payload,
     get_clock,
@@ -132,6 +133,7 @@ def sentiment_range(
     "/topics",
     response_model=SentimentTopicPage,
     summary="Hourly sentiment per topic/symbol",
+    responses=FALLBACK_RESPONSES,
 )
 def sentiment_topics(
     request: Request,
@@ -149,29 +151,18 @@ def sentiment_topics(
     start, end = window(start, end, settings)
     size = page_limit(limit, settings)
     end = _apply_cursor(end, cursor)
-    try:
-        rows = lake.sentiment_topic_range(topic, start, end, size + 1)
-    except LakeUnavailable as exc:
-        log.warning(
-            "sentiment topic range failed",
-            extra={"ctx_reason": f"{type(exc).__name__}: {exc}"},
-        )
-        raise ApiProblem(
-            503,
-            "lake-unavailable",
-            "Topic sentiment unavailable",
-            "The lakehouse could not answer; retry once MinIO and Lakekeeper recover.",
-        ) from exc
-    page = _trim(rows, size)
+    page, source, stale = _sentiment_topic_range(
+        lake, repository, topic, start, end, size, request
+    )
     now, clock = get_clock(request)
-    response.headers["X-Data-Source"] = "lake"
-    response.headers["X-Data-Stale"] = "false"
+    response.headers["X-Data-Source"] = source
+    response.headers["X-Data-Stale"] = "true" if stale else "false"
     return SentimentTopicPage(
         data=[SentimentTopicHour.model_validate(row) for row in page.rows],
         meta=build_meta(
             request,
-            source="lake",
-            stale=False,
+            source=source,
+            stale=stale,
             freshness=freshness_payload(
                 repository.freshness_one("sentiment_topic"), now=now, clock=clock
             ),
@@ -259,5 +250,29 @@ def _sentiment_range(
         request.app.state.metrics["fallbacks"] += 1
         page = repository.sentiment_range(
             start=start, end=end, limit=limit, cursor=None
+        )
+        return page, "serving", True
+
+
+def _sentiment_topic_range(
+    lake: Any,
+    repository: ServingRepository,
+    topic: str,
+    start: datetime | None,
+    end: datetime | None,
+    limit: int,
+    request: Request,
+) -> tuple[Page, str, bool]:
+    try:
+        rows = lake.sentiment_topic_range(topic, start, end, limit + 1)
+        return _trim(rows, limit), "lake", False
+    except LakeUnavailable as exc:
+        log.warning(
+            "sentiment topic range falling back to serving",
+            extra={"ctx_reason": f"{type(exc).__name__}: {exc}"},
+        )
+        request.app.state.metrics["fallbacks"] += 1
+        page = repository.sentiment_topic_range(
+            topic, start=start, end=end, limit=limit, cursor=None
         )
         return page, "serving", True
