@@ -1,0 +1,81 @@
+{
+  "candidate": "e1_ridge",
+  "features": [
+    {
+      "feature": "rv_60m",
+      "importance": 0.0002829621540308253,
+      "share": 0.316960713898563
+    },
+    {
+      "feature": "rv_15m",
+      "importance": 0.0001648979931006842,
+      "share": 0.18471086987816546
+    },
+    {
+      "feature": "hl_range_1m",
+      "importance": 0.00012717619014377242,
+      "share": 0.14245670470291313
+    },
+    {
+      "feature": "vwap_dev",
+      "importance": 7.457536700100128e-05,
+      "share": 0.08353577051618602
+    },
+    {
+      "feature": "rv_5m",
+      "importance": 5.42185477195706e-05,
+      "share": 0.060733032127915906
+    },
+    {
+      "feature": "trade_count_60m",
+      "importance": 4.0827241617546304e-05,
+      "share": 0.04573272950204102
+    },
+    {
+      "feature": "symbol_BTCUSDT",
+      "importance": 2.7012570108016414e-05,
+      "share": 0.030258193131860126
+    },
+    {
+      "feature": "ret_60m",
+      "importance": 2.216102425612095e-05,
+      "share": 0.024823722780178824
+    },
+    {
+      "feature": "volume_z_60m",
+      "importance": 2.2030586220477723e-05,
+      "share": 0.02467761231166543
+    },
+    {
+      "feature": "ret_5m",
+      "importance": 2.1755861151953783e-05,
+      "share": 0.024369878388224582
+    },
+    {
+      "feature": "symbol_SOLUSDT",
+      "importance": 1.9685055858788466e-05,
+      "share": 0.02205026103050861
+    },
+    {
+      "feature": "symbol_XRPUSDT",
+      "importance": 1.7268200365186642e-05,
+      "share": 0.019343014737217227
+    },
+    {
+      "feature": "symbol_BNBUSDT",
+      "importance": 1.2656549692818946e-05,
+      "share": 0.014177263527939899
+    },
+    {
+      "feature": "ret_15m",
+      "importance": 2.7925242960698705e-06,
+      "share": 0.003128052574709214
+    },
+    {
+      "feature": "symbol_ETHUSDT",
+      "importance": 2.7158635767149374e-06,
+      "share": 0.003042180891911415
+    }
+  ],
+  "timestamp": "20261217T045858Z"
+}

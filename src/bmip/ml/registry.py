@@ -19,6 +19,7 @@ def upsert_model_metric(
     version: str,
     alias: str | None,
     metrics: dict[str, Any],
+    model_name: str = MODEL_NAME,
 ) -> None:
     with psycopg.connect(settings.postgres_dsn) as connection:
         connection.execute(
@@ -31,7 +32,7 @@ def upsert_model_metric(
                 metrics = EXCLUDED.metrics,
                 created_at = now()
             """,
-            (MODEL_NAME, version, alias, Jsonb(metrics)),
+            (model_name, version, alias, Jsonb(metrics)),
         )
         connection.commit()
 
@@ -57,10 +58,69 @@ def promotion_plan(
     }
 
 
+def apply_promotion(
+    client: Any,
+    settings: Settings | None,
+    *,
+    candidate_version: str,
+    plan: dict[str, str | None],
+    metrics: dict[str, Any],
+    reason: str,
+    decision_ts: datetime | None = None,
+    model_name: str = MODEL_NAME,
+) -> dict[str, Any]:
+    """Apply a promotion plan to live MLflow aliases and the serving mirror.
+
+    Every candidate becomes the ``challenger`` alias. A promoted candidate also
+    becomes ``champion`` and the previous champion moves to ``archived``; a
+    rejected candidate never changes the champion alias.
+    """
+    promoted = plan["decision"] == "promoted"
+    client.set_registered_model_alias(model_name, "challenger", candidate_version)
+    if promoted:
+        archived_version = plan.get("archived_version")
+        if archived_version:
+            client.set_registered_model_alias(
+                model_name, "archived", str(archived_version)
+            )
+        client.set_registered_model_alias(model_name, "champion", candidate_version)
+    if settings is not None:
+        upsert_model_metric(
+            settings,
+            version=candidate_version,
+            alias="champion" if promoted else "challenger",
+            metrics=metrics,
+            model_name=model_name,
+        )
+        if promoted:
+            archive_champion_metrics(
+                settings,
+                new_champion_version=candidate_version,
+                model_name=model_name,
+            )
+        record_decision(
+            settings,
+            champion_version=plan.get("champion_after"),
+            challenger_version=candidate_version,
+            decision=plan["decision"],
+            reason=reason,
+            metrics=metrics,
+            decision_ts=decision_ts,
+            model_name=model_name,
+        )
+    return {
+        "version": candidate_version,
+        "gate_pass": promoted,
+        "champion": promoted,
+        **plan,
+    }
+
+
 def archive_champion_metrics(
     settings: Settings,
     *,
     new_champion_version: str,
+    model_name: str = MODEL_NAME,
 ) -> None:
     with psycopg.connect(settings.postgres_dsn) as connection:
         connection.execute(
@@ -71,7 +131,7 @@ def archive_champion_metrics(
               AND alias = 'champion'
               AND version <> %s
             """,
-            (MODEL_NAME, new_champion_version),
+            (model_name, new_champion_version),
         )
         connection.commit()
 
@@ -85,6 +145,7 @@ def record_decision(
     reason: str,
     metrics: dict[str, Any],
     decision_ts: datetime | None = None,
+    model_name: str = MODEL_NAME,
 ) -> None:
     timestamp = decision_ts or datetime.now(UTC)
     with psycopg.connect(settings.postgres_dsn) as connection:
@@ -102,7 +163,7 @@ def record_decision(
                 metrics = EXCLUDED.metrics
             """,
             (
-                MODEL_NAME,
+                model_name,
                 timestamp,
                 champion_version,
                 challenger_version,
