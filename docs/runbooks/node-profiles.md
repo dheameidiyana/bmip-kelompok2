@@ -72,21 +72,29 @@ ARCHITECTURE §5.4.
 | Node | OS | RAM (GB) | Available RAM (GB) | CPU threads | Disk C: used / free (GB) | Docker images / volumes |
 | --- | --- | --- | --- | --- | --- | --- |
 | N3 | Windows 11 Home Single Language | 15.7 | 0.9–1.4 | 12 | 464.9 / 69.7 | 23.9 GB images, 6.9 GB volumes |
+| N4 | not sampled | 15.8 | 2.4 | not sampled | 306.3 / 41.1 | not sampled |
 
 At sample time Docker Desktop was active, so the 0.9–1.4 GB available RAM on N3
-is the realistic headroom with the governance stack and Docker VM running.
-Per-node D2 evidence: `evidence/deploy/node-hardening_n3_20261218.json`
-(local) and `evidence/deploy/node-hardening_n2_20261218.json` (hosts,
-firewall, containers, health from the N2 owner).
+is the realistic headroom with the governance stack and Docker VM running. N4
+had 2.4 GB available with Prometheus, Grafana, Loki, Alertmanager, cAdvisor,
+and the exporters running.
+
+Per-node D2 evidence: `evidence/deploy/node-hardening_n1_20261218.json`,
+`node-hardening_n2_20261218.json`, `node-hardening_n3_20261218.json`, and
+`node-hardening_n4_20261218.json` (hosts, firewall, containers, health). All
+four nodes pass health; the seven Prometheus scrape jobs are `up`; the stream
+processor listens on N1 `9101`. The N1 check initially returned HTTP 503 for
+`https://grafana.bmip.local/` before the N4 firewall/healthcheck settled; the
+retest returned `200` and N1 to N4:3000 TCP succeeds.
 
 ## Limits that must be said out loud
 
 - The C3-C live check starts N1+N2 on **one laptop** with the same compose
   project. It proves the role split and the cross-node env wiring, not a real
   two-laptop network. The handoff records this.
-- Four Tailscale devices exist for N1–N4 (`deploy/env/node*.env`); the D2
-  live evidence records hosts, firewall, node health, and Prometheus targets
-  collected from each node (see `evidence/index.md`).
+- Four Tailscale devices exist for N1–N4 (`deploy/env/node*.env`); D2 live
+  evidence covers hosts, scoped firewall, node health, and Prometheus targets
+  for all four nodes (see `evidence/index.md`).
 - `deploy/env/node*.env` are committed because they contain no secrets. Real
   secrets stay in the root `.env`.
 
