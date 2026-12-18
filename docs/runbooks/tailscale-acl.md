@@ -62,6 +62,11 @@ Port 443 on N1 is only reachable from `tag:bmip-user`; other nodes such as N2
 are intentionally denied and use N1 `8000,5432,9000,8181,9092,9101` instead.
 Do not treat a failed `n2 -> n1:443` probe as a defect.
 
+D2 close-out (2026-12-18): validasi offline PASS tercatat di
+`evidence/security/tailscale-acl_20261218T091957Z.json`; hasil live tetap
+`status_only` karena tidak ada perangkat `tag:bmip-user`. Probe live tetap
+opsional dan tidak dijalankan untuk close-out.
+
 If a `tag:bmip-user` device becomes available later, run from it:
 
 ```powershell
