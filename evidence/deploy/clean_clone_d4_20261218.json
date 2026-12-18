@@ -1,0 +1,92 @@
+{
+  "id": "D4-CLEAN-CLONE",
+  "timestamp": "20261218T144808Z",
+  "generated_at": "2026-12-18T14:48:08Z",
+  "result": "pass_with_deviations",
+  "source": {
+    "branch": "dev",
+    "commit": "752b76e",
+    "clone_path": "E:\\5 DABD\\project\\bmip-d4-clean",
+    "docker_project": "bmip-d4-clean",
+    "fresh_volumes": true,
+    "owner": "anin"
+  },
+  "environment": {
+    "host": "ANIN (N1)",
+    "os": "Windows 11",
+    "compose": [
+      "deploy/compose.base.yml",
+      "deploy/compose.dev.yml",
+      "deploy/compose.ml.yml"
+    ],
+    "profiles": ["n1", "n2", "n3", "n4"],
+    "running_containers": 19,
+    "healthy_containers": 18,
+    "postgres_exporter": "running (no healthcheck)",
+    "dashboard_health_http": 200,
+    "api_ready_http": 200,
+    "mlflow_health_http": 200,
+    "grafana_health_http": 200
+  },
+  "checks": {
+    "clone_and_stack": {
+      "status": "pass_after_retry",
+      "detail": "clone dev at 752b76e; make.ps1 dev-up retried after api-2 initial unhealthy; 19 containers up (18 healthy); doctor evidence health_20261218T1416_752b76e.md PASS 17 checks"
+    },
+    "replay_market": {
+      "status": "pass",
+      "detail": "tests/fixtures/binance_agg_trades.jsonl -> 3 rows bronze"
+    },
+    "replay_social": {
+      "status": "pass_with_fixture_date_adjustment",
+      "detail": "original fixture 2026-11-10 rejected by 30-day SOCIAL_MAX_AGE; local copy shifted to 2026-12-10T14:05Z/14:06:30Z for the run, then git restore tests/fixtures/bluesky_posts.json; 2 rows bronze, 0 quarantined"
+    },
+    "stream_once": {
+      "status": "pass_after_repair",
+      "detail": "stream --once --group d4-clean-smoke --idle-timeout 30; after interrupted run removed orphan silver market tables/prefix, rewind group, reran; final lag 0"
+    },
+    "backfill_binance": {
+      "status": "pass",
+      "detail": "2026-12-09..2026-12-11, 5 symbols, 21600 rows, 0 failures, 37.97 s",
+      "evidence": "evidence/backfill/binance_klines_20261218T143645Z.json"
+    },
+    "gold": {
+      "status": "pass",
+      "detail": "final dbt PASS=63/63; gold quality pass; published gold.mart_market 361 rows, gold.mart_sentiment 1, gold.mart_sentiment_topic 1, gold.mart_context_hourly 2, gold.mart_context_price_link 1, gold.mart_ml 361"
+    },
+    "serving": {
+      "status": "pass",
+      "detail": "serving load succeeded; counts market_hourly 361, market_latest 5, sentiment_hourly 1, sentiment_topic_hourly 1, context_hourly 2, context_price_link 1, registry_rows 16; logical_hash 3345332a626422c3d326152f9d4a2c1f8a80bb0dd68e5b9ec2d2c5fad8ba3b0c"
+    },
+    "e2e_smoke": {
+      "status": "pass",
+      "detail": "scripts/e2e_smoke.py PASS all checks (traefik ping/api, api ready, minio live, lakekeeper health, replay idempotent, bronze counts stable, ledger batches)",
+      "evidence": "evidence/e2e/SMOKE-W1A_20261218T1445_752b76e.txt"
+    },
+    "clean_clone_benchmark": {
+      "status": "partial",
+      "detail": "w2d_benchmark --smoke --steps api,inference,throughput: 4 rows, 0 resources; api-latest p95 25,7 ms pass, api-range-14d p95 61,6 ms pass, throughput-replay 100,08 trade/s pass, inference partial (not_available 20/20 because fresh registry has no champion)",
+      "evidence": "evidence/benchmark/clean_clone/matrix.csv"
+    }
+  },
+  "deviations": [
+    "make.ps1 dev-up perlu retry karena service/api-2 sempat unhealthy pada percobaan pertama; percobaan berikutnya selesai dan doctor PASS.",
+    "Helper PowerShell sementara memakai ErrorActionPreference=Stop sehingga UserWarning pyiceberg (Delete operation did not match any records) menghentikan langkah pipeline; langkah dilanjutkan ulang.",
+    "Setelah run terputus, stream gagal InvalidLocation untuk silver.market_trades; tabel silver market di-reset, prefix dibersihkan (0 objek), consumer group di-rewind, lalu stream dijalankan ulang.",
+    "Gold DQ awal menolak gold-market-hourly-gap, gold-ml-no-leakage, dan gold-context-price-link-rows-present karena fixture market hanya 1 jam; backfill market 2026-12-09..2026-12-11 (21600 baris) dijalankan sehingga build_gold final PASS.",
+    "Fixture tests/fixtures/bluesky_posts.json disalin/diubah sementara ke 2026-12-10 agar lolos kontrak SOCIAL_MAX_AGE 30 hari, lalu dikembalikan dengan git restore pada akhir run; git status clean clone hanya evidence baru.",
+    "Peringatan lineage post failed muncul karena Marquez/governance tidak aktif di profil dev; tidak memengaruhi replay, gold, serving, e2e, atau benchmark.",
+    "Doctor api-ready saat check awal mencatat lake=false, serving=true (HTTP 200); e2e smoke dan benchmark API tetap lulus lewat serving fallback.",
+    "Benchmark clean clone inference PARTIAL (not_available) karena registry fresh clone kosong; training/promotion tidak dijalankan di clean clone.",
+    "Operasi pemulihan memakai skrip sementara di folder Temp (tidak di-commit); transcript lengkap disimpan lokal di hasil N1 dan tidak di-commit ke repo."
+  ],
+  "evidence": [
+    "evidence/deploy/health_20261218T1416_752b76e.md",
+    "evidence/e2e/SMOKE-W1A_20261218T1445_752b76e.txt",
+    "evidence/benchmark/clean_clone/matrix.csv",
+    "evidence/benchmark/clean_clone/matrix.json",
+    "evidence/benchmark/clean_clone/resources.csv",
+    "evidence/benchmark/clean_clone/summary.md",
+    "evidence/backfill/binance_klines_20261218T143645Z.json"
+  ]
+}

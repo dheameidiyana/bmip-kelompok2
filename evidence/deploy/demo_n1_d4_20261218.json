@@ -1,0 +1,24 @@
+{
+  "id": "D4-DEMO-N1",
+  "timestamp": "20261218T144848Z",
+  "generated_at": "2026-12-18T14:48:48Z",
+  "result": "pass",
+  "host": "ANIN (N1)",
+  "commit": "752b76e",
+  "source": "demo pada stack empat node yang sudah berjalan dari N1 (bukan clean clone)",
+  "checks": [
+    {"url": "https://api.bmip.local/health/ready", "http_code": 200},
+    {"url": "https://app.bmip.local/", "http_code": 200},
+    {"url": "https://catalog.bmip.local/", "http_code": 200},
+    {"url": "https://docs.bmip.local/", "http_code": 200},
+    {"url": "https://grafana.bmip.local/", "http_code": 200}
+  ],
+  "observed": {
+    "api_health_ready": 200,
+    "dashboard_app": 200,
+    "catalog": 200,
+    "docs": 200,
+    "grafana": 200
+  },
+  "notes": "Dijalankan dari N1 setelah clean clone D4; hosts *.bmip.local mengarah ke 100.104.169.88 dan Traefik N1 merutekan ke N1/N3/N4."
+}

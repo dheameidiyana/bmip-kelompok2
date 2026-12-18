@@ -1,0 +1,94 @@
+id        : E2E-W1A
+timestamp : 2026-12-18T14:45:32Z
+commit    : 752b76e
+command   : python scripts/e2e_smoke.py
+result    : PASS
+owner     : dhea
+
+| Check | Status | Detail |
+|---|---|---|
+| `traefik/ping` | PASS | HTTP 200 |
+| `traefik/api` | PASS | HTTP 200 |
+| `api/ready` | PASS | HTTP 200 |
+| `minio/live` | PASS | HTTP 200 |
+| `lakekeeper/health` | PASS | HTTP 200 |
+| `ingest/market/warmup` | PASS | exit=0 status=skipped_identical |
+| `ingest/social/warmup` | PASS | exit=0 status=skipped_identical |
+| `ingest/market/first` | PASS | exit=0 status=skipped_identical |
+| `ingest/social/first` | PASS | exit=0 status=skipped_identical |
+| `ingest/market/second` | PASS | exit=0 status=skipped_identical |
+| `ingest/social/second` | PASS | exit=0 status=skipped_identical |
+| `ingest/market/idempotent` | PASS | first=skipped_identical second=skipped_identical |
+| `ingest/social/idempotent` | PASS | first=skipped_identical second=skipped_identical |
+| `bronze/counts-stable` | PASS | before={"bronze.market_trade_raw": 3, "bronze.social_post_raw": 2} after={"bronze.market_trade_raw": 3, "bronze.social_post_raw": 2} |
+| `ledger/batches` | PASS | expected=['market-binance_vision-20261110T140001-900000003', 'social-bluesky-20261210T140500-823f50ea'] rows=[{'batch_id': 'market-binance_vision-20261110T140001-900000003', 'checksum': 'fca553007fd161c60f64169d7626123bc7ff7aca12667f76b4ecba25d389ba07', 'row_count': 3, 'status': 'skipped_identical'}, {'batch_id': 'social-bluesky-20261210T140500-823f50ea', 'checksum': '823f50ea996616226e4de300e35d1b87b44e675d25cda313b10f7bc903642d0a', 'row_count': 2, 'status': 'skipped_identical'}] |
+
+=== replay output ===
+$ python -m bmip.ingestion.cli market --replay tests/fixtures/binance_agg_trades.jsonl
+exit_code: 0
+{"timestamp": "2026-12-18T14:46:20.130+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:20.147+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:24.295+00:00", "severity": "INFO", "service": "bmip", "logger": "bmip.ingestion.pipeline", "message": "batch skipped because the checksum is unchanged", "batch_id": "market-binance_vision-20261110T140001-900000003", "checksum": "fca553007fd161c60f64169d7626123bc7ff7aca12667f76b4ecba25d389ba07"}
+{
+  "market": {
+    "batch_id": "market-binance_vision-20261110T140001-900000003",
+    "source": "binance_vision",
+    "row_count": 3,
+    "checksum": "fca553007fd161c60f64169d7626123bc7ff7aca12667f76b4ecba25d389ba07",
+    "status": "skipped_identical",
+    "bronze_table": "bronze.market_trade_raw",
+    "quarantined": 0
+  }
+}
+
+$ python -m bmip.ingestion.cli social --replay tests/fixtures/bluesky_posts.json
+exit_code: 0
+{"timestamp": "2026-12-18T14:46:30.324+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:30.337+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:34.441+00:00", "severity": "INFO", "service": "bmip", "logger": "bmip.ingestion.pipeline", "message": "batch skipped because the checksum is unchanged", "batch_id": "social-bluesky-20261210T140500-823f50ea", "checksum": "823f50ea996616226e4de300e35d1b87b44e675d25cda313b10f7bc903642d0a"}
+{
+  "social": {
+    "batch_id": "social-bluesky-20261210T140500-823f50ea",
+    "source": "bluesky",
+    "row_count": 2,
+    "checksum": "823f50ea996616226e4de300e35d1b87b44e675d25cda313b10f7bc903642d0a",
+    "status": "skipped_identical",
+    "bronze_table": "bronze.social_post_raw",
+    "quarantined": 0
+  }
+}
+
+$ python -m bmip.ingestion.cli market --replay tests/fixtures/binance_agg_trades.jsonl
+exit_code: 0
+{"timestamp": "2026-12-18T14:46:42.341+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:42.355+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:46.487+00:00", "severity": "INFO", "service": "bmip", "logger": "bmip.ingestion.pipeline", "message": "batch skipped because the checksum is unchanged", "batch_id": "market-binance_vision-20261110T140001-900000003", "checksum": "fca553007fd161c60f64169d7626123bc7ff7aca12667f76b4ecba25d389ba07"}
+{
+  "market": {
+    "batch_id": "market-binance_vision-20261110T140001-900000003",
+    "source": "binance_vision",
+    "row_count": 3,
+    "checksum": "fca553007fd161c60f64169d7626123bc7ff7aca12667f76b4ecba25d389ba07",
+    "status": "skipped_identical",
+    "bronze_table": "bronze.market_trade_raw",
+    "quarantined": 0
+  }
+}
+
+$ python -m bmip.ingestion.cli social --replay tests/fixtures/bluesky_posts.json
+exit_code: 0
+{"timestamp": "2026-12-18T14:46:52.350+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:52.367+00:00", "severity": "INFO", "service": "bmip", "logger": "pyiceberg.io", "message": "Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO"}
+{"timestamp": "2026-12-18T14:46:56.504+00:00", "severity": "INFO", "service": "bmip", "logger": "bmip.ingestion.pipeline", "message": "batch skipped because the checksum is unchanged", "batch_id": "social-bluesky-20261210T140500-823f50ea", "checksum": "823f50ea996616226e4de300e35d1b87b44e675d25cda313b10f7bc903642d0a"}
+{
+  "social": {
+    "batch_id": "social-bluesky-20261210T140500-823f50ea",
+    "source": "bluesky",
+    "row_count": 2,
+    "checksum": "823f50ea996616226e4de300e35d1b87b44e675d25cda313b10f7bc903642d0a",
+    "status": "skipped_identical",
+    "bronze_table": "bronze.social_post_raw",
+    "quarantined": 0
+  }
+}
+
