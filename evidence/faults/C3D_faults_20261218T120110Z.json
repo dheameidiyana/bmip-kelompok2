@@ -1,0 +1,21 @@
+{
+  "id": "C3D-FAULTS",
+  "timestamp": "2026-12-18T12:01:10Z",
+  "commit": "3ce0477",
+  "owner": "lois",
+  "result": "PASS",
+  "scenarios": 1,
+  "rows": [
+    {
+      "scenario": "minio",
+      "fault": "kill MinIO",
+      "started_at": "2026-12-18T12:00:26Z",
+      "detected_at": "2026-12-18T12:00:37Z",
+      "recovered_at": "2026-12-18T12:01:10Z",
+      "rto_seconds": 41.16,
+      "status": "PASS",
+      "evidence": "evidence/faults/C3D_minio_20261218T120110Z.json",
+      "detail": "{\"fallback_checks\": [{\"path\": \"/v1/market/volatility/range\", \"status\": 200, \"x_data_stale\": \"true\", \"x_data_source\": \"serving\", \"meta_source\": \"serving\", \"rows\": 5, \"elapsed_seconds\": 7.532, \"pass\": true}, {\"path\": \"/v1/sentiment/hourly\", \"status\": 200, \"x_data_stale\": \"true\", \"x_data_source\": \"serving\", \"meta_source\": \"serving\", \"rows\": 5, \"elapsed_seconds\": 7.5, \"pass\": true}, {\"path\": \"/v1/market/ohlc\", \"status\": 200, \"x_data_stale\": \"true\", \"x_data_source\": \"serving\", \"meta_source\": \"serving"
+    }
+  ]
+}

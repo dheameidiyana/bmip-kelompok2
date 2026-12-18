@@ -1,0 +1,28 @@
+{
+  "id": "T-42-B2",
+  "timestamp": "2026-12-18T11:39:11Z",
+  "commit": "3ce0477",
+  "command": "python scripts/c3d_b1_b2_probe.py --steps b2",
+  "result": "PASS",
+  "owner": "anin",
+  "table": "silver.c3d_b2_probe",
+  "table_location": "s3://lakehouse/warehouse/silver.db/c3d_b2_probe_4adff48c",
+  "partitions": 10,
+  "rows_per_partition": 5000,
+  "full_rows": 50000,
+  "pruned_rows": 5000,
+  "full_ms": 257.384,
+  "pruned_ms": 67.151,
+  "full_runs_ms": [
+    257.384,
+    226.82,
+    518.678
+  ],
+  "pruned_runs_ms": [
+    38.508,
+    115.435,
+    67.151
+  ],
+  "speedup": 3.83,
+  "note": "10 partitions x 5,000 rows; full scan versus EqualTo(event_date, latest)."
+}

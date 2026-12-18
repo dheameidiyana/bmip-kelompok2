@@ -4,29 +4,29 @@
 One-hour realized-volatility prediction for five Binance spot USDT pairs.
 
 ## Data
-- Dataset: `mart_ml@5140919656823466503`
-- Snapshot SHA-256: `7784d9e682b16a3c531ce7c80f85e13bf7638cfbe71e1ef4b116eee91a4d9bc5`
+- Dataset: `mart_ml@7253050521211492746`
+- Snapshot SHA-256: `27aa21e8134242fdd0b9b9d2f82f254ef2435c85b910189e1b7590c6fa66051f`
 - Rows: 3830
 - Symbols: BNBUSDT, BTCUSDT, ETHUSDT, SOLUSDT, XRPUSDT
 - Range: 2026-11-10T02:00:00+00:00 to 2026-12-11T23:00:00+00:00
-- Sentiment coverage: 7.18%
-- Selection note: E1 won on validation MAE.
+- Sentiment coverage: 59.79%
+- Selection note: E2 won on validation MAE with usable sentiment coverage.
 
 ## Features
-`ret_5m`, `ret_15m`, `ret_60m`, `rv_5m`, `rv_15m`, `rv_60m`, `volume_z_60m`, `trade_count_60m`, `hl_range_1m`, `vwap_dev`, `symbol_BTCUSDT`, `symbol_ETHUSDT`, `symbol_BNBUSDT`, `symbol_SOLUSDT`, `symbol_XRPUSDT`
+`ret_5m`, `ret_15m`, `ret_60m`, `rv_5m`, `rv_15m`, `rv_60m`, `volume_z_60m`, `trade_count_60m`, `hl_range_1m`, `vwap_dev`, `symbol_BTCUSDT`, `symbol_ETHUSDT`, `symbol_BNBUSDT`, `symbol_SOLUSDT`, `symbol_XRPUSDT`, `sent_mean_1h`, `sent_pos_share`, `sent_neg_share`, `post_count_1h`, `engagement_1h`, `topic_sent_mean_1h`, `topic_sent_pos_share`, `topic_sent_neg_share`, `topic_post_count_1h`, `topic_engagement_1h`, `ctx_regulation_1h`, `ctx_etf_1h`, `ctx_macro_1h`, `ctx_security_1h`, `ctx_technical_1h`, `ctx_adoption_1h`, `ctx_bull_share_1h`, `ctx_bear_share_1h`
 
 ## Split and label
 Chronological 70/15/15 by event date, seed 42, no shuffle. Label is
 `label_rv_next_1h`; features end before the label window.
 
 ## Metrics
-- Validation MAE: 0.0004542622
-- Validation RMSE: 0.0008472803
-- Validation directional accuracy: 0.5983
-- Test MAE: 0.0002400571
-- Test RMSE: 0.0003611393
-- Test directional accuracy: 0.6633
-- Gate MAE improvement: 10.6188%
+- Validation MAE: 0.0004519240
+- Validation RMSE: 0.0008429086
+- Validation directional accuracy: 0.6033
+- Test MAE: 0.0002471314
+- Test RMSE: 0.0003661005
+- Test directional accuracy: 0.6617
+- Gate MAE improvement: 7.9848%
 - Gate passed: True
 - Gate comparison: persistence-baseline
 
@@ -34,16 +34,16 @@ Chronological 70/15/15 by event date, seed 42, no shuffle. Label is
 
 | Feature | Importance | Share |
 |---|---:|---:|
-| `rv_60m` | 0.0002829622 | 31.6961% |
-| `rv_15m` | 0.0001648980 | 18.4711% |
-| `hl_range_1m` | 0.0001271762 | 14.2457% |
-| `vwap_dev` | 0.0000745754 | 8.3536% |
-| `rv_5m` | 0.0000542185 | 6.0733% |
-| `trade_count_60m` | 0.0000408272 | 4.5733% |
-| `symbol_BTCUSDT` | 0.0000270126 | 3.0258% |
-| `ret_60m` | 0.0000221610 | 2.4824% |
-| `volume_z_60m` | 0.0000220306 | 2.4678% |
-| `ret_5m` | 0.0000217559 | 2.4370% |
+| `rv_60m` | 0.0003187255 | 30.2992% |
+| `rv_15m` | 0.0001412852 | 13.4311% |
+| `hl_range_1m` | 0.0001192926 | 11.3404% |
+| `sent_neg_share` | 0.0000594581 | 5.6523% |
+| `vwap_dev` | 0.0000563900 | 5.3606% |
+| `rv_5m` | 0.0000539605 | 5.1297% |
+| `engagement_1h` | 0.0000414913 | 3.9443% |
+| `ret_60m` | 0.0000404003 | 3.8406% |
+| `trade_count_60m` | 0.0000352026 | 3.3465% |
+| `post_count_1h` | 0.0000290006 | 2.7569% |
 
 <!-- BASELINES:START -->
 ## Baselines
@@ -60,11 +60,11 @@ EWMA uses `alpha=0.06` (`lambda=0.94`) and is shifted one hour so the prediction
 <!-- BASELINES:END -->
 
 ## Per-symbol test MAE
-- BNBUSDT: 0.0002014634
-- BTCUSDT: 0.0002541954
-- ETHUSDT: 0.0002555422
-- SOLUSDT: 0.0002630707
-- XRPUSDT: 0.0002260137
+- BNBUSDT: 0.0002044768
+- BTCUSDT: 0.0002597546
+- ETHUSDT: 0.0002636014
+- SOLUSDT: 0.0002726307
+- XRPUSDT: 0.0002351935
 
 ## Out-of-scope use
 - Do not use this model as financial advice, a trading signal, or a risk-management system.

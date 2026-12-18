@@ -1,0 +1,9 @@
+timestamp,container,cpu_percent,mem_usage,mem_limit,net_io,block_io,pids
+2026-12-18T11:57:46Z,bmip-api-1,0.76,296MiB,700MiB,71.3MB / 12.1MB,4.53MB / 77.8kB,29
+2026-12-18T11:57:46Z,bmip-minio-1,1.05,268.2MiB,768MiB,10.5MB / 83.7MB,872kB / 1.23MB,10
+2026-12-18T11:57:46Z,bmip-lakekeeper-1,3.32,34.7MiB,512MiB,168MB / 196MB,38.7MB / 0B,6
+2026-12-18T11:57:46Z,bmip-traefik-1,0.00,117.3MiB,256MiB,10MB / 4.9MB,113MB / 0B,8
+2026-12-18T11:57:46Z,bmip-postgres-core-1,1.72,58.43MiB,512MiB,2.03MB / 12.6MB,279kB / 2.54MB,14
+2026-12-18T11:57:46Z,bmip-cadvisor-1,0.24,19.59MiB,256MiB,26.3kB / 252B,30.9MB / 0B,11
+2026-12-18T11:57:46Z,bmip-redpanda-1,0.48,251.8MiB,1.5GiB,10.4MB / 8.82MB,168MB / 1.18MB,3
+2026-12-18T11:57:46Z,bmip-promtail-1,0.77,29.09MiB,11.68GiB,857kB / 5.75MB,72.9MB / 4.27MB,9

@@ -1,0 +1,94 @@
+id        : W2D-FAULT-STREAM
+timestamp : 2026-12-18T11:41:57Z
+commit    : 3ce0477
+command   : python scripts/w2d_faults.py --only stream
+result    : PASS
+owner     : lois
+
+topic              : market.w2d-fault-20261218T114157
+group              : w2d-fault-20261218T114157
+unique_trades      : 100
+published_messages : 200
+silver_rows        : 100
+silver_unique      : 100
+silver_duplicates  : 0
+missing_ids        : []
+final_lag          : 0
+kill_exit_code     : 1
+coordination_wait  : 50.22
+restart_exit_code  : 0
+rto_seconds        : 110.88
+error              : None
+
+=== payload ===
+{
+  "id": "W2D-FAULT-STREAM",
+  "scenario": "kill stream processor",
+  "timestamp": "2026-12-18T11:41:57Z",
+  "commit": "3ce0477",
+  "owner": "lois",
+  "topic": "market.w2d-fault-20261218T114157",
+  "group": "w2d-fault-20261218T114157",
+  "unique_trades": 100,
+  "published_messages": 200,
+  "command": "python scripts/w2d_faults.py --only stream",
+  "result": "PASS",
+  "consumer_started_at": "2026-12-18T11:41:57Z",
+  "published": 200,
+  "published_at": "2026-12-18T11:42:06Z",
+  "killed_at": "2026-12-18T11:42:06Z",
+  "kill_exit_code": 1,
+  "kill_seconds": 0.02,
+  "group_after_kill": {
+    "group_name": "w2d-fault-20261218T114157",
+    "coordinator_partition": "__consumer_offsets/2",
+    "state": "Empty",
+    "balancer": "",
+    "members": 0,
+    "coordinator_node": 0,
+    "total_lag": 0,
+    "partitions": [],
+    "members_details": []
+  },
+  "coordination_wait_seconds": 50.22,
+  "restarted_at": "2026-12-18T11:42:56Z",
+  "drained_at": "2026-12-18T11:43:57Z",
+  "restart_exit_code": 0,
+  "restart_seconds": 60.64,
+  "rto_seconds": 110.88,
+  "restart_result": {
+    "group": "w2d-fault-20261218T114157",
+    "topic": "market.w2d-fault-20261218T114157",
+    "processed": 200,
+    "events_total": 200,
+    "duplicates": 100,
+    "quarantined": 0,
+    "late_events": 0,
+    "ohlcv_rows": 1,
+    "commits": 1,
+    "lag": 0,
+    "watermark": "2026-12-18T11:39:42Z",
+    "last_event_ts": "2026-12-18T11:41:42Z",
+    "metrics": {
+      "bmip_ingest_events_total": 200.0,
+      "bmip_duplicate_total": 100.0,
+      "bmip_quarantine_total": 0.0,
+      "bmip_late_events_total": 0.0,
+      "bmip_consumer_lag": 0.0,
+      "bmip_batch_size": 200.0,
+      "bmip_commit_total": 1.0,
+      "bmip_ohlcv_rows_total": 1.0,
+      "bmip_stream_poll_total": 1.0,
+      "bmip_freshness_seconds": 15.0,
+      "bmip_silver_bar_age_seconds": 106.222674,
+      "bmip_last_event_timestamp_seconds": 1797594102.0
+    }
+  },
+  "restart_output_tail": "itter\", \"message\": \"lineage post failed\", \"run_id\": \"stream-1797594177\", \"job\": \"market-stream\", \"error\": \"[WinError 10061] No connection could be made because the target machine actively refused it\"}\n{\"timestamp\": \"2026-12-18T11:43:20.588+00:00\", \"severity\": \"INFO\", \"service\": \"stream-processor\", \"logger\": \"pyiceberg.io\", \"message\": \"Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO\", \"run_id\": \"stream-1797594177\"}\n{\"timestamp\": \"2026-12-18T11:43:23.781+00:00\", \"severity\": \"INFO\", \"service\": \"stream-processor\", \"logger\": \"pyiceberg.io\", \"message\": \"Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO\", \"run_id\": \"stream-1797594177\"}\n{\"timestamp\": \"2026-12-18T11:43:25.951+00:00\", \"severity\": \"INFO\", \"service\": \"stream-processor\", \"logger\": \"pyiceberg.io\", \"message\": \"Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO\", \"run_id\": \"stream-1797594177\"}\n{\"timestamp\": \"2026-12-18T11:43:28.714+00:00\", \"severity\": \"INFO\", \"service\": \"stream-processor\", \"logger\": \"pyiceberg.io\", \"message\": \"Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO\", \"run_id\": \"stream-1797594177\"}\n{\"timestamp\": \"2026-12-18T11:43:28.750+00:00\", \"severity\": \"INFO\", \"service\": \"stream-processor\", \"logger\": \"pyiceberg.io\", \"message\": \"Loaded FileIO: pyiceberg.io.fsspec.FsspecFileIO\", \"run_id\": \"stream-1797594177\"}\n{\"timestamp\": \"2026-12-18T11:43:56.883+00:00\", \"severity\": \"WARNING\", \"service\": \"stream-processor\", \"logger\": \"bmip.lineage.emitter\", \"message\": \"lineage post failed\", \"run_id\": \"stream-1797594177\", \"job\": \"market-stream\", \"error\": \"[WinError 10061] No connection could be made because the target machine actively refused it\"}\n{\n  \"stream\": {\n    \"group\": \"w2d-fault-20261218T114157\",\n    \"topic\": \"market.w2d-fault-20261218T114157\",\n    \"processed\": 200,\n    \"events_total\": 200,\n    \"duplicates\": 100,\n    \"quarantined\": 0,\n    \"late_events\": 0,\n    \"ohlcv_rows\": 1,\n    \"commits\": 1,\n    \"lag\": 0,\n    \"watermark\": \"2026-12-18T11:39:42Z\",\n    \"last_event_ts\": \"2026-12-18T11:41:42Z\",\n    \"metrics\": {\n      \"bmip_ingest_events_total\": 200.0,\n      \"bmip_duplicate_total\": 100.0,\n      \"bmip_quarantine_total\": 0.0,\n      \"bmip_late_events_total\": 0.0,\n      \"bmip_consumer_lag\": 0.0,\n      \"bmip_batch_size\": 200.0,\n      \"bmip_commit_total\": 1.0,\n      \"bmip_ohlcv_rows_total\": 1.0,\n      \"bmip_stream_poll_total\": 1.0,\n      \"bmip_freshness_seconds\": 15.0,\n      \"bmip_silver_bar_age_seconds\": 106.222674,\n      \"bmip_last_event_timestamp_seconds\": 1797594102.0\n    }\n  }\n}\n%6|1797594187.433|FAIL|bmip-stream-processor#consumer-1| [thrd:localhost:19092/0]: localhost:19092/0: Disconnected: connection closed by peer: POLLHUP (after 5009ms in state UP)\n%6|1797594192.603|FAIL|bmip-stream-processor#consumer-1| [thrd:localhost:19092/0]: localhost:19092/0: Disconnected: connection closed by peer: POLLHUP (after 5003ms in state UP)\n%6|1797594197.801|FAIL|bmip-stream-processor#consumer-1| [thrd:localhost:19092/0]: localhost:19092/0: Disconnected: connection closed by peer: POLLHUP (after 5017ms in state UP)\n",
+  "final_lag": 0,
+  "silver_rows": 100,
+  "silver_unique": 100,
+  "silver_duplicates": 0,
+  "missing_ids": [],
+  "event_date": "2026-12-18"
+}

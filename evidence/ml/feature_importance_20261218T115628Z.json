@@ -1,0 +1,171 @@
+{
+  "candidate": "e2_ridge",
+  "features": [
+    {
+      "feature": "rv_60m",
+      "importance": 0.00031872552886822396,
+      "share": 0.3029916058620198
+    },
+    {
+      "feature": "rv_15m",
+      "importance": 0.00014128523427622692,
+      "share": 0.13431067216346076
+    },
+    {
+      "feature": "hl_range_1m",
+      "importance": 0.00011929255844330001,
+      "share": 0.1134036673449782
+    },
+    {
+      "feature": "sent_neg_share",
+      "importance": 5.945808418444201e-05,
+      "share": 0.05652292890530151
+    },
+    {
+      "feature": "vwap_dev",
+      "importance": 5.6390001300264855e-05,
+      "share": 0.05360630229150128
+    },
+    {
+      "feature": "rv_5m",
+      "importance": 5.3960533232372176e-05,
+      "share": 0.05129676519889631
+    },
+    {
+      "feature": "engagement_1h",
+      "importance": 4.1491251776376874e-05,
+      "share": 0.03944303128020679
+    },
+    {
+      "feature": "ret_60m",
+      "importance": 4.040032968857037e-05,
+      "share": 0.03840596268884365
+    },
+    {
+      "feature": "trade_count_60m",
+      "importance": 3.520259994106254e-05,
+      "share": 0.03346481947817442
+    },
+    {
+      "feature": "post_count_1h",
+      "importance": 2.900060493157577e-05,
+      "share": 0.027568986677628464
+    },
+    {
+      "feature": "sent_mean_1h",
+      "importance": 2.709433614126757e-05,
+      "share": 0.025756821069084033
+    },
+    {
+      "feature": "symbol_BTCUSDT",
+      "importance": 2.393975988906506e-05,
+      "share": 0.022757970842486062
+    },
+    {
+      "feature": "volume_z_60m",
+      "importance": 1.9504103530367068e-05,
+      "share": 0.01854128117866675
+    },
+    {
+      "feature": "ret_5m",
+      "importance": 1.948938374975887e-05,
+      "share": 0.018527288041749697
+    },
+    {
+      "feature": "symbol_SOLUSDT",
+      "importance": 1.8259857972590667e-05,
+      "share": 0.017358457948359322
+    },
+    {
+      "feature": "symbol_XRPUSDT",
+      "importance": 1.5567649683351186e-05,
+      "share": 0.014799150836160705
+    },
+    {
+      "feature": "sent_pos_share",
+      "importance": 1.3373986513861897e-05,
+      "share": 0.012713778105573035
+    },
+    {
+      "feature": "symbol_BNBUSDT",
+      "importance": 1.2721646690850927e-05,
+      "share": 0.012093641114213429
+    },
+    {
+      "feature": "ret_15m",
+      "importance": 3.9372274963010406e-06,
+      "share": 0.003742865800503768
+    },
+    {
+      "feature": "symbol_ETHUSDT",
+      "importance": 2.833898923987286e-06,
+      "share": 0.0026940031721919672
+    },
+    {
+      "feature": "topic_sent_mean_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "topic_sent_pos_share",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "topic_sent_neg_share",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "topic_post_count_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "topic_engagement_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_regulation_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_etf_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_macro_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_security_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_technical_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_adoption_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_bull_share_1h",
+      "importance": 0.0,
+      "share": 0.0
+    },
+    {
+      "feature": "ctx_bear_share_1h",
+      "importance": 0.0,
+      "share": 0.0
+    }
+  ],
+  "timestamp": "20261218T115628Z"
+}

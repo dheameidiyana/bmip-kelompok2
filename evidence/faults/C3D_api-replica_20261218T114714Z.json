@@ -1,0 +1,77 @@
+{
+  "id": "C3D-FAULT-API-REPLICA",
+  "scenario": "api-replica",
+  "fault": "stop api-2",
+  "started_at": "2026-12-18T11:44:05Z",
+  "commit": "3ce0477",
+  "command": "python scripts/c3d_faults.py --only api-replica",
+  "owner": "lois",
+  "status": "PARTIAL",
+  "timeline": [
+    {
+      "at": "2026-12-18T11:44:15Z",
+      "step": "before",
+      "statuses": {
+        "200": 5
+      }
+    },
+    {
+      "at": "2026-12-18T11:44:15Z",
+      "step": "stopped",
+      "service": "api-2"
+    },
+    {
+      "at": "2026-12-18T11:45:00Z",
+      "step": "during",
+      "statuses": {
+        "200": 20
+      }
+    },
+    {
+      "at": "2026-12-18T11:45:03Z",
+      "step": "started",
+      "service": "api-2"
+    },
+    {
+      "at": "2026-12-18T11:47:03Z",
+      "step": "healthy",
+      "container": "bmip-api-2-1",
+      "healthy": false
+    },
+    {
+      "at": "2026-12-18T11:47:14Z",
+      "step": "after",
+      "statuses": {
+        "200": 5
+      }
+    }
+  ],
+  "stop": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 stop api-2",
+    "exit_code": 0,
+    "seconds": 0.38,
+    "output": "Container bmip-api-2-1 Stopping \n Container bmip-api-2-1 Stopped"
+  },
+  "down_statuses": {
+    "200": 20
+  },
+  "detected_at": "2026-12-18T11:45:00Z",
+  "start": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 start api-2",
+    "exit_code": 0,
+    "seconds": 2.58,
+    "output": "Container bmip-minio-perms-1 Starting \n Container bmip-postgres-core-1 Waiting \n Container bmip-minio-perms-1 Started \n Container bmip-minio-perms-1 Waiting \n Container bmip-postgres-core-1 Healthy \n Container bmip-lakekeeper-migrate-1 Starting \n Container bmip-lakekeeper-migrate-1 Started \n Container bmip-lakekeeper-migrate-1 Waiting \n Container bmip-minio-perms-1 Exited \n Container bmip-lakekeeper-migrate-1 Exited \n Container bmip-lakekeeper-1 Waiting \n Container bmip-postgres-core-1 Waiting \n Container bmip-minio-1 Waiting \n Container bmip-postgres-core-1 Healthy \n Container bmip-minio-1 Healthy \n Container bmip-lakekeeper-1 Healthy \n Container bmip-api-2-1 Starting \n Container bmip-api-2-1 Started"
+  },
+  "health_seconds": 120.95,
+  "after_statuses": {
+    "200": 5
+  },
+  "recovered_at": "2026-12-18T11:47:14Z",
+  "rto_seconds": 178.73,
+  "detail": {
+    "note": "Traefik removes api-2; api-1 serves every request without 5xx.",
+    "five_xx_during": 0,
+    "health_seconds": 120.95
+  },
+  "evidence": "evidence/faults/C3D_api-replica_20261218T114714Z.json"
+}

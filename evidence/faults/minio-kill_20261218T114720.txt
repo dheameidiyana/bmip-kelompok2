@@ -1,0 +1,47 @@
+id        : W2D-FAULT-MINIO
+timestamp : 2026-12-18T11:47:20Z
+commit    : 3ce0477
+command   : python scripts/w2d_faults.py --only minio
+result    : FAIL
+owner     : lois
+
+stopped_at             : 2026-12-18T11:47:22Z
+degraded_at            : None
+degraded_latency_secs  : None
+recovered_at           : None
+rto_seconds            : None
+degraded_seconds       : None
+error                  : RemoteDisconnected: Remote end closed connection without response
+
+| Path | HTTP | X-Data-Stale | meta.source | Rows | Pass |
+|---|---|---|---|---|---|
+
+=== payload ===
+{
+  "id": "W2D-FAULT-MINIO",
+  "scenario": "stop MinIO",
+  "timestamp": "2026-12-18T11:47:20Z",
+  "commit": "3ce0477",
+  "owner": "lois",
+  "command": "python scripts/w2d_faults.py --only minio",
+  "result": "FAIL",
+  "before": {
+    "status": 200,
+    "x_data_stale": "false",
+    "elapsed_seconds": 2.156
+  },
+  "stopped_at": "2026-12-18T11:47:22Z",
+  "stop": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 stop minio",
+    "exit_code": 0,
+    "seconds": 1.12,
+    "output": "Container bmip-minio-1 Stopping \n Container bmip-minio-1 Stopped"
+  },
+  "error": "RemoteDisconnected: Remote end closed connection without response",
+  "cleanup": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 start minio",
+    "exit_code": 0,
+    "seconds": 1.52,
+    "output": "Container bmip-minio-perms-1 Starting \n Container bmip-minio-perms-1 Started \n Container bmip-minio-perms-1 Waiting \n Container bmip-minio-perms-1 Exited \n Container bmip-minio-1 Starting \n Container bmip-minio-1 Started"
+  }
+}

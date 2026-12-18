@@ -1,0 +1,54 @@
+id        : C3D-FAULT-N2
+scenario  : n2
+timestamp : 2026-12-18T11:49:26Z
+commit    : 3ce0477
+command   : python scripts/c3d_faults.py --only n2
+result    : PARTIAL
+owner     : lois
+rto_s     : 75.0
+
+--- timeline ---
+[
+  {
+    "at": "2026-12-18T11:49:36Z",
+    "step": "before",
+    "statuses": {
+      "200": 5
+    }
+  },
+  {
+    "at": "2026-12-18T11:49:37Z",
+    "step": "stopped",
+    "service": "mlflow"
+  },
+  {
+    "at": "2026-12-18T11:50:21Z",
+    "step": "during",
+    "statuses": {
+      "200": 20
+    }
+  },
+  {
+    "at": "2026-12-18T11:50:28Z",
+    "step": "started",
+    "service": "mlflow"
+  },
+  {
+    "at": "2026-12-18T11:50:41Z",
+    "step": "healthy",
+    "container": "bmip-mlflow-1",
+    "healthy": true
+  },
+  {
+    "at": "2026-12-18T11:50:51Z",
+    "step": "after",
+    "statuses": {
+      "200": 5
+    }
+  }
+]
+
+--- detail ---
+{
+  "note": "N2 is not a separate host in this demo; MLflow is the N2-local service."
+}

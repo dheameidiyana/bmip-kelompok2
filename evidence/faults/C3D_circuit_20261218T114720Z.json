@@ -1,0 +1,32 @@
+{
+  "id": "C3D-FAULT-CIRCUIT",
+  "scenario": "circuit",
+  "fault": "2 s API latency / circuit breaker",
+  "started_at": "2026-12-18T11:47:14Z",
+  "commit": "3ce0477",
+  "command": "python scripts/c3d_faults.py --only circuit",
+  "owner": "lois",
+  "status": "PARTIAL",
+  "timeline": [
+    {
+      "at": "2026-12-18T11:47:15Z",
+      "step": "latency 2000ms injected"
+    }
+  ],
+  "toxiproxy_up": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml -f deploy/compose.chaos.yml --profile n1 --profile n2 --profile n3 --profile n4 --profile chaos up -d toxiproxy",
+    "exit_code": 0,
+    "seconds": 1.02,
+    "output": "Container bmip-toxiproxy-1 Starting \n Container bmip-toxiproxy-1 Started"
+  },
+  "create_proxy_status": 201,
+  "add_latency_status": 200,
+  "error": "ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it",
+  "cleanup": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml -f deploy/compose.chaos.yml --profile n1 --profile n2 --profile n3 --profile n4 --profile chaos stop toxiproxy",
+    "exit_code": 0,
+    "seconds": 1.0,
+    "output": "Container bmip-toxiproxy-1 Stopping \n Container bmip-toxiproxy-1 Stopped"
+  },
+  "evidence": "evidence/faults/C3D_circuit_20261218T114720Z.json"
+}

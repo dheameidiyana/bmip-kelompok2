@@ -38,7 +38,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | F-16 | Observability, metrics, log, alerting | `src/bmip/observability/`, `deploy/observability/` | `make metrics-check` | Terimplementasi |
 | F-17 | Keamanan: auth, RBAC, TLS, scan, ACL | `src/bmip/api/`, `deploy/traefik/`, `scripts/w2c_scan.py` | `make scan-w2c`, `make c3c-acl` | Terimplementasi |
 | F-18 | Governance, katalog, lineage | `src/bmip/catalog/`, `dbt` OpenLineage | `make c3c-catalog`, `make c3c-governance` | Terimplementasi |
-| F-19 | Recovery, restart, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py` | `make backup`, `make restore` | Partial: fault/benchmark dijadwalkan ulang |
+| F-19 | Recovery, restart, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py`, `scripts/w2d_benchmark.py`, `scripts/c3d_faults.py`, `scripts/c3d_b1_b2_probe.py`, `scripts/c3d_cold_cache.py` | `make backup`, `make restore`, `python scripts/w2d_benchmark.py --smoke`, `python scripts/c3d_faults.py` | Ditutup di D3: B1/B2 + cold cache PASS; smoke benchmark 18 baris PARTIAL dengan deviasi terdokumentasi; matriks fault 10 skenario (6 PASS, 4 PARTIAL); evidence `evidence/benchmark`, `evidence/faults`, `evidence/recovery` |
 | F-20 | Dokumentasi, evidence index, demo | `README.md`, `ARCHITECTURE.md`, `evidence/` | `git status`, `evidence/index.md` | Partial: evidence lama di Git history, diisi ulang bertahap |
 
 ## 2. Sebelas aspek penilaian
@@ -69,7 +69,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | Four-node: N1 SPOF, firewall/hosts, N3/N4 belum diukur | Deployment belum tuntas | Ditutup di D2 — hosts 10 nama `*.bmip.local` + firewall `BMIP Tailscale` scoped tailnet di N1–N4, N3/N4 terukur, 7/7 target Prometheus `up`, stream N1 `9101` up, ACL offline PASS (live user-plane tidak dijalankan: tidak ada perangkat `tag:bmip-user`), SPOF N1 terdokumentasi (`evidence/deploy/node-hardening_*_20261218.json`) | D2 |
 | Promosi live dan clean-clone registry | Klaim ML belum penuh | Ditutup di C4 | C4 |
 | `gold-market-lag` critical di snapshot live | Gate gold belum hijau penuh | Ditutup di D1; lag 59 m ≤ 90 m (`evidence/dq/dq_report_20261215T143819Z.json`) | D1 |
-| Fault injection dan benchmark | Hasil lama tidak lengkap | Partial | D3 |
+| Fault injection dan benchmark | Hasil lama tidak lengkap | Ditutup di D3 dengan deviasi — B1/B2 PASS (speedup 3,83×), cold cache PASS, smoke benchmark 18 baris PARTIAL (`dq-runtime` 6 critical: 5 `missing-dataset` tabel B + `gold-market-lag`; `cadvisor` fallback `docker stats`; `b2` indikatif), matriks fault 6 PASS/4 PARTIAL (`api-replica` container lokal N1 bukan N2, `circuit` chaos entrypoint tidak tersedia, `disk` di-skip demi volume demo, `n2` host terpisah); evidence `evidence/benchmark`, `evidence/faults`, `evidence/recovery` | D3 |
 | Ingestion sosial live bisa nol post | Live run gagal keras | Partial | A3 |
 | Data demo historis | Freshness stale | Partial | A4 |
 | `Spek.md` tidak ada | F-01..F-20 hasil rekonstruksi | Dicatat | A1 |
@@ -120,3 +120,10 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
   listen di N1:9101; ACL offline PASS, live user-plane `status_only` karena
   tidak ada perangkat `tag:bmip-user`; N1 SPOF + mitigasi dicatat di
   `docs/runbooks/node-profiles.md`.
+- 2026-12-18: close-out D3 — skrip benchmark/fault dipulihkan; B1 (12→1 file)
+  dan B2 (speedup 3,83×) PASS; cold cache PASS (restart 17,6 s); smoke
+  benchmark 18 baris PARTIAL; matriks fault 10 skenario 6 PASS/4 PARTIAL
+  (MinIO percobaan pertama FAIL lalu rerun PASS; deviasi `api-replica`,
+  `circuit`, `disk`, `n2` dan relay TCP lokal N1 dicatat). Training smoke
+  mempromosikan champion N1 v2→v3 (`e2_ridge`, gate MAE +7,9848%, v2
+  archived); API-1 melayani `/v1/model/latest` v3.

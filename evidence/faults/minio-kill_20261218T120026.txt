@@ -1,0 +1,119 @@
+id        : W2D-FAULT-MINIO
+timestamp : 2026-12-18T12:00:26Z
+commit    : 3ce0477
+command   : python scripts/w2d_faults.py --only minio
+result    : PASS
+owner     : lois
+
+stopped_at             : 2026-12-18T12:00:29Z
+degraded_at            : 2026-12-18T12:00:37Z
+degraded_latency_secs  : 8.67
+recovered_at           : 2026-12-18T12:01:10Z
+rto_seconds            : 41.16
+degraded_seconds       : 32.48
+error                  : None
+
+| Path | HTTP | X-Data-Stale | meta.source | Rows | Pass |
+|---|---|---|---|---|---|
+| `/v1/market/volatility/range` | 200 | true | serving | 5 | True |
+| `/v1/sentiment/hourly` | 200 | true | serving | 5 | True |
+| `/v1/market/ohlc` | 200 | true | serving | 5 | True |
+
+=== payload ===
+{
+  "id": "W2D-FAULT-MINIO",
+  "scenario": "stop MinIO",
+  "timestamp": "2026-12-18T12:00:26Z",
+  "commit": "3ce0477",
+  "owner": "lois",
+  "command": "python scripts/w2d_faults.py --only minio",
+  "result": "PASS",
+  "before": {
+    "status": 200,
+    "x_data_stale": "false",
+    "elapsed_seconds": 2.204
+  },
+  "stopped_at": "2026-12-18T12:00:29Z",
+  "stop": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 stop minio",
+    "exit_code": 0,
+    "seconds": 1.06,
+    "output": "Container bmip-minio-1 Stopping \n Container bmip-minio-1 Stopped"
+  },
+  "degraded_at": "2026-12-18T12:00:37Z",
+  "degraded_latency_seconds": 8.67,
+  "lake_down": {
+    "status": 200,
+    "payload": {
+      "status": "ready",
+      "checks": {
+        "lake": false,
+        "serving": true
+      },
+      "instance": "api-1",
+      "detail": null
+    },
+    "elapsed": 7.608999999938533
+  },
+  "fallback_checks": [
+    {
+      "path": "/v1/market/volatility/range",
+      "status": 200,
+      "x_data_stale": "true",
+      "x_data_source": "serving",
+      "meta_source": "serving",
+      "rows": 5,
+      "elapsed_seconds": 7.532,
+      "pass": true
+    },
+    {
+      "path": "/v1/sentiment/hourly",
+      "status": 200,
+      "x_data_stale": "true",
+      "x_data_source": "serving",
+      "meta_source": "serving",
+      "rows": 5,
+      "elapsed_seconds": 7.5,
+      "pass": true
+    },
+    {
+      "path": "/v1/market/ohlc",
+      "status": 200,
+      "x_data_stale": "true",
+      "x_data_source": "serving",
+      "meta_source": "serving",
+      "rows": 5,
+      "elapsed_seconds": 7.484,
+      "pass": true
+    }
+  ],
+  "started_at": "2026-12-18T12:01:00Z",
+  "start": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 start minio",
+    "exit_code": 0,
+    "seconds": 1.42,
+    "output": "Container bmip-minio-perms-1 Starting \n Container bmip-minio-perms-1 Started \n Container bmip-minio-perms-1 Waiting \n Container bmip-minio-perms-1 Exited \n Container bmip-minio-1 Starting \n Container bmip-minio-1 Started"
+  },
+  "minio_up_at": "2026-12-18T12:01:05Z",
+  "lake_up": {
+    "status": 200,
+    "payload": {
+      "status": "ready",
+      "checks": {
+        "lake": true,
+        "serving": true
+      },
+      "instance": "api-1",
+      "detail": null
+    },
+    "elapsed": 2.125
+  },
+  "recovered_at": "2026-12-18T12:01:10Z",
+  "recovery": {
+    "status": 200,
+    "x_data_stale": "false",
+    "elapsed": 2.390999999945052
+  },
+  "rto_seconds": 41.16,
+  "degraded_seconds": 32.48
+}

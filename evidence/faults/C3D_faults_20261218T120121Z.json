@@ -1,0 +1,120 @@
+{
+  "id": "C3D-FAULTS",
+  "timestamp": "2026-12-18T12:01:21Z",
+  "commit": "3ce0477",
+  "owner": "lois",
+  "result": "PARTIAL",
+  "scenarios": 10,
+  "rows": [
+    {
+      "scenario": "producer",
+      "fault": "producer stops after publishing",
+      "started_at": "2026-12-18T11:40:24Z",
+      "detected_at": "2026-12-18T11:40:25Z",
+      "recovered_at": "2026-12-18T11:41:57Z",
+      "rto_seconds": 92.22,
+      "status": "PASS",
+      "evidence": "evidence/faults/C3D_producer_20261218T114157Z.json",
+      "detail": "{\"note\": \"No long-running producer container exists; publish then stop tests retention.\", \"processed\": 40, \"records\": 40}"
+    },
+    {
+      "scenario": "processor",
+      "fault": "kill stream processor",
+      "started_at": "2026-12-18T11:41:57Z",
+      "detected_at": "2026-12-18T11:42:06Z",
+      "recovered_at": "2026-12-18T11:43:57Z",
+      "rto_seconds": 110.88,
+      "status": "PASS",
+      "evidence": "evidence/faults/C3D_processor_20261218T114405Z.json",
+      "detail": "{\"final_lag\": 0, \"silver_duplicates\": 0, \"missing_ids\": []}"
+    },
+    {
+      "scenario": "api-replica",
+      "fault": "stop api-2",
+      "started_at": "2026-12-18T11:44:05Z",
+      "detected_at": "2026-12-18T11:45:00Z",
+      "recovered_at": "2026-12-18T11:47:14Z",
+      "rto_seconds": 178.73,
+      "status": "PARTIAL",
+      "evidence": "evidence/faults/C3D_api-replica_20261218T114714Z.json",
+      "detail": "{\"note\": \"Traefik removes api-2; api-1 serves every request without 5xx.\", \"five_xx_during\": 0, \"health_seconds\": 120.95}"
+    },
+    {
+      "scenario": "circuit",
+      "fault": "2 s API latency / circuit breaker",
+      "started_at": "2026-12-18T11:47:14Z",
+      "detected_at": null,
+      "recovered_at": null,
+      "rto_seconds": null,
+      "status": "PARTIAL",
+      "evidence": "evidence/faults/C3D_circuit_20261218T114720Z.json",
+      "detail": "ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it"
+    },
+    {
+      "scenario": "minio",
+      "fault": "kill MinIO",
+      "started_at": "2026-12-18T12:00:26Z",
+      "detected_at": "2026-12-18T12:00:37Z",
+      "recovered_at": "2026-12-18T12:01:10Z",
+      "rto_seconds": 41.16,
+      "status": "PASS",
+      "evidence": "evidence/faults/C3D_minio_20261218T120110Z.json",
+      "detail": "{\"fallback_checks\": [{\"path\": \"/v1/market/volatility/range\", \"status\": 200, \"x_data_stale\": \"true\", \"x_data_source\": \"serving\", \"meta_source\": \"serving\", \"rows\": 5, \"elapsed_seconds\": 7.532, \"pass\": true}, {\"path\": \"/v1/sentiment/hourly\", \"status\": 200, \"x_data_stale\": \"true\", \"x_data_source\": \"serving\", \"meta_source\": \"serving\", \"rows\": 5, \"elapsed_seconds\": 7.5, \"pass\": true}, {\"path\": \"/v1/market/ohlc\", \"status\": 200, \"x_data_stale\": \"true\", \"x_data_source\": \"serving\", \"meta_source\": \"serving"
+    },
+    {
+      "scenario": "postgres",
+      "fault": "stop postgres-core",
+      "started_at": "2026-12-18T11:47:36Z",
+      "detected_at": "2026-12-18T11:48:51Z",
+      "recovered_at": "2026-12-18T11:49:08Z",
+      "rto_seconds": 81.62,
+      "status": "PASS",
+      "evidence": "evidence/faults/C3D_postgres_20261218T114908Z.json",
+      "detail": "{\"note\": \"PostgreSQL Core outage; API read path degrades but returns after restart.\", \"five_xx_during\": 0, \"health_seconds\": 6.52}"
+    },
+    {
+      "scenario": "dq",
+      "fault": "corrupt record / impossible OHLC",
+      "started_at": "2026-12-18T11:49:08Z",
+      "detected_at": "2026-12-18T11:49:26Z",
+      "recovered_at": "2026-12-18T11:49:26Z",
+      "rto_seconds": 17.45,
+      "status": "PASS",
+      "evidence": "evidence/faults/C3D_dq_20261218T114926Z.json",
+      "detail": "{\"case\": \"DQ-03\", \"as_expected\": true, \"gate_blocked\": true, \"quarantine_action\": \"quarantine\", \"note\": \"Corrupt OHLC is blocked by the critical gate and quarantined.\"}"
+    },
+    {
+      "scenario": "disk",
+      "fault": "bounded disk fill",
+      "started_at": "2026-12-18T11:49:26Z",
+      "detected_at": null,
+      "recovered_at": null,
+      "rto_seconds": null,
+      "status": "PARTIAL",
+      "evidence": "evidence/faults/C3D_disk_20261218T114926Z.json",
+      "detail": "{\"note\": \"Destructive/bounded disk fill is skipped to protect the demo volume; snapshot expiry and orphan cleanup are evidenced separately.\"}"
+    },
+    {
+      "scenario": "n2",
+      "fault": "stop mlflow",
+      "started_at": "2026-12-18T11:49:26Z",
+      "detected_at": "2026-12-18T11:50:21Z",
+      "recovered_at": "2026-12-18T11:50:51Z",
+      "rto_seconds": 75.0,
+      "status": "PARTIAL",
+      "evidence": "evidence/faults/C3D_n2_20261218T115051Z.json",
+      "detail": "{\"note\": \"N2 is not a separate host in this demo; MLflow is the N2-local service.\"}"
+    },
+    {
+      "scenario": "clock",
+      "fault": "future timestamp skew",
+      "started_at": "2026-12-18T11:50:51Z",
+      "detected_at": "2026-12-18T11:50:51Z",
+      "recovered_at": "2026-12-18T11:50:51Z",
+      "rto_seconds": 0.0,
+      "status": "PASS",
+      "evidence": "evidence/faults/C3D_clock_20261218T115051Z.json",
+      "detail": "{\"future_reason\": \"future_event\", \"future_rejected\": true, \"late_accepted\": true, \"late_reason\": null, \"note\": \"Future skew is quarantined; late data updates the correct minute.\"}"
+    }
+  ]
+}
