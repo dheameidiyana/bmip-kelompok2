@@ -1,0 +1,39 @@
+{
+  "id": "C3D-FAULT-MINIO",
+  "scenario": "minio",
+  "fault": "kill MinIO",
+  "started_at": "2026-12-18T11:47:20Z",
+  "commit": "3ce0477",
+  "command": "python scripts/w2d_faults.py --only minio",
+  "owner": "lois",
+  "status": "FAIL",
+  "timeline": [
+    {
+      "at": "2026-12-18T11:47:22Z",
+      "step": "minio stopped"
+    },
+    {
+      "at": null,
+      "step": "stale fallback"
+    },
+    {
+      "at": null,
+      "step": "minio started"
+    },
+    {
+      "at": null,
+      "step": "minio healthy"
+    },
+    {
+      "at": null,
+      "step": "api recovered"
+    }
+  ],
+  "detected_at": null,
+  "recovered_at": null,
+  "rto_seconds": null,
+  "detail": {
+    "fallback_checks": null
+  },
+  "evidence": "evidence/faults/C3D_minio_20261218T114736Z.json"
+}

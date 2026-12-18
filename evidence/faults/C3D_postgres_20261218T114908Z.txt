@@ -1,0 +1,56 @@
+id        : C3D-FAULT-POSTGRES
+scenario  : postgres
+timestamp : 2026-12-18T11:47:36Z
+commit    : 3ce0477
+command   : python scripts/c3d_faults.py --only postgres
+result    : PASS
+owner     : lois
+rto_s     : 81.62
+
+--- timeline ---
+[
+  {
+    "at": "2026-12-18T11:47:46Z",
+    "step": "before",
+    "statuses": {
+      "200": 5
+    }
+  },
+  {
+    "at": "2026-12-18T11:47:47Z",
+    "step": "stopped",
+    "service": "postgres-core"
+  },
+  {
+    "at": "2026-12-18T11:48:51Z",
+    "step": "during",
+    "statuses": {
+      "200": 10
+    }
+  },
+  {
+    "at": "2026-12-18T11:48:51Z",
+    "step": "started",
+    "service": "postgres-core"
+  },
+  {
+    "at": "2026-12-18T11:48:58Z",
+    "step": "healthy",
+    "container": "bmip-postgres-core-1",
+    "healthy": true
+  },
+  {
+    "at": "2026-12-18T11:49:08Z",
+    "step": "after",
+    "statuses": {
+      "200": 5
+    }
+  }
+]
+
+--- detail ---
+{
+  "note": "PostgreSQL Core outage; API read path degrades but returns after restart.",
+  "five_xx_during": 0,
+  "health_seconds": 6.52
+}

@@ -1,0 +1,37 @@
+{
+  "id": "C3D-FAULT-STREAM",
+  "scenario": "processor",
+  "fault": "kill stream processor",
+  "started_at": "2026-12-18T11:41:57Z",
+  "commit": "3ce0477",
+  "command": "python scripts/w2d_faults.py --only stream",
+  "owner": "lois",
+  "status": "PASS",
+  "timeline": [
+    {
+      "at": "2026-12-18T11:41:57Z",
+      "step": "consumer started"
+    },
+    {
+      "at": "2026-12-18T11:42:06Z",
+      "step": "consumer killed"
+    },
+    {
+      "at": "2026-12-18T11:42:56Z",
+      "step": "consumer restarted"
+    },
+    {
+      "at": "2026-12-18T11:43:57Z",
+      "step": "lag drained"
+    }
+  ],
+  "detected_at": "2026-12-18T11:42:06Z",
+  "recovered_at": "2026-12-18T11:43:57Z",
+  "rto_seconds": 110.88,
+  "detail": {
+    "final_lag": 0,
+    "silver_duplicates": 0,
+    "missing_ids": []
+  },
+  "evidence": "evidence/faults/C3D_processor_20261218T114405Z.json"
+}

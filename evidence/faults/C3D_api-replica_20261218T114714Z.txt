@@ -1,0 +1,56 @@
+id        : C3D-FAULT-API-REPLICA
+scenario  : api-replica
+timestamp : 2026-12-18T11:44:05Z
+commit    : 3ce0477
+command   : python scripts/c3d_faults.py --only api-replica
+result    : PARTIAL
+owner     : lois
+rto_s     : 178.73
+
+--- timeline ---
+[
+  {
+    "at": "2026-12-18T11:44:15Z",
+    "step": "before",
+    "statuses": {
+      "200": 5
+    }
+  },
+  {
+    "at": "2026-12-18T11:44:15Z",
+    "step": "stopped",
+    "service": "api-2"
+  },
+  {
+    "at": "2026-12-18T11:45:00Z",
+    "step": "during",
+    "statuses": {
+      "200": 20
+    }
+  },
+  {
+    "at": "2026-12-18T11:45:03Z",
+    "step": "started",
+    "service": "api-2"
+  },
+  {
+    "at": "2026-12-18T11:47:03Z",
+    "step": "healthy",
+    "container": "bmip-api-2-1",
+    "healthy": false
+  },
+  {
+    "at": "2026-12-18T11:47:14Z",
+    "step": "after",
+    "statuses": {
+      "200": 5
+    }
+  }
+]
+
+--- detail ---
+{
+  "note": "Traefik removes api-2; api-1 serves every request without 5xx.",
+  "five_xx_during": 0,
+  "health_seconds": 120.95
+}

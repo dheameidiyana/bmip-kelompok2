@@ -1,0 +1,19 @@
+id        : C3D-FAULT-CIRCUIT
+scenario  : circuit
+timestamp : 2026-12-18T11:47:14Z
+commit    : 3ce0477
+command   : python scripts/c3d_faults.py --only circuit
+result    : PARTIAL
+owner     : lois
+rto_s     : None
+
+--- timeline ---
+[
+  {
+    "at": "2026-12-18T11:47:15Z",
+    "step": "latency 2000ms injected"
+  }
+]
+
+--- detail ---
+"ConnectError: [WinError 10061] No connection could be made because the target machine actively refused it"

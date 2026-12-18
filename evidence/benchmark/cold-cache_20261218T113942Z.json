@@ -1,0 +1,36 @@
+{
+  "id": "T-42-COLD",
+  "timestamp": "2026-12-18T11:39:42Z",
+  "commit": "3ce0477",
+  "command": "python scripts/c3d_cold_cache.py --container bmip-api-1 --range-days 14",
+  "result": "PASS",
+  "owner": "anin",
+  "container": "bmip-api-1",
+  "restart_seconds": 17.638,
+  "cold": {
+    "latest_ms": 36.202,
+    "latest_status": 200,
+    "range_14d_ms": 101.01,
+    "range_14d_status": 200
+  },
+  "warm": {
+    "latest": {
+      "n": 20,
+      "min_ms": 19.479,
+      "p50_ms": 24.331,
+      "p95_ms": 56.639,
+      "max_ms": 223.754
+    },
+    "range_14d": {
+      "n": 4,
+      "min_ms": 92.419,
+      "p50_ms": 99.721,
+      "p95_ms": 104.101,
+      "max_ms": 104.101
+    }
+  },
+  "cold_vs_warm": {
+    "latest_speedup": 1.49,
+    "range_14d_speedup": 1.01
+  }
+}

@@ -1,0 +1,37 @@
+id        : C3D-FAULT-MINIO
+scenario  : minio
+timestamp : 2026-12-18T11:47:20Z
+commit    : 3ce0477
+command   : python scripts/w2d_faults.py --only minio
+result    : FAIL
+owner     : lois
+rto_s     : None
+
+--- timeline ---
+[
+  {
+    "at": "2026-12-18T11:47:22Z",
+    "step": "minio stopped"
+  },
+  {
+    "at": null,
+    "step": "stale fallback"
+  },
+  {
+    "at": null,
+    "step": "minio started"
+  },
+  {
+    "at": null,
+    "step": "minio healthy"
+  },
+  {
+    "at": null,
+    "step": "api recovered"
+  }
+]
+
+--- detail ---
+{
+  "fallback_checks": null
+}

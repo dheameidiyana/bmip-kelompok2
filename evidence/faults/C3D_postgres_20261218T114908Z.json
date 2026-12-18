@@ -1,0 +1,77 @@
+{
+  "id": "C3D-FAULT-POSTGRES",
+  "scenario": "postgres",
+  "fault": "stop postgres-core",
+  "started_at": "2026-12-18T11:47:36Z",
+  "commit": "3ce0477",
+  "command": "python scripts/c3d_faults.py --only postgres",
+  "owner": "lois",
+  "status": "PASS",
+  "timeline": [
+    {
+      "at": "2026-12-18T11:47:46Z",
+      "step": "before",
+      "statuses": {
+        "200": 5
+      }
+    },
+    {
+      "at": "2026-12-18T11:47:47Z",
+      "step": "stopped",
+      "service": "postgres-core"
+    },
+    {
+      "at": "2026-12-18T11:48:51Z",
+      "step": "during",
+      "statuses": {
+        "200": 10
+      }
+    },
+    {
+      "at": "2026-12-18T11:48:51Z",
+      "step": "started",
+      "service": "postgres-core"
+    },
+    {
+      "at": "2026-12-18T11:48:58Z",
+      "step": "healthy",
+      "container": "bmip-postgres-core-1",
+      "healthy": true
+    },
+    {
+      "at": "2026-12-18T11:49:08Z",
+      "step": "after",
+      "statuses": {
+        "200": 5
+      }
+    }
+  ],
+  "stop": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 stop postgres-core",
+    "exit_code": 0,
+    "seconds": 1.0,
+    "output": "Container bmip-postgres-core-1 Stopping \n Container bmip-postgres-core-1 Stopped"
+  },
+  "down_statuses": {
+    "200": 10
+  },
+  "detected_at": "2026-12-18T11:48:51Z",
+  "start": {
+    "command": "docker compose --env-file .env -f deploy/compose.base.yml -f deploy/compose.dev.yml -f deploy/compose.ml.yml --profile n1 --profile n2 --profile n3 --profile n4 start postgres-core",
+    "exit_code": 0,
+    "seconds": 0.72,
+    "output": "Container bmip-postgres-core-1 Starting \n Container bmip-postgres-core-1 Started"
+  },
+  "health_seconds": 6.52,
+  "after_statuses": {
+    "200": 5
+  },
+  "recovered_at": "2026-12-18T11:49:08Z",
+  "rto_seconds": 81.62,
+  "detail": {
+    "note": "PostgreSQL Core outage; API read path degrades but returns after restart.",
+    "five_xx_during": 0,
+    "health_seconds": 6.52
+  },
+  "evidence": "evidence/faults/C3D_postgres_20261218T114908Z.json"
+}

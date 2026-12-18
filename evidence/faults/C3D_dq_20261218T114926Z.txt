@@ -1,0 +1,25 @@
+id        : C3D-FAULT-DQ
+scenario  : dq
+timestamp : 2026-12-18T11:49:08Z
+commit    : 3ce0477
+command   : python scripts/c3d_faults.py --only dq
+result    : PASS
+owner     : lois
+rto_s     : 17.45
+
+--- timeline ---
+[
+  {
+    "at": "2026-12-18T11:49:08Z",
+    "step": "DQ-03 injected"
+  }
+]
+
+--- detail ---
+{
+  "case": "DQ-03",
+  "as_expected": true,
+  "gate_blocked": true,
+  "quarantine_action": "quarantine",
+  "note": "Corrupt OHLC is blocked by the critical gate and quarantined."
+}
