@@ -68,12 +68,12 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | Coverage tidak digerbang | Klaim 40% tidak otomatis | Ditutup di A1 | A1 |
 | Four-node: N1 SPOF, firewall/hosts, N3/N4 belum diukur | Deployment belum tuntas | Partial | D2 |
 | Promosi live dan clean-clone registry | Klaim ML belum penuh | Ditutup di C4 | C4 |
-| `gold-market-lag` critical di snapshot live | Gate gold belum hijau penuh | Partial | D1 |
+| `gold-market-lag` critical di snapshot live | Gate gold belum hijau penuh | Ditutup di D1; lag 59 m ≤ 90 m (`evidence/dq/dq_report_20261215T143819Z.json`) | D1 |
 | Fault injection dan benchmark | Hasil lama tidak lengkap | Partial | D3 |
 | Ingestion sosial live bisa nol post | Live run gagal keras | Partial | A3 |
 | Data demo historis | Freshness stale | Partial | A4 |
 | `Spek.md` tidak ada | F-01..F-20 hasil rekonstruksi | Dicatat | A1 |
-| GX Data Docs static | Bukan renderer resmi | Partial | D1 |
+| GX Data Docs static | Bukan renderer resmi | Backlog P1, bukan gate D1 | D1 |
 
 ## 4. Spesifikasi tambahan
 
@@ -111,3 +111,6 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
   core pipeline PASS (stack inti fresh volume, lihat
   `evidence/deploy/clean_clone_20261215T154500Z.json`); demo N1 terblokir karena
   `bmip-n1` offline (`evidence/deploy/demo_n1_20261215T154500Z.json`).
+- 2026-12-18: close-out D1 — `gold-market-lag` lulus (lag 59 menit ≤ 90 menit)
+  pada `evidence/dq/dq_report_20261215T143819Z.json`; GX Data Docs dipindah ke
+  backlog P1, bukan gate D1.
