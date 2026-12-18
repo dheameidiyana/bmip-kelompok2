@@ -7,19 +7,23 @@ nilai prediksi volatilitas jangka pendek pada lima pasangan spot Binance
 Pipeline mencakup ingestion, streaming, lakehouse, fitur Feast, training
 MLflow, serving API, dashboard, katalog, lineage, dan observability.
 
-Status: baseline `dev` Desember 2026. Rencana pekerjaan pekan ini ada di
-[`docs/workplan-minggu-ini.md`](docs/workplan-minggu-ini.md).
+Status: rilis `v1.1-topic-context` (2026-12-18). Rencana pekerjaan pekan ini
+ada di [`docs/workplan-minggu-ini.md`](docs/workplan-minggu-ini.md).
 
 ## Rilis v1.1-topic-context
 
-Status: kandidat rilis di `dev` (`1866b4e`); `main` tidak diubah dan tetap di
-`99a3117` (`v1.0.1-final`). Belum ada tag atau GitHub Release.
+Status: rilis final — `main` sudah di-merge fast-forward dari `dev` dan tag
+`v1.1-topic-context` dibuat pada 2026-12-18 (sebelumnya kandidat di `dev`
+`1866b4e`).
 
-Kandidat ini menambahkan sentimen per topik (B1), konteks penyebab pergerakan
-harga (B2), serta fitur topik/konteks di `gold.mart_ml` dan Feast (B3):
-`sentiment_topic_1h`, `context_1h`. Closeout D1 menambahkan 5 dataset baru ke
-katalog (total 16), 5 suite DQ, freshness SLO `sentiment_topic`/`context`, dan
-verifikasi lineage. Catatan rilis, evidence, dan deviasi yang diketahui ada di
+Rilis ini mencakup sentimen per topik (B1), konteks penyebab pergerakan harga
+(B2), fitur topik/konteks di `gold.mart_ml` dan Feast (B3;
+`sentiment_topic_1h`, `context_1h`), ML/serving/API/dashboard (C1–C4), serta
+hardening empat node, benchmark/fault injection, clean clone, dan demo N1
+(D1–D4). Closeout D1 menambahkan 5 dataset baru ke katalog (total 16), 5 suite
+DQ, freshness SLO `sentiment_topic`/`context`, dan verifikasi lineage. Champion
+N1 saat ini v3 (`e2_ridge`, gate MAE +7,98%). Catatan rilis, evidence, dan
+deviasi yang diketahui ada di
 [`docs/releases/v1.1-topic-context.md`](docs/releases/v1.1-topic-context.md).
 
 ## Komponen

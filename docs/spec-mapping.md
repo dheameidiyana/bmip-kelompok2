@@ -2,7 +2,7 @@
 
 | Field | Nilai |
 |---|---|
-| Status | Diperbarui 2026-12-12 untuk baseline `dev` |
+| Status | Diperbarui 2026-12-18 untuk rilis `v1.1-topic-context` (`main` = `dev`) |
 | Source of truth | `ARCHITECTURE.md`, `README.md`, `docs/workplan-minggu-ini.md` |
 | Catatan | `Spek.md` tidak tersedia di repository; ID F-01..F-20 direkonstruksi dari `ARCHITECTURE.md` |
 | Kebijakan bukti | Lihat `evidence/README.md` dan `evidence/index.md` |
@@ -39,14 +39,14 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | F-17 | Keamanan: auth, RBAC, TLS, scan, ACL | `src/bmip/api/`, `deploy/traefik/`, `scripts/w2c_scan.py` | `make scan-w2c`, `make c3c-acl` | Terimplementasi |
 | F-18 | Governance, katalog, lineage | `src/bmip/catalog/`, `dbt` OpenLineage | `make c3c-catalog`, `make c3c-governance` | Terimplementasi |
 | F-19 | Recovery, restart, fault injection, benchmark | `scripts/w2d_backup.py`, `scripts/w2d_restore.py`, `scripts/w2d_benchmark.py`, `scripts/c3d_faults.py`, `scripts/c3d_b1_b2_probe.py`, `scripts/c3d_cold_cache.py` | `make backup`, `make restore`, `python scripts/w2d_benchmark.py --smoke`, `python scripts/c3d_faults.py` | Ditutup di D3: B1/B2 + cold cache PASS; smoke benchmark 18 baris PARTIAL dengan deviasi terdokumentasi; matriks fault 10 skenario (6 PASS, 4 PARTIAL); evidence `evidence/benchmark`, `evidence/faults`, `evidence/recovery` |
-| F-20 | Dokumentasi, evidence index, demo | `README.md`, `ARCHITECTURE.md`, `evidence/` | `git status`, `evidence/index.md` | Partial: evidence lama di Git history, diisi ulang bertahap |
+| F-20 | Dokumentasi, evidence index, demo | `README.md`, `ARCHITECTURE.md`, `evidence/` | `git status`, `evidence/index.md` | Ditutup di D4 — evidence index diperbarui; clean clone `dev@752b76e` PASS dengan deviasi; demo N1 5 route `200`; rilis `v1.1-topic-context` di `main` |
 
 ## 2. Sebelas aspek penilaian
 
 | Aspek | Implementasi | Status |
 |---|---|---|
 | Environment | `deploy/compose.base.yml`, `deploy/compose.dev.yml`, `deploy/compose.ml.yml` | Terimplementasi; `dev-up` memuat overlay ML |
-| Ingestion | `src/bmip/ingestion/` | Terimplementasi; backfill masuk workplan |
+| Ingestion | `src/bmip/ingestion/` | Terimplementasi; backfill Binance/Bluesky dan replay terverifikasi (evidence backfill) |
 | Processing | `src/bmip/transform/`, `dbt/models/` | Terimplementasi |
 | Storage | MinIO, Iceberg, Lakekeeper | Terimplementasi |
 | Query Layer | FastAPI, DuckDB, PostgreSQL serving | Terimplementasi |
@@ -79,8 +79,8 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 
 | Spesifikasi | Implementasi | Status |
 |---|---|---|
-| Backfill Binance dan Bluesky | `scripts/backfill_binance.py`, `scripts/backfill_bluesky.py` | Rencana (A2, A3) |
-| Retrain mingguan | `prefect.yaml` (`0 2 * * 0`) + `docs/runbooks/retraining.md` | Partial (C1) |
+| Backfill Binance dan Bluesky | `scripts/backfill_binance.py`, `scripts/backfill_bluesky.py` | Terimplementasi (A2/A3; evidence backfill 2026-12-12 dan clean clone 21.600 baris 2026-12-18) |
+| Retrain mingguan | `prefect.yaml` (`0 2 * * 0`) + `docs/runbooks/retraining.md` | Terimplementasi (C1; evidence train-weekly 2026-12-16, alert `BmipTrainingStale`, runbook retraining; champion N1 v3 `e2_ridge` 2026-12-18) |
 | Sentimen per topik | `silver.social_post_topic`, `gold.mart_sentiment_topic` | Terimplementasi (B1, offline + evidence API 2026-12-15) |
 | Konteks penyebab harga | `src/bmip/transform/context.py`, `gold.mart_context_price_link` | Terimplementasi (B2, offline + evidence API 2026-12-15) |
 | Feast fitur topik & konteks | `feature_repo/features.py` (`sentiment_topic_1h`, `context_1h`), `gold.mart_ml` (+13 kolom) | Terimplementasi (B3, parity 3.830 baris) |
@@ -127,3 +127,11 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
   `circuit`, `disk`, `n2` dan relay TCP lokal N1 dicatat). Training smoke
   mempromosikan champion N1 v2→v3 (`e2_ridge`, gate MAE +7,9848%, v2
   archived); API-1 melayani `/v1/model/latest` v3.
+- 2026-12-18: close-out D4 dan rilis `v1.1-topic-context` — CI offline 284
+  test PASS, coverage 51,40%; clean clone `dev@752b76e` di project
+  `bmip-d4-clean` PASS dengan deviasi (health 17 check PASS, dbt 63/63, gold
+  `mart_market` 361 baris, `mart_ml` 361, e2e PASS, benchmark clean-clone
+  PARTIAL hanya `inference` karena registry fresh kosong, backfill 21.600
+  baris); demo N1 5 route (`api`/`app`/`catalog`/`docs`/`grafana`) `200`;
+  `api-2` N2 healthy (`lake`/`serving` true dari N1); `dev` di-merge ke `main`
+  dan tag `v1.1-topic-context` dibuat.

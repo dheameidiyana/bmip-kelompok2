@@ -1,0 +1,71 @@
+{
+  "id": "T-42",
+  "timestamp": "2026-12-18T14:48:07Z",
+  "commit": "752b76e",
+  "command": "python scripts/w2d_benchmark.py --smoke --steps api,inference,throughput --output-dir evidence/benchmark/clean_clone",
+  "result": "PARTIAL",
+  "owner": "lois",
+  "rows": [
+    {
+      "scenario": "api-latest",
+      "run": 1,
+      "started_at": "2026-12-18T14:47:09Z",
+      "duration_s": 0.464,
+      "requests": 20,
+      "errors": 0,
+      "throughput_per_s": 43.084,
+      "p50_ms": 22.68,
+      "p95_ms": 25.71,
+      "p99_ms": 30.571,
+      "target": "p95 < 300 ms",
+      "status": "pass",
+      "detail": "requests=20; errors=0"
+    },
+    {
+      "scenario": "api-range-14d",
+      "run": 1,
+      "started_at": "2026-12-18T14:47:10Z",
+      "duration_s": 1.052,
+      "requests": 20,
+      "errors": 0,
+      "throughput_per_s": 19.007,
+      "p50_ms": 50.907,
+      "p95_ms": 61.617,
+      "p99_ms": 64.027,
+      "target": "p95 < 2000 ms",
+      "status": "pass",
+      "detail": "rows=1440; sources=['lake']; actual data may be sparse"
+    },
+    {
+      "scenario": "inference",
+      "run": 1,
+      "started_at": "2026-12-18T14:47:11Z",
+      "duration_s": 0.515,
+      "requests": 20,
+      "errors": 0,
+      "throughput_per_s": 38.81,
+      "p50_ms": 24.271,
+      "p95_ms": 35.053,
+      "p99_ms": 36.195,
+      "target": "status=ok",
+      "status": "partial",
+      "detail": "statuses={'not_available': 20}; no champion yields not_available"
+    },
+    {
+      "scenario": "throughput-replay",
+      "run": 1,
+      "started_at": "2026-12-18T14:47:12Z",
+      "duration_s": 9.993,
+      "requests": 1000,
+      "errors": 0,
+      "throughput_per_s": 100.073,
+      "p50_ms": 10.097,
+      "p95_ms": 47.7,
+      "p99_ms": 440.101,
+      "target": ">= 100 trade/s",
+      "status": "pass",
+      "detail": "{\"topic\":\"market.bench-20261218T144712-1\",\"group\":\"bench-20261218T144712-1\",\"warmup_s\":0,\"target_rate\":100,\"sent\":1000,\"delivered\":1000,\"processed\":1000,\"processed_measured\":1000,\"errors\":0,\"stream_exit\":0,\"stream\":{\"group\":\"bench-20261218T144712-1\",\"topic\":\"market.bench-20261218T144712-1\",\"processed\":1000,\"events_total\":1000,\"duplicates\":0,\"quarantined\":0,\"late_events\":0,\"ohlcv_rows\":0,\"commits\":1,\"lag\":0,\"watermark\":null,\"last_event_ts\":\"2026-12-18T14:46:12Z\",\"metrics\":{\"bmip_ingest_events_total\":1000.0,\"bmip_duplicate_total\":0.0,\"bmip_quarantine_total\":0.0,\"bmip_late_events_total\":0.0,\"bmip_consumer_lag\":0.0,\"bmip_batch_size\":0.0,\"bmip_commit_total\":1.0,\"bmip_ohlcv_rows_total\":0.0,\"bmip_stream_poll_total\":19.0,\"bmip_freshness_seconds\":0.0,\"bmip_silver_bar_age_seconds\":0.0,\"bmip_last_event_timestamp_seconds\":1797605172.0}}}"
+    }
+  ],
+  "resources": []
+}

@@ -1,0 +1,23 @@
+{
+  "start": "2026-12-09",
+  "end": "2026-12-11",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "BNBUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "days": 3,
+  "rows": 21600,
+  "counts": {
+    "BTCUSDT": 4320,
+    "ETHUSDT": 4320,
+    "BNBUSDT": 4320,
+    "SOLUSDT": 4320,
+    "XRPUSDT": 4320
+  },
+  "failures": [],
+  "duration_seconds": 37.97,
+  "dry_run": false
+}

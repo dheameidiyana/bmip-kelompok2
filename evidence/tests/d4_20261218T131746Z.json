@@ -1,0 +1,40 @@
+{
+  "id": "D4-TESTS",
+  "generated_at": "2026-12-18T13:17:46Z",
+  "timestamp": "20261218T131746Z",
+  "commit": "752b76e",
+  "branch": "chore/d4-release",
+  "owner": "dhea",
+  "suite": "d4-full-offline",
+  "command": ".\\scripts\\make.ps1 ci; .\\scripts\\make.ps1 test-cov",
+  "result": "pass",
+  "totals": {
+    "tests": 284,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_seconds": 278.31,
+    "warnings": 1
+  },
+  "coverage": {
+    "command": ".venv/Scripts/python.exe -m pytest --cov=bmip --cov-report=term --cov-report=json:evidence/tests/coverage.json --cov-fail-under=40",
+    "total_percent": 51.40,
+    "threshold_percent": 40,
+    "passed": true,
+    "time_seconds": 674.87,
+    "report": "evidence/tests/coverage.json (local, gitignored)"
+  },
+  "ruff": {
+    "command": ".venv/Scripts/python.exe -m ruff check src scripts tests deploy",
+    "result": "All checks passed!"
+  },
+  "sqlfluff": {
+    "command": ".\\scripts\\make.ps1 ci (lint target)",
+    "result": "All Finished!"
+  },
+  "compose": {
+    "dev": "dev compose config valid",
+    "two_node": "two-node compose config valid"
+  },
+  "note": "make.ps1 wrapper runs GNU make through Git sh; direct make.exe on cmd fails on the POSIX lint recipe."
+}
