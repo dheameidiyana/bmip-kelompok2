@@ -71,10 +71,13 @@ ARCHITECTURE §5.4.
 
 | Node | OS | RAM (GB) | Available RAM (GB) | CPU threads | Disk C: used / free (GB) | Docker images / volumes |
 | --- | --- | --- | --- | --- | --- | --- |
-| N3 | Windows 11 Home Single Language | 15.7 | 1.4 | 12 | 464.9 / 69.7 | 23.9 GB images, 6.9 GB volumes |
+| N3 | Windows 11 Home Single Language | 15.7 | 0.9–1.4 | 12 | 464.9 / 69.7 | 23.9 GB images, 6.9 GB volumes |
 
-At sample time Docker Desktop was active, so the 1.4 GB available RAM on N3 is
-the realistic headroom with the governance stack and Docker VM running.
+At sample time Docker Desktop was active, so the 0.9–1.4 GB available RAM on N3
+is the realistic headroom with the governance stack and Docker VM running.
+Per-node D2 evidence: `evidence/deploy/node-hardening_n3_20261218.json`
+(local) and `evidence/deploy/node-hardening_n2_20261218.json` (hosts,
+firewall, containers, health from the N2 owner).
 
 ## Limits that must be said out loud
 

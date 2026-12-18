@@ -1,0 +1,42 @@
+{
+  "id": "D2-node-hardening-n2",
+  "task": "D2",
+  "timestamp": "2026-12-18T09:27:00Z",
+  "commit": "fcf75f2",
+  "node": "n2",
+  "hostname": "vioouwp",
+  "tailscale_ip": "100.104.204.42",
+  "source": "PowerShell output shared by N2 owner (screenshot timestamp 2026-12-18 16:27 local)",
+  "hosts_bmip": [
+    "100.104.169.88 api.bmip.local app.bmip.local catalog.bmip.local docs.bmip.local marquez.bmip.local grafana.bmip.local prometheus.bmip.local minio.bmip.local prefect.bmip.local mlflow.bmip.local"
+  ],
+  "firewall": {
+    "display_name": "BMIP Tailscale",
+    "enabled": true,
+    "action": "Allow"
+  },
+  "docker": {
+    "containers": [
+      {"name": "bmip-mlflow-1", "status": "Up 28 minutes (healthy)", "ports": "100.104.204.42:5000->5000/tcp"},
+      {"name": "bmip-prefect-server-1", "status": "Up 24 minutes (healthy)", "ports": "100.104.204.42:4200->4200/tcp"},
+      {"name": "bmip-api-2-1", "status": "Up 28 minutes (healthy)", "ports": "100.104.204.42:8000->8000/tcp"},
+      {"name": "bmip-postgres-ml-1", "status": "Up 28 minutes (healthy)", "ports": "100.104.204.42:5432->5432/tcp"},
+      {"name": "bmip-cadvisor-1", "status": "Up 28 minutes (healthy)", "ports": "8080/tcp"},
+      {"name": "bmip-promtail-1", "status": "Up 28 minutes"},
+      {"name": "buildx_buildkit_default", "status": "Up 29 minutes"},
+      {"name": "project-prefect-worker-1", "status": "Up 4 seconds"}
+    ]
+  },
+  "health": {
+    "http://100.104.204.42:8000/health/ready": 200,
+    "http://100.104.204.42:4200/api/health": 200,
+    "http://100.104.204.42:5000/health": 200
+  },
+  "commands": [
+    "hostname; tailscale ip -4; whoami",
+    "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts | Select-String 'bmip.local'",
+    "Get-NetFirewallRule -DisplayName 'BMIP Tailscale' | Select-Object DisplayName,Enabled,Action",
+    "docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'",
+    "Invoke-WebRequest http://100.104.204.42:8000/health/ready (and :4200/api/health, :5000/health)"
+  ]
+}

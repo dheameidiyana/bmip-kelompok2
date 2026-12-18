@@ -1,0 +1,67 @@
+{
+  "id": "D2-node-hardening-n3",
+  "task": "D2",
+  "timestamp": "2026-12-18T09:34:25Z",
+  "commit": "fcf75f2",
+  "node": "n3",
+  "hostname": "DESKTOP-IKTCBU6",
+  "tailscale_ip": "100.95.187.46",
+  "tailscale_tags": ["tag:bmip-n3"],
+  "os": "Microsoft Windows 11 Home Single Language",
+  "hardware": {
+    "ram_gb": 15.7,
+    "available_ram_gb": 0.9,
+    "cpu_threads": 12,
+    "disk_c_used_gb": 464.9,
+    "disk_c_free_gb": 69.7
+  },
+  "docker": {
+    "images_gb": 23.9,
+    "volumes_gb": 6.9,
+    "containers": [
+      {"name": "bmip-promtail-1", "status": "Up 6 hours"},
+      {"name": "bmip-marquez-web-1", "status": "Up 6 hours", "ports": "100.95.187.46:3002->3002/tcp"},
+      {"name": "bmip-marquez-1", "status": "Up 6 hours", "ports": "100.95.187.46:5002->5000/tcp"},
+      {"name": "bmip-postgres-gov-1", "status": "Up 6 hours (healthy)", "ports": "100.95.187.46:5432->5432/tcp"},
+      {"name": "bmip-docs-1", "status": "Up 6 hours (healthy)", "ports": "100.95.187.46:8089->8089/tcp"},
+      {"name": "bmip-dashboard-1", "status": "Up 6 hours (healthy)", "ports": "100.95.187.46:8501->8501/tcp"},
+      {"name": "bmip-catalog-1", "status": "Up 6 hours (healthy)", "ports": "100.95.187.46:8502->8502/tcp"},
+      {"name": "bmip-cadvisor-1", "status": "Up 6 hours (healthy)", "ports": "8080/tcp"}
+    ]
+  },
+  "hosts_bmip": [
+    "100.104.169.88 api.bmip.local app.bmip.local catalog.bmip.local docs.bmip.local marquez.bmip.local",
+    "100.104.169.88 grafana.bmip.local prometheus.bmip.local minio.bmip.local prefect.bmip.local mlflow.bmip.local",
+    "100.104.169.88 bmip-n1.tail73910b.ts.net. bmip-n1",
+    "100.104.204.42 bmip-n2.tail73910b.ts.net. bmip-n2",
+    "100.95.187.46 bmip-n3.tail73910b.ts.net. bmip-n3",
+    "100.82.255.109 bmip-n4.tail73910b.ts.net. bmip-n4"
+  ],
+  "firewall": {
+    "display_name": "BMIP Tailscale",
+    "enabled": true,
+    "direction": "Inbound",
+    "action": "Allow",
+    "profile": "Any",
+    "protocol": "TCP",
+    "local_ports": [
+      80, 443, 3000, 3002, 3100, 4200, 5000, 5002, 5432, 8000, 8080, 8082,
+      8089, 8181, 8501, 8502, 9000, 9001, 9090, 9091, 9092, 9093, 9101,
+      9187, 9644
+    ],
+    "remote_address": "100.64.0.0/255.192.0.0"
+  },
+  "health": {
+    "dashboard_8501": 200,
+    "catalog_8502": 200,
+    "docs_8089": "container healthy; /health returns 404 on host path",
+    "marquez_5002": "container up; /health returns 404 on host path"
+  },
+  "commands": [
+    "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts | Select-String 'bmip'",
+    "Get-NetFirewallRule -DisplayName 'BMIP Tailscale' | Get-NetFirewallPortFilter",
+    "Get-NetFirewallRule -DisplayName 'BMIP Tailscale' | Get-NetFirewallAddressFilter",
+    "docker ps --format '{{.Names}}|{{.Status}}|{{.Ports}}'",
+    "Get-CimInstance Win32_ComputerSystem; Get-CimInstance Win32_OperatingSystem; Get-PSDrive C"
+  ]
+}
