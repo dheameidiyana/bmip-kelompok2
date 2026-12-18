@@ -66,7 +66,7 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 | `dev-up` tanpa MLflow | API unhealthy | Ditutup di A1 | A1 |
 | Review PR nol | DoD review belum terpenuhi | Proses baru: reviewer rotasi | Semua |
 | Coverage tidak digerbang | Klaim 40% tidak otomatis | Ditutup di A1 | A1 |
-| Four-node: N1 SPOF, firewall/hosts, N3/N4 belum diukur | Deployment belum tuntas | Partial | D2 |
+| Four-node: N1 SPOF, firewall/hosts, N3/N4 belum diukur | Deployment belum tuntas | Ditutup di D2 — hosts 10 nama `*.bmip.local` + firewall `BMIP Tailscale` scoped tailnet di N1–N4, N3/N4 terukur, 7/7 target Prometheus `up`, stream N1 `9101` up, ACL offline PASS (live user-plane tidak dijalankan: tidak ada perangkat `tag:bmip-user`), SPOF N1 terdokumentasi (`evidence/deploy/node-hardening_*_20261218.json`) | D2 |
 | Promosi live dan clean-clone registry | Klaim ML belum penuh | Ditutup di C4 | C4 |
 | `gold-market-lag` critical di snapshot live | Gate gold belum hijau penuh | Ditutup di D1; lag 59 m ≤ 90 m (`evidence/dq/dq_report_20261215T143819Z.json`) | D1 |
 | Fault injection dan benchmark | Hasil lama tidak lengkap | Partial | D3 |
@@ -114,3 +114,9 @@ perintah verifikasi dijalankan dan buktinya dicatat di `evidence/index.md`.
 - 2026-12-18: close-out D1 — `gold-market-lag` lulus (lag 59 menit ≤ 90 menit)
   pada `evidence/dq/dq_report_20261215T143819Z.json`; GX Data Docs dipindah ke
   backlog P1, bukan gate D1.
+- 2026-12-18: close-out D2 — hosts + firewall `BMIP Tailscale` (TCP, remote
+  `100.64.0.0/10`) terverifikasi di N1–N4; N3/N4 terukur; container dan
+  endpoint health N1–N4 lolos; 7/7 target Prometheus `up`; `stream-processor`
+  listen di N1:9101; ACL offline PASS, live user-plane `status_only` karena
+  tidak ada perangkat `tag:bmip-user`; N1 SPOF + mitigasi dicatat di
+  `docs/runbooks/node-profiles.md`.

@@ -1,0 +1,86 @@
+{
+  "id": "D2-node-hardening-n4",
+  "task": "D2",
+  "timestamp": "2026-12-18T10:04:23Z",
+  "collected_local": "2026-12-18 17:04:23 +07:00",
+  "commit": "6a415d4",
+  "node": "n4",
+  "hostname": "LAPTOP-SCCD4168",
+  "tailscale_ip": "100.82.255.109",
+  "tailscale_tag": "tag:bmip-n4",
+  "user": "laptop-sccd4168\\asus",
+  "source": "PowerShell output shared by N4 owner",
+  "hosts_bmip": [
+    "100.104.169.88 bmip-n1.tail73910b.ts.net. bmip-n1",
+    "100.104.204.42 bmip-n2.tail73910b.ts.net. bmip-n2",
+    "100.95.187.46 bmip-n3.tail73910b.ts.net. bmip-n3",
+    "100.82.255.109 bmip-n4.tail73910b.ts.net. bmip-n4",
+    "100.104.169.88 api.bmip.local app.bmip.local catalog.bmip.local docs.bmip.local marquez.bmip.local grafana.bmip.local prometheus.bmip.local minio.bmip.local prefect.bmip.local mlflow.bmip.local"
+  ],
+  "firewall": {
+    "display_name": "BMIP Tailscale",
+    "enabled": true,
+    "direction": "Inbound",
+    "action": "Allow",
+    "profile": "Any",
+    "protocol": "TCP",
+    "local_ports": [
+      80, 443, 3000, 3002, 3100, 4200, 5000, 5002, 5432, 8000, 8080, 8082,
+      8089, 8181, 8501, 8502, 9000, 9001, 9090, 9091, 9092, 9093, 9101,
+      9187, 9644
+    ],
+    "remote_address": "100.64.0.0/255.192.0.0"
+  },
+  "hardware": {
+    "ram_gb": 15.8,
+    "available_ram_gb": 2.4,
+    "disk_c_used_gb": 306.3,
+    "disk_c_free_gb": 41.1
+  },
+  "docker": {
+    "containers": [
+      {"name": "bmip-grafana-1", "status": "Up About an hour (healthy)", "ports": "100.82.255.109:3000->3000/tcp"},
+      {"name": "bmip-notify-1", "status": "Up About an hour (healthy)", "ports": "8080/tcp"},
+      {"name": "bmip-postgres-exporter-1", "status": "Up About an hour", "ports": "100.82.255.109:9187->9187/tcp"},
+      {"name": "bmip-prometheus-1", "status": "Up About an hour (healthy)", "ports": "100.82.255.109:9090->9090/tcp"},
+      {"name": "bmip-alertmanager-1", "status": "Up About an hour (healthy)", "ports": "100.82.255.109:9093->9093/tcp"},
+      {"name": "bmip-pushgateway-1", "status": "Up About an hour (healthy)", "ports": "100.82.255.109:9091->9091/tcp"},
+      {"name": "bmip-cadvisor-1", "status": "Up About an hour (healthy)", "ports": "100.82.255.109:8088->8080/tcp"},
+      {"name": "bmip-loki-1", "status": "Up About an hour", "ports": "100.82.255.109:3100->3100/tcp"},
+      {"name": "bmip-promtail-1", "status": "Up About an hour"}
+    ]
+  },
+  "health": {
+    "http://100.82.255.109:9090/-/ready": 200,
+    "http://100.82.255.109:9090/-/healthy": 200,
+    "http://100.82.255.109:3000/api/health": 200,
+    "http://100.82.255.109:3100/ready": 200,
+    "http://100.82.255.109:9093/-/healthy": 200,
+    "http://100.82.255.109:9091/-/healthy": 200,
+    "http://100.82.255.109:8088/healthz": 200,
+    "http://100.82.255.109:9187/metrics": 200
+  },
+  "prometheus_targets": {
+    "query": "http://100.82.255.109:9090/api/v1/targets",
+    "jobs": [
+      {"job": "api", "instance": "api:8000", "health": "up", "last_scrape": "2026-12-18T10:03:22Z"},
+      {"job": "api-2", "instance": "api-2:8000", "health": "up", "last_scrape": "2026-12-18T10:03:17Z"},
+      {"job": "cadvisor", "instance": "cadvisor:8080", "health": "up", "last_scrape": "2026-12-18T10:03:24Z"},
+      {"job": "postgres", "instance": "postgres-exporter:9187", "health": "up", "last_scrape": "2026-12-18T10:03:14Z"},
+      {"job": "prometheus", "instance": "localhost:9090", "health": "up", "last_scrape": "2026-12-18T10:03:23Z"},
+      {"job": "pushgateway", "instance": "pushgateway:9091", "health": "up", "last_scrape": "2026-12-18T10:03:30Z"},
+      {"job": "stream", "instance": "stream-processor:9101", "health": "up", "last_scrape": "2026-12-18T10:03:28Z"}
+    ],
+    "up": 7,
+    "total": 7
+  },
+  "commands": [
+    "hostname; tailscale ip -4; whoami",
+    "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts | Select-String 'bmip.local'",
+    "Get-NetFirewallRule -DisplayName 'BMIP Tailscale' | Select-Object DisplayName,Enabled,Direction,Action,Profile",
+    "docker ps --format '{{.Names}}|{{.Status}}|{{.Ports}}'",
+    "Get-CimInstance Win32_ComputerSystem; Get-CimInstance Win32_OperatingSystem; Get-PSDrive C",
+    "Invoke-WebRequest http://100.82.255.109:9090/-/ready (and 3000/api/health, 3100/ready, 9093/-/healthy, 9091/-/healthy, 8088/healthz, 9187/metrics)",
+    "Invoke-RestMethod http://100.82.255.109:9090/api/v1/targets"
+  ]
+}

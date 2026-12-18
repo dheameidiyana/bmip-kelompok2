@@ -1,0 +1,116 @@
+{
+  "id": "D2-node-hardening-n1",
+  "task": "D2",
+  "timestamp": "2026-12-18T09:44:45Z",
+  "commit": "6a415d4",
+  "node": "n1",
+  "hostname": "ANIN",
+  "tailscale_ip": "100.104.169.88",
+  "tailscale_tag": "tag:bmip-n1",
+  "user": "anin\\lenovo",
+  "source": "PowerShell output shared by N1 owner (screenshots timestamp 2026-12-18 16:44 local)",
+  "tailscale_status": {
+    "n1": "local",
+    "n2": "active; direct 182.9.1.35:19958",
+    "n3": "active; relay sin",
+    "n4": "active; relay sin"
+  },
+  "hosts_bmip": [
+    "100.104.169.88 api.bmip.local app.bmip.local catalog.bmip.local docs.bmip.local marquez.bmip.local grafana.bmip.local prometheus.bmip.local minio.bmip.local prefect.bmip.local mlflow.bmip.local",
+    "100.104.169.88 bmip-n1.tail73910b.ts.net. bmip-n1",
+    "100.104.204.42 bmip-n2.tail73910b.ts.net. bmip-n2",
+    "100.95.187.46 bmip-n3.tail73910b.ts.net. bmip-n3",
+    "100.82.255.109 bmip-n4.tail73910b.ts.net. bmip-n4"
+  ],
+  "dns": {
+    "api.bmip.local": "100.104.169.88"
+  },
+  "firewall": {
+    "display_name": "BMIP Tailscale",
+    "enabled": true,
+    "direction": "Inbound",
+    "action": "Allow",
+    "profile": "Any",
+    "protocol": "TCP",
+    "local_ports_sample": "{80, 443, 3000, 3002...}",
+    "remote_address": "100.64.0.0/255.192.0.0"
+  },
+  "initial_domain_routes": {
+    "https://api.bmip.local/health/ready": 200,
+    "https://grafana.bmip.local/": 503,
+    "https://catalog.bmip.local/": 200,
+    "https://docs.bmip.local/": 200
+  },
+  "docker": {
+    "containers": [
+      {"name": "bmip-api-1", "status": "Up 34 minutes (healthy)", "ports": "100.104.169.88:8000->8000/tcp"},
+      {"name": "bmip-minio-1", "status": "Up 51 minutes (healthy)", "ports": "100.104.169.88:9000->9000/tcp, 100.104.169.88:9001->9001/tcp"},
+      {"name": "bmip-lakekeeper-1", "status": "Up 51 minutes (healthy)", "ports": "100.104.169.88:8181->8181/tcp"},
+      {"name": "bmip-traefik-1", "status": "Up 51 minutes (healthy)", "ports": "100.104.169.88:80->80/tcp, 100.104.169.88:443->443/tcp, 100.104.169.88:8082->8082/tcp"},
+      {"name": "bmip-postgres-core-1", "status": "Up 51 minutes (healthy)", "ports": "100.104.169.88:5432->5432/tcp"},
+      {"name": "bmip-cadvisor-1", "status": "Up 51 minutes (healthy)", "ports": "8080/tcp"},
+      {"name": "bmip-redpanda-1", "status": "Up 51 minutes (healthy)", "ports": "100.104.169.88:9092->9092/tcp, 100.104.169.88:9644->9644/tcp, 100.104.169.88:19092->19092/tcp"},
+      {"name": "bmip-promtail-1", "status": "Up 51 minutes"}
+    ]
+  },
+  "health": {
+    "http://100.104.169.88:8000/health/ready": {
+      "status": "ready",
+      "lake": true,
+      "serving": true,
+      "instance": "api-1",
+      "detail": null
+    },
+    "model_latest": {
+      "status": "available",
+      "model_name": "volatility-model",
+      "version": 2,
+      "alias": "champion",
+      "detail": "E2 did not add signal because sentiment coverage is 0.28%; the market-only E1 candidate is promoted per the H0 policy."
+    }
+  },
+  "stream": {
+    "tcp_9101": true,
+    "listener": "0.0.0.0:9101",
+    "owning_process": 14632,
+    "metrics": {
+      "bmip_stream_poll_total": 582,
+      "bmip_consumer_lag": 0,
+      "bmip_batch_size": 0,
+      "bmip_freshness_seconds": 0
+    }
+  },
+  "prometheus_targets": {
+    "query": "http://100.82.255.109:9090/api/v1/targets",
+    "jobs": [
+      {"job": "api", "instance": "api:8000", "health": "up"},
+      {"job": "api-2", "instance": "api-2:8000", "health": "up"},
+      {"job": "cadvisor", "instance": "cadvisor:8080", "health": "up"},
+      {"job": "postgres", "instance": "postgres-exporter:9187", "health": "up"},
+      {"job": "prometheus", "instance": "localhost:9090", "health": "up"},
+      {"job": "pushgateway", "instance": "pushgateway:9091", "health": "up"},
+      {"job": "stream", "instance": "stream-processor:9101", "health": "up"}
+    ],
+    "up": 7,
+    "total": 7
+  },
+  "grafana_retest": {
+    "https://grafana.bmip.local/": 200,
+    "https://grafana.bmip.local/api/health": 200,
+    "n1_to_n4_3000_tcp": true,
+    "source_address": "100.104.169.88",
+    "note": "Initial 16:44 local check returned 503; retest after N4 firewall/healthcheck settled returned 200, and N1 to N4:3000 TCP succeeded over Tailscale."
+  },
+  "commands": [
+    "hostname; tailscale ip -4; whoami; tailscale status",
+    "Get-Content C:\\Windows\\System32\\drivers\\etc\\hosts | Select-String 'bmip.local'",
+    "Resolve-DnsName api.bmip.local -Type A",
+    "curl.exe -k -s -o NUL -m 8 -w '%{http_code}' https://api.bmip.local/health/ready (and grafana/catalog/docs)",
+    "Get-NetFirewallRule -DisplayName 'BMIP Tailscale' | Select-Object DisplayName,Enabled,Direction,Action,Profile",
+    "docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'",
+    "Invoke-WebRequest http://100.104.169.88:8000/health/ready -UseBasicParsing",
+    "Invoke-WebRequest http://100.104.169.88:8000/v1/model/latest -Headers @{ 'X-API-Key' = $key }",
+    "Test-NetConnection 127.0.0.1 -Port 9101; curl.exe -s http://127.0.0.1:9101/metrics",
+    "Invoke-RestMethod http://100.82.255.109:9090/api/v1/targets"
+  ]
+}
