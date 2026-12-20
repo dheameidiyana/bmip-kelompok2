@@ -38,6 +38,37 @@ def _hash(row: dict[str, Any]) -> str:
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
+def record_prediction_metrics(registry: Any, result: dict[str, Any]) -> None:
+    rows = (result.get("symbols") or {}).values()
+    ok = sum(1 for row in rows if row.get("status") == "ok")
+    error = sum(1 for row in rows if row.get("status") == "error")
+    registry.set(
+        "bmip_predictions_total",
+        ok,
+        {"status": "ok"},
+        help="Inference rows written by the last batch.",
+        kind="counter",
+    )
+    registry.set(
+        "bmip_predictions_total",
+        error,
+        {"status": "error"},
+        help="Inference rows that failed in the last batch.",
+        kind="counter",
+    )
+    for symbol, row in (result.get("symbols") or {}).items():
+        age = row.get("age_seconds")
+        if age is None:
+            continue
+        registry.set(
+            "bmip_feature_age_seconds",
+            float(age),
+            {"symbol": symbol},
+            help="Age of the feature row used for batch inference.",
+            kind="gauge",
+        )
+
+
 def write_feature_cache(rows: dict[str, dict[str, Any]]) -> None:
     path = Path(os.getenv("ML_FEATURE_CACHE", "data/ml/latest_features.json"))
     path.parent.mkdir(parents=True, exist_ok=True)

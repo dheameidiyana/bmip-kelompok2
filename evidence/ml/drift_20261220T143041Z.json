@@ -1,0 +1,219 @@
+{
+  "commit": "3550dea",
+  "daily_mae": [
+    {
+      "count": 120,
+      "date": "2026-12-07",
+      "mae": 0.00025476987835677177,
+      "rmse": 0.0003417055580891697
+    },
+    {
+      "count": 120,
+      "date": "2026-12-08",
+      "mae": 0.00019324771914000434,
+      "rmse": 0.00023800076462929308
+    },
+    {
+      "count": 120,
+      "date": "2026-12-09",
+      "mae": 0.00037506645486290317,
+      "rmse": 0.000600280682082564
+    },
+    {
+      "count": 120,
+      "date": "2026-12-10",
+      "mae": 0.00021964555030815682,
+      "rmse": 0.0002790595157083082
+    },
+    {
+      "count": 120,
+      "date": "2026-12-11",
+      "mae": 0.00015755586356353695,
+      "rmse": 0.00020122120298224068
+    }
+  ],
+  "dataset_id": "mart_ml@5140919656823466503",
+  "drift_detected": true,
+  "features": [
+    {
+      "drift": true,
+      "feature": "rv_60m",
+      "ks_pvalue": 1.2348201822768655e-38,
+      "ks_statistic": 0.37833333333333335,
+      "production_mean": 0.0009868084652236834,
+      "psi": 1.2882648613732275,
+      "reference_mean": 0.0015796896572085107
+    },
+    {
+      "drift": true,
+      "feature": "rv_15m",
+      "ks_pvalue": 3.847872159777925e-26,
+      "ks_statistic": 0.31166666666666665,
+      "production_mean": 0.000881452396648598,
+      "psi": 0.6881619942544156,
+      "reference_mean": 0.001436875796013811
+    },
+    {
+      "drift": true,
+      "feature": "hl_range_1m",
+      "ks_pvalue": 1.8428565819137052e-18,
+      "ks_statistic": 0.26166666666666666,
+      "production_mean": 0.001011566091192168,
+      "psi": 0.5367782939069753,
+      "reference_mean": 0.0016989016992641607
+    },
+    {
+      "drift": true,
+      "feature": "trade_count_60m",
+      "ks_pvalue": 3.2582884799831537e-16,
+      "ks_statistic": 0.245,
+      "production_mean": 77798.12,
+      "psi": 0.4097054000205741,
+      "reference_mean": 151388.62
+    },
+    {
+      "drift": true,
+      "feature": "rv_5m",
+      "ks_pvalue": 1.0162201611745181e-13,
+      "ks_statistic": 0.225,
+      "production_mean": 0.0007884635162202721,
+      "psi": 0.337279628154491,
+      "reference_mean": 0.0011918143095339553
+    },
+    {
+      "drift": true,
+      "feature": "ret_60m",
+      "ks_pvalue": 8.583195809546527e-06,
+      "ks_statistic": 0.14333333333333334,
+      "production_mean": -6.416436432690058e-05,
+      "psi": 0.22626681107484684,
+      "reference_mean": -0.0017208637280976761
+    },
+    {
+      "drift": true,
+      "feature": "ret_15m",
+      "ks_pvalue": 1.4983001967176416e-09,
+      "ks_statistic": 0.18666666666666668,
+      "production_mean": -0.0004323143562166447,
+      "psi": 0.21603528920501364,
+      "reference_mean": -0.0021134358490440207
+    },
+    {
+      "drift": false,
+      "feature": "ret_5m",
+      "ks_pvalue": 0.0002140845532836797,
+      "ks_statistic": 0.12333333333333334,
+      "production_mean": -0.00041276443813166206,
+      "psi": 0.19775608278870666,
+      "reference_mean": -0.00014788143084954643
+    },
+    {
+      "drift": false,
+      "feature": "vwap_dev",
+      "ks_pvalue": 1.5177728391901887e-05,
+      "ks_statistic": 0.14,
+      "production_mean": -0.0004650322200929588,
+      "psi": 0.13901845335849541,
+      "reference_mean": -0.0011840647848041965
+    },
+    {
+      "drift": false,
+      "feature": "volume_z_60m",
+      "ks_pvalue": 0.18017235721663455,
+      "ks_statistic": 0.06333333333333334,
+      "production_mean": -0.03450174591091185,
+      "psi": 0.03106876541878942,
+      "reference_mean": -0.13609092689195465
+    },
+    {
+      "drift": false,
+      "feature": "sent_mean_1h",
+      "ks_pvalue": 9.578208519094218e-13,
+      "ks_statistic": 0.21666666666666667,
+      "production_mean": -0.007640902777777778,
+      "psi": 0.0,
+      "reference_mean": 0.0
+    },
+    {
+      "drift": false,
+      "feature": "sent_pos_share",
+      "ks_pvalue": 8.272582157817234e-12,
+      "ks_statistic": 0.20833333333333334,
+      "production_mean": 0.15902777777777777,
+      "psi": 0.0,
+      "reference_mean": 0.0
+    },
+    {
+      "drift": false,
+      "feature": "sent_neg_share",
+      "ks_pvalue": 5.3378483600392655e-18,
+      "ks_statistic": 0.25833333333333336,
+      "production_mean": 0.19444444444444442,
+      "psi": 0.0,
+      "reference_mean": 0.0
+    },
+    {
+      "drift": false,
+      "feature": "post_count_1h",
+      "ks_pvalue": 4.368019215688312e-55,
+      "ks_statistic": 0.45,
+      "production_mean": 0.9083333333333333,
+      "psi": 0.0,
+      "reference_mean": 0.0
+    },
+    {
+      "drift": false,
+      "feature": "engagement_1h",
+      "ks_pvalue": 1.975170995177468e-28,
+      "ks_statistic": 0.325,
+      "production_mean": 0.48472222222222217,
+      "psi": 0.0,
+      "reference_mean": 0.0
+    }
+  ],
+  "flagged_features": [
+    "rv_60m",
+    "rv_15m",
+    "hl_range_1m",
+    "trade_count_60m",
+    "rv_5m",
+    "ret_60m",
+    "ret_15m"
+  ],
+  "id": "C3-B-drift",
+  "limitations": "Production is the most recent seven labelled days in the frozen holdout; the reference is the earlier holdout or validation fallback. Labels are one hour behind the features, so unlabelled recent hours are excluded.",
+  "model": "e1_ridge",
+  "production": {
+    "end": "2026-12-11T23:00:00+00:00",
+    "rows": 600,
+    "split": "holdout-recent",
+    "start": "2026-12-07T00:00:00+00:00",
+    "window_days": 7
+  },
+  "reference": {
+    "end": "2026-12-06T23:00:00+00:00",
+    "rows": 600,
+    "split": "validation-fallback",
+    "start": "2026-12-02T00:00:00+00:00"
+  },
+  "rolling_mae_7d": 0.00024005709324627462,
+  "sha256": "7784d9e682b16a3c531ce7c80f85e13bf7638cfbe71e1ef4b116eee91a4d9bc5",
+  "snapshot_id": "5140919656823466503",
+  "threshold": 0.2,
+  "timestamp": "2026-12-20T14:30:41+00:00",
+  "top5_features": [
+    "ret_5m",
+    "ret_15m",
+    "ret_60m",
+    "rv_5m",
+    "rv_15m"
+  ],
+  "top5_psi": {
+    "ret_15m": 0.21603528920501364,
+    "ret_5m": 0.19775608278870666,
+    "ret_60m": 0.22626681107484684,
+    "rv_15m": 0.6881619942544156,
+    "rv_5m": 0.337279628154491
+  },
+  "trigger_required": true
+}

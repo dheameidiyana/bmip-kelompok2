@@ -1,0 +1,41 @@
+{
+  "as_of": "2026-12-12T00:30:00+00:00",
+  "failed": false,
+  "max_feature_age_seconds": 7200,
+  "model_name": "volatility_model",
+  "model_version": "3",
+  "request_id": "batch-20261212T003000Z",
+  "stale_symbols": [],
+  "symbols": {
+    "BNBUSDT": {
+      "age_seconds": 5400.0,
+      "feature_ts": "2026-12-11T23:00:00+00:00",
+      "predicted_rv_next_1h": 0.0005033476156705324,
+      "status": "ok"
+    },
+    "BTCUSDT": {
+      "age_seconds": 5400.0,
+      "feature_ts": "2026-12-11T23:00:00+00:00",
+      "predicted_rv_next_1h": 0.0005916238220402431,
+      "status": "ok"
+    },
+    "ETHUSDT": {
+      "age_seconds": 5400.0,
+      "feature_ts": "2026-12-11T23:00:00+00:00",
+      "predicted_rv_next_1h": 0.0006630318155000712,
+      "status": "ok"
+    },
+    "SOLUSDT": {
+      "age_seconds": 5400.0,
+      "feature_ts": "2026-12-11T23:00:00+00:00",
+      "predicted_rv_next_1h": 0.0007627816124333618,
+      "status": "ok"
+    },
+    "XRPUSDT": {
+      "age_seconds": 5400.0,
+      "feature_ts": "2026-12-11T23:00:00+00:00",
+      "predicted_rv_next_1h": 0.0007483713443107577,
+      "status": "ok"
+    }
+  }
+}
