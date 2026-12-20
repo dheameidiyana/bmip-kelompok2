@@ -15,17 +15,22 @@ from prefect import flow, task
 from bmip.common.config import get_settings
 from bmip.common.logging import configure_logging
 from bmip.lineage import dataset_ref, lineage_run
-from bmip.ml.batch import run_batch
+from bmip.ml.batch import record_prediction_metrics, run_batch
+from bmip.observability import batch_run
 
 ROOT = Path(__file__).resolve().parents[3]
 TRAIN_DEPLOYMENT = "train-volatility/train-volatility"
 
 
 def _infer_once() -> dict[str, Any]:
-    result = run_batch(get_settings())
-    if result.get("failed"):
-        stale = ", ".join(result.get("stale_symbols") or [])
-        raise RuntimeError(f"batch inference failed; stale symbols: {stale or 'none'}")
+    with batch_run("predictions") as registry:
+        result = run_batch(get_settings())
+        record_prediction_metrics(registry, result)
+        if result.get("failed"):
+            stale = ", ".join(result.get("stale_symbols") or [])
+            raise RuntimeError(
+                f"batch inference failed; stale symbols: {stale or 'none'}"
+            )
     return result
 
 
