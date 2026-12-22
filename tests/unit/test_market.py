@@ -157,6 +157,23 @@ def test_aggregate_ohlcv_matches_hand_calculation() -> None:
     assert bar["event_date"].isoformat() == "2026-11-10"
 
 
+def test_aggregate_ohlcv_sorts_out_of_order_trades() -> None:
+    trades = [
+        _trade(1, event_ts=BASE + timedelta(seconds=5), price="100"),
+        _trade(2, event_ts=BASE, price="90"),
+        _trade(3, event_ts=BASE + timedelta(seconds=2), price="95"),
+    ]
+
+    bars = aggregate_ohlcv(trades, updated_at=BASE + timedelta(seconds=10))
+
+    assert len(bars) == 1
+    assert bars[0]["open"] == Decimal("90")
+    assert bars[0]["close"] == Decimal("100")
+    assert bars[0]["high"] == Decimal("100")
+    assert bars[0]["low"] == Decimal("90")
+    assert bars[0]["trade_count"] == 3
+
+
 def test_quarantine_record_is_traceable() -> None:
     record = quarantine_record(
         "malformed_json",
