@@ -318,6 +318,26 @@ def test_processor_with_sink_quarantines_late_event(monkeypatch) -> None:
     assert fake.commits == 1
 
 
+def test_processor_accepts_late_event_inside_correction_window(monkeypatch) -> None:
+    fake = _FakeConsumer(
+        [
+            _FakeMessage(_trade_at(1, "2026-11-10T14:00:00Z")),
+            _FakeMessage(_trade_at(2, "2026-11-10T14:10:00Z", price=68001), offset=1),
+        ]
+    )
+    monkeypatch.setattr(stream, "Consumer", lambda config: fake)
+    metrics = build_stream_metrics()
+    sink = _FakeSink()
+
+    processor = MarketStreamProcessor(_settings(monkeypatch), metrics, sink=sink)
+    result = processor.run(follow=False, max_records=2, idle_timeout=0)
+
+    assert len(sink.accepted) == 2
+    assert result["late_events"] == 1
+    assert result["quarantined"] == 0
+    assert sink.rejected == []
+
+
 def test_replay_flushes_per_minute(monkeypatch) -> None:
     fake = _FakeConsumer(
         [

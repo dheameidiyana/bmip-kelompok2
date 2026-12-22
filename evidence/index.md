@@ -63,6 +63,7 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | tests | `tests/b1_offline_20261213T022839Z.json` | B1 offline: 232 test PASS (matcher, silver, dbt offline, API) | `pytest -q` |
 | tests | `tests/c2_20261217T010427Z.json` | C2: full offline 277 test PASS, 0 failure/error/skip; `ruff` PASS | `.venv/Scripts/python.exe -m pytest -q` |
 | tests | `tests/d4_20261218T131746Z.json` | D4: `make.ps1 ci` + `test-cov` — 284 test PASS (0 failure/error/skip), coverage 51,40% ≥ 40%, ruff PASS, sqlfluff PASS, compose dev + two-node valid | `.\scripts\make.ps1 ci; .\scripts\make.ps1 test-cov` |
+| tests | `tests/bab4_batch_stream_20261222T040750Z.json` | BAB IV 4.1–4.3: full offline 290 test PASS, termasuk 6 test baru batch idempotency/failure dan stream event-time; `ruff` PASS | `.venv/Scripts/python.exe -m pytest -o addopts="" --tb=short` |
 
 ## Aturan pembaruan
 
