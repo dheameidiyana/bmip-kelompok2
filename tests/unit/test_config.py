@@ -16,7 +16,19 @@ def test_settings_from_env(monkeypatch):
     assert settings.social_max_pages == 50
     assert settings.postgres_dsn.startswith("postgresql://")
     assert "/bmip" in settings.postgres_dsn
-    assert "connect_timeout=5" in settings.postgres_dsn
+    assert "connect_timeout=15" in settings.postgres_dsn
+
+
+def test_postgres_connect_timeout_is_configurable(monkeypatch):
+    monkeypatch.setenv("POSTGRES_PASSWORD", "pw")
+    monkeypatch.setenv(
+        "POSTGRES_CORE_DSN", "postgresql://bmip:pw@localhost:5432/bmip"
+    )
+    monkeypatch.setenv("POSTGRES_CONNECT_TIMEOUT_SECONDS", "20")
+
+    settings = Settings.from_env()
+
+    assert "connect_timeout=20" in settings.postgres_dsn
 
 
 def test_postgres_dsn_keeps_existing_connect_timeout(monkeypatch):

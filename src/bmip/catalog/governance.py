@@ -57,7 +57,7 @@ class GovernanceError(ValueError):
 
 def _connect(settings: Settings) -> psycopg.Connection:
     return psycopg.connect(
-        settings.postgres_dsn, autocommit=True, row_factory=dict_row, connect_timeout=5
+        settings.postgres_dsn, autocommit=True, row_factory=dict_row
     )
 
 

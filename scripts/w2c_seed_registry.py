@@ -47,7 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     datasets = parse_registry(payload)
     dsn = args.dsn or get_settings().postgres_dsn
     with psycopg.connect(
-        dsn, autocommit=True, row_factory=dict_row, connect_timeout=5
+        dsn, autocommit=True, row_factory=dict_row
     ) as connection:
         with connection.cursor() as cursor:
             for dataset in datasets:

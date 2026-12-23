@@ -137,7 +137,6 @@ def connect(settings: Settings, *, autocommit: bool = False) -> Iterator[psycopg
     connection = psycopg.connect(
         settings.postgres_dsn,
         row_factory=dict_row,
-        connect_timeout=5,
         autocommit=autocommit,
     )
     try:
@@ -190,7 +189,6 @@ class ServingRepository:
             self._connection = psycopg.connect(
                 self.settings.postgres_dsn,
                 row_factory=dict_row,
-                connect_timeout=5,
                 autocommit=True,
             )
         return self._connection

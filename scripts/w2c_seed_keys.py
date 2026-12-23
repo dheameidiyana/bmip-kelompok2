@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     dsn = args.dsn or settings.postgres_dsn
     values: dict[str, str] = {}
     with psycopg.connect(
-        dsn, autocommit=True, row_factory=dict_row, connect_timeout=5
+        dsn, autocommit=True, row_factory=dict_row
     ) as connection:
         for role, (env_name, owner) in ROLES.items():
             raw = os.getenv(env_name, "")

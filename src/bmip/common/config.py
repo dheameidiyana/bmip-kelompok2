@@ -47,12 +47,29 @@ def _symbols() -> tuple[str, ...]:
     return symbols or DEFAULT_MARKET_SYMBOLS
 
 
-def _with_connect_timeout(dsn: str, seconds: int = 5) -> str:
-    """Bound host-side PostgreSQL connects; Windows localhost can hang otherwise."""
+def _connect_timeout_seconds() -> int:
+    raw = os.getenv("POSTGRES_CONNECT_TIMEOUT_SECONDS", "").strip()
+    if raw:
+        try:
+            value = int(raw)
+        except ValueError:
+            value = 0
+        if value >= 2:
+            return value
+    return 15
+
+
+def _with_connect_timeout(dsn: str, seconds: int | None = None) -> str:
+    """Bound PostgreSQL connects so a stalled peer cannot block forever.
+
+    Cross-node replicas (N2 -> N1) need more than the 2-5s used for localhost.
+    Override per deployment with ``POSTGRES_CONNECT_TIMEOUT_SECONDS``.
+    """
     if "connect_timeout=" in dsn:
         return dsn
+    timeout = _connect_timeout_seconds() if seconds is None else seconds
     separator = "&" if "?" in dsn else "?"
-    return f"{dsn}{separator}connect_timeout={seconds}"
+    return f"{dsn}{separator}connect_timeout={timeout}"
 
 
 

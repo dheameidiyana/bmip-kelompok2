@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from typing import Any
 
 import psycopg
@@ -11,6 +12,17 @@ from bmip.common.config import Settings
 from bmip.common.logging import get_logger
 
 log = get_logger(__name__)
+
+
+def record_in_background(settings: Settings, **kwargs: Any) -> None:
+    """Queue an audit insert so response latency never waits on PostgreSQL."""
+    threading.Thread(
+        target=record,
+        args=(settings,),
+        kwargs=kwargs,
+        name="bmip-audit",
+        daemon=True,
+    ).start()
 
 
 def action_for(method: str, path: str) -> str:
@@ -40,9 +52,7 @@ def record(
 ) -> None:
     """Insert an audit row; never raise into the request path."""
     try:
-        with psycopg.connect(
-            settings.postgres_dsn, autocommit=True, connect_timeout=2
-        ) as connection:
+        with psycopg.connect(settings.postgres_dsn, autocommit=True) as connection:
             connection.execute(
                 """
                 INSERT INTO ops.audit_log

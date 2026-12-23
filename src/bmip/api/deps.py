@@ -86,7 +86,7 @@ def _resolve(settings: Settings, provided: str):
         from psycopg.rows import dict_row
 
         with psycopg.connect(
-            settings.postgres_dsn, connect_timeout=2, row_factory=dict_row
+            settings.postgres_dsn, row_factory=dict_row
         ) as connection:
             return resolve_key(connection, provided, salt=settings.api_key_salt)
     except Exception:  # noqa: BLE001 - an unavailable key table means 401

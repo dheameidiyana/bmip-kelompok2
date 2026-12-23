@@ -69,7 +69,7 @@ def _db_schemas() -> dict[str, list[dict[str, Any]]]:
         from bmip.common.config import get_settings
 
         with psycopg.connect(
-            get_settings().postgres_dsn, connect_timeout=3, row_factory=dict_row
+            get_settings().postgres_dsn, row_factory=dict_row
         ) as connection:
             rows = connection.execute(
                 "SELECT id, schema_json FROM serving.catalog_datasets"

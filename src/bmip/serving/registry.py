@@ -187,7 +187,7 @@ def _from_database(settings: Settings | None) -> list[Dataset] | None:
         from psycopg.rows import dict_row
 
         with psycopg.connect(
-            settings.postgres_dsn, connect_timeout=2, row_factory=dict_row
+            settings.postgres_dsn, row_factory=dict_row
         ) as connection:
             rows = connection.execute(
                 """

@@ -152,7 +152,7 @@ def _register_middleware(app: FastAPI) -> None:
             try:
                 from bmip.api import audit
 
-                audit.record(
+                audit.record_in_background(
                     request.app.state.settings,
                     actor=getattr(request.state, "actor", "anonymous"),
                     role=getattr(request.state, "role", "anonymous"),

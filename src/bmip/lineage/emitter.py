@@ -184,7 +184,10 @@ def cache_edges(event: dict[str, Any]) -> int:
         for out in outputs
         for inp in inputs
     ]
-    with psycopg.connect(dsn, autocommit=True, connect_timeout=3) as connection:
+    from bmip.common.config import _with_connect_timeout
+
+    dsn = _with_connect_timeout(dsn)
+    with psycopg.connect(dsn, autocommit=True) as connection:
         with connection.cursor() as cursor:
             cursor.executemany(
                 """

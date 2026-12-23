@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     dsn = args.dsn or get_settings().postgres_dsn
     sql = MIGRATION.read_text(encoding="utf-8")
-    with psycopg.connect(dsn, autocommit=True, connect_timeout=5) as connection:
+    with psycopg.connect(dsn, autocommit=True) as connection:
         with connection.cursor() as cursor:
             cursor.execute(sql)
     print(f"applied {MIGRATION.name}")
