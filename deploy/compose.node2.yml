@@ -14,7 +14,7 @@ services:
     mem_limit: 1024m
     cpus: 1.50
     environment:
-      PREFECT_UI_API_URL: http://${BMIP_N2_HOST}:${BMIP_PREFECT_PORT:-4200}/api
+      PREFECT_UI_API_URL: https://prefect.bmip.local/api
 
   mlflow:
     depends_on: !override
