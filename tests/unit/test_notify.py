@@ -6,6 +6,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location(
     "bmip_notify", ROOT / "deploy" / "notify" / "notify.py"
@@ -90,3 +92,50 @@ def test_resolved_service_alert_uses_indonesian_and_na_run_id() -> None:
 
     assert text.startswith("[SELESAI] Query API tidak bisa di-scrape (peringatan)")
     assert "run_id: n/a (alert service)" in text
+
+
+@pytest.mark.parametrize(
+    ("alert_class", "alertname"),
+    [
+        ("job-failure", "BmipBatchJobStale"),
+        ("stream-lag", "BmipConsumerLagHigh"),
+        ("service", "BmipApiDown"),
+    ],
+)
+def test_firing_and_resolved_are_recorded_for_each_alert_class(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    alert_class: str,
+    alertname: str,
+) -> None:
+    monkeypatch.setattr(notify, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(
+        notify,
+        "send_telegram",
+        lambda text: {"ok": True, "status": 200},
+    )
+
+    for status in ("firing", "resolved"):
+        alert = _alert(status)
+        alert["labels"]["alert_class"] = alert_class
+        alert["labels"]["alertname"] = alertname
+        results = notify.handle_payload({"status": status, "alerts": [alert]})
+        assert results[0]["alert"] == alertname
+        assert results[0]["status"] == status
+        assert results[0]["telegram"]["ok"] is True
+
+    stored_alerts = [
+        json.loads(line)
+        for line in (tmp_path / "alerts.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert [row["status"] for row in stored_alerts] == ["firing", "resolved"]
+
+    deliveries = [
+        json.loads(line)
+        for line in (tmp_path / "deliveries.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert [row["status"] for row in deliveries] == ["firing", "resolved"]
+    assert deliveries[0]["message"].startswith("[AKTIF]")
+    assert deliveries[1]["message"].startswith("[SELESAI]")
