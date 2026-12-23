@@ -1,0 +1,25 @@
+{
+  "id": "T-BAB4-SECURITY-GOVERNANCE",
+  "timestamp": "20261222T172118Z",
+  "generated_at": "2026-12-22T17:21:18Z",
+  "commit": "7660a38",
+  "working_tree": true,
+  "command": ".venv/Scripts/python.exe -m pytest -o addopts=\"\" --tb=short",
+  "result": "pass",
+  "totals": {
+    "tests": 299,
+    "passed": 299,
+    "failed": 0,
+    "errors": 0
+  },
+  "targeted": {
+    "command": ".venv/Scripts/python.exe -m pytest tests/unit/test_api_app.py tests/unit/test_notify.py tests/unit/test_bab4_security_governance.py tests/unit/test_w2c_governance.py tests/unit/test_c3c_acl_governance.py tests/unit/test_c3c_lifecycle.py -o addopts=\"\" -q",
+    "passed": 68,
+    "scope": [
+      "BAB IV 4.7: firing + resolved untuk 3 kelas alert tercatat di alerts.jsonl dan deliveries.jsonl",
+      "BAB IV 4.8: 401 tanpa API key dan 403 viewer pada route admin; mapping aksi audit",
+      "BAB IV 4.9: metadata 16 dataset, retensi layer, lineage bronze->silver via emit_edges"
+    ]
+  },
+  "ruff": "All checks passed!"
+}

@@ -350,6 +350,31 @@ def test_wrong_api_key_is_rejected(harness):
     assert response.status_code == 401
 
 
+def test_admin_routes_require_an_api_key(harness):
+    client, *_ = harness
+    response = client.post("/v1/admin/catalog/reload")
+    assert response.status_code == 401
+    assert response.json()["type"].endswith("/unauthorized")
+
+
+def test_viewer_role_cannot_call_admin_route(harness):
+    client, *_ = harness
+    response = client.post("/v1/admin/catalog/reload", headers=auth())
+    assert response.status_code == 403
+    body = response.json()
+    assert body["type"].endswith("/forbidden")
+    assert "admin" in body["detail"]
+    assert "viewer" in body["detail"]
+
+
+def test_viewer_role_cannot_queue_backfill(harness):
+    client, *_ = harness
+    payload = {"start": "2026-12-01T00:00:00Z", "end": "2026-12-02T00:00:00Z"}
+    response = client.post("/v1/admin/backfill", json=payload, headers=auth())
+    assert response.status_code == 403
+    assert response.json()["type"].endswith("/forbidden")
+
+
 def test_request_id_is_propagated(harness):
     client, *_ = harness
     response = client.get(
