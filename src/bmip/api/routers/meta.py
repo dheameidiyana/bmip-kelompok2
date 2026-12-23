@@ -183,6 +183,23 @@ def metrics(
     except Exception:  # noqa: BLE001 - a scrape must never take the API down
         pass
 
+    try:
+        model = repository.model_latest()
+        if model is not None:
+            model_name = str(model.get("model_name") or "volatility_model").replace('"', '\\"')
+            version = str(model.get("version") or "unknown").replace('"', '\\"')
+            alias = str(model.get("alias") or "none").replace('"', '\\"')
+            lines.extend(
+                [
+                    "# HELP bmip_model_info Champion model identity.",
+                    "# TYPE bmip_model_info gauge",
+                    f'bmip_model_info{{model_name="{model_name}",version="{version}",'
+                    f'alias="{alias}"}} 1',
+                ]
+            )
+    except Exception:  # noqa: BLE001 - a scrape must never take the API down
+        pass
+
     return "\n".join(lines) + "\n"
 
 

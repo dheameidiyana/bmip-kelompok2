@@ -26,6 +26,10 @@ load_dotenv()
 
 PAGE_TITLE = "Multi-Asset Market Intelligence Platform"
 SUBTITLE = "Lima Binance spot pair · BTC, ETH, BNB, SOL, XRP"
+BUSINESS_QUESTION = (
+    "Pertanyaan bisnis: bagaimana pergerakan harga dan volatilitas lima aset, "
+    "sentimen pasar, serta konteks yang menyertainya?"
+)
 
 
 @st.cache_resource
@@ -232,6 +236,7 @@ def main() -> None:
     target = api_target()
     st.title(PAGE_TITLE)
     st.caption(SUBTITLE)
+    st.caption(BUSINESS_QUESTION)
 
     with st.sidebar:
         st.header("Filter")
@@ -299,12 +304,15 @@ def main() -> None:
             )
             st.metric("Sentimen pasar", fmt(score, 3))
         with col4:
-            if model.get("status") == "available":
-                st.metric(
-                    "Prediksi berikutnya", fmt(model.get("metrics", {}).get("latest_prediction"), 6)
-                )
+            model_metrics = model.get("metrics") or {}
+            prediction = model_metrics.get("latest_prediction")
+            if model.get("status") == "available" and prediction is not None:
+                st.metric("Prediksi berikutnya", fmt(prediction, 6))
+            elif model.get("status") == "available":
+                st.metric("Prediksi berikutnya", "belum ada prediksi")
             else:
                 st.metric("Prediksi berikutnya", "belum ada model")
+            st.caption(an.model_insight(model))
 
         worst, tone = worst_freshness(freshness.get("data") or [])
         dataset_count = len(datasets.get("data") or [])

@@ -45,7 +45,7 @@
     {
       "action": "accept",
       "src": ["tag:bmip-n4"],
-      "dst": ["tag:bmip-n2:8000,5432,8080"]
+      "dst": ["tag:bmip-n2:8000,4200,5000,5432,8080"]
     },
     {
       "action": "accept",
@@ -59,8 +59,13 @@
     },
     {
       "action": "accept",
-      "src": ["tag:bmip-n2", "tag:bmip-n3"],
+      "src": ["tag:bmip-n3"],
       "dst": ["tag:bmip-n4:3100,9091"]
+    },
+    {
+      "action": "accept",
+      "src": ["tag:bmip-n2"],
+      "dst": ["tag:bmip-n4:3000,3100,9090,9091,9093"]
     }
   ]
 }

@@ -74,6 +74,12 @@ def test_two_dashboards_are_provisioned() -> None:
     assert pipeline["uid"] == "bmip-pipeline"
     assert business["uid"] == "bmip-business"
     assert len(pipeline["panels"]) >= 5
+    pipeline_titles = {panel.get("title") for panel in pipeline["panels"]}
+    assert {
+        "Container CPU (top 5)",
+        "Container memory (top 5)",
+        "Container disk usage (top 5)",
+    } <= pipeline_titles
     titles = {panel.get("title") for panel in business["panels"]}
     assert {
         "Harga close (1 jam)",

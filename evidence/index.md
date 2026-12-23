@@ -58,7 +58,8 @@ git ls-tree -r --name-only 3e36b39^ evidence/
 | experiments | `experiments/E1_vs_E2.md` | D3: E2 ridge menang (gate MAE +7,9848%, test MAE 0,0002471); E1 ridge +10,6188%; top features `rv_60m`, `sent_neg_share`, `engagement_1h` | `python scripts/w2d_benchmark.py --smoke` (step training) di N1 |
 | ml | `ml/promotion-live_20261217T045757Z.json` | C4: live reject + bootstrap accept/archive, alias MLflow berubah, `/v1/model/latest` dan `/v1/predict` konsisten, gate tidak regresi; clean-clone model/prediksi terverifikasi di `deploy/clean_clone_c4_20261217T152825Z.json` | `python scripts/c4_promotion_live.py --api-key $env:BMIP_API_KEY` dengan MLflow/API aktif |
 | dq | `dq/dq_report_20261215T143819Z.json` | D1: `quality.py --scope all` PASS 12 suite, termasuk 5 suite baru `social_post_topic`, `social_context`, `mart_sentiment_topic`, `mart_context_hourly`, `mart_context_price_link` | `python scripts/quality.py --scope all --output evidence/dq/dq_report_<stamp>.json` |
-| observability | _(belum ada)_ | — | `make metrics-check` |
+| observability | `observability/log-sample_20261222T160133Z.jsonl`, `observability/log-diagnosis_20261222T160133Z.md` | BAB IV 4.6: sample JSON log dengan `timestamp`, `severity`, `service`, `run_id`, `request_id`, `message`, exception; diagnosis request dan batch | `.venv/Scripts/python.exe scripts/bab4_log_sample.py` |
+| observability | _(live metrics belum ada)_ | — | `make metrics-check` |
 | security | `security/tailscale-acl_20261218T091957Z.json` | D2: validasi offline ACL PASS (required allow/deny); live probe hanya `status_only` karena belum ada perangkat `tag:bmip-user` | `.venv/Scripts/python.exe scripts/c3c_acl.py` |
 | tests | `tests/b1_offline_20261213T022839Z.json` | B1 offline: 232 test PASS (matcher, silver, dbt offline, API) | `pytest -q` |
 | tests | `tests/c2_20261217T010427Z.json` | C2: full offline 277 test PASS, 0 failure/error/skip; `ruff` PASS | `.venv/Scripts/python.exe -m pytest -q` |

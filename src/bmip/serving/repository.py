@@ -592,6 +592,20 @@ class ServingRepository:
             (model_name,),
         )
 
+    def latest_prediction(self, model_name: str = "volatility_model") -> dict[str, Any] | None:
+        return _one(
+            self.connection,
+            """
+            SELECT symbol, window_start, model_version, model_alias,
+                   predicted_rv_next_1h, feature_ts, predicted_at, status
+            FROM serving.predictions
+            WHERE model_name = %s AND status = 'ok'
+            ORDER BY predicted_at DESC, window_start DESC
+            LIMIT 1
+            """,
+            (model_name,),
+        )
+
     def upsert_drift_metrics(self, rows: Iterable[dict[str, Any]]) -> int:
         payload = [dict(row) for row in rows]
         if not payload:

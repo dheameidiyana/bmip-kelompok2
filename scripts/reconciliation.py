@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Reconciliation draft (T-37, W1-D): API vs serving SQL vs Iceberg gold.
+"""Reconciliation (T-37, W1-D / W2-B): API vs serving SQL vs Iceberg gold.
 
-The final reconciliation (including Grafana panels) is W2-B scope; this file is
-the draft the workplan asks W1-D to record.
+The script checks the full range and two date windows (last 7 days and last
+14 days) so dashboard/API values are proven consistent with the serving mart
+and the Gold table for more than one range.
 """
 
 from __future__ import annotations

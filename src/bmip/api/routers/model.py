@@ -44,11 +44,18 @@ def model_latest(
             detail=NO_MODEL_DETAIL,
             meta=meta,
         )
+    metrics = dict(row.get("metrics") or {})
+    latest = repository.latest_prediction(name)
+    if latest is not None:
+        metrics["latest_prediction"] = latest.get("predicted_rv_next_1h")
+        metrics["latest_prediction_symbol"] = latest.get("symbol")
+        metrics["latest_prediction_window_start"] = latest.get("window_start")
+        metrics["latest_prediction_predicted_at"] = latest.get("predicted_at")
     return ModelOut(
         status="available",
         model_name=str(row["model_name"]),
         version=str(row["version"]),
         alias=row.get("alias"),
-        metrics=dict(row.get("metrics") or {}),
+        metrics=metrics,
         meta=meta,
     )

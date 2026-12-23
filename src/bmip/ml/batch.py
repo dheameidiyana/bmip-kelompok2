@@ -187,6 +187,10 @@ def run_batch(settings: Settings) -> dict[str, Any]:
             for feature in predictor.features:
                 if feature.startswith("symbol_"):
                     frame[feature] = frame[feature].astype("int32")
+                elif feature == "trade_count_60m":
+                    frame[feature] = frame[feature].astype("int64")
+                else:
+                    frame[feature] = frame[feature].astype("float64")
             predicted = float(predictor.model.predict(frame)[0])
             results[symbol] = {
                 "status": "ok",

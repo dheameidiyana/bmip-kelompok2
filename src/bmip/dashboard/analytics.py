@@ -215,6 +215,28 @@ def panel_state(payload: dict | None) -> dict[str, str | bool]:
     }
 
 
+def model_insight(model: dict | None) -> str:
+    """One-line model identity and test/gate summary for the dashboard KPI."""
+    if not model or model.get("status") != "available":
+        return "Belum ada model champion yang terdaftar."
+    version = model.get("version") or "-"
+    alias = model.get("alias") or "-"
+    metrics = model.get("metrics") or {}
+    test = metrics.get("test") or {}
+    gate = metrics.get("gate") or {}
+    parts = [f"Model v{version} ({alias})"]
+    symbol = metrics.get("latest_prediction_symbol")
+    if symbol:
+        parts.append(f"prediksi {symbol}")
+    mae = test.get("mae")
+    if isinstance(mae, (int, float)) and not isinstance(mae, bool):
+        parts.append(f"test MAE {mae:.10f}")
+    improvement = gate.get("mae_improvement")
+    if isinstance(improvement, (int, float)) and not isinstance(improvement, bool):
+        parts.append(f"gate {improvement:+.2%}")
+    return " · ".join(parts)
+
+
 def latest_topic_table(payloads: dict[str, dict]) -> pd.DataFrame:
     """Build one latest-row-per-topic table for the sentiment tab."""
     columns = [

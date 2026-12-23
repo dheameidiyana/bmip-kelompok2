@@ -33,6 +33,8 @@ OWNER = "anin"
 EVIDENCE = ROOT / "evidence"
 BASE_URL = "http://localhost:8000"
 DEFAULT_KEY = __import__("os").getenv("BMIP_API_KEY", "")
+_UNSET = object()
+RECONCILIATION_WINDOW_DAYS = (7, 14)
 COMPOSE = [
     "docker",
     "compose",
@@ -115,10 +117,12 @@ def request(
     *,
     params: dict[str, Any] | None = None,
     body: dict[str, Any] | None = None,
-    key: str | None = DEFAULT_KEY,
-    base_url: str = BASE_URL,
+    key: Any = _UNSET,
+    base_url: str | None = None,
     timeout: float = 20.0,
 ) -> tuple[int, dict[str, str], Any, str]:
+    key = DEFAULT_KEY if key is _UNSET else key
+    base_url = (base_url or BASE_URL).rstrip("/")
     query = ""
     if params:
         pairs = [
@@ -757,6 +761,57 @@ def _run_loader() -> dict[str, Any]:
     return json.loads(result.stdout)
 
 
+def _parse_key(key: str) -> datetime:
+    value = datetime.fromisoformat(key.replace("Z", "+00:00"))
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
+def _slice_window(
+    mapping: dict[str, dict[str, Any]], start: datetime, end: datetime
+) -> dict[str, dict[str, Any]]:
+    return {
+        key: row
+        for key, row in mapping.items()
+        if start <= _parse_key(key) <= end
+    }
+
+
+def _compare_maps(
+    api_map: dict[str, dict[str, Any]],
+    db_map: dict[str, dict[str, Any]],
+    gold_map: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    common = sorted(set(api_map) & set(db_map), reverse=True)
+    mismatches = [
+        {
+            "window_start": key,
+            "api": api_map[key].get("realized_vol_1h"),
+            "serving": db_map[key].get("realized_vol_1h"),
+        }
+        for key in common
+        if not _close(api_map[key].get("realized_vol_1h"), db_map[key].get("realized_vol_1h"))
+    ]
+    gold_common = sorted(set(db_map) & set(gold_map), reverse=True)
+    gold_mismatch = [
+        {
+            "window_start": key,
+            "serving": db_map[key].get("realized_vol_1h"),
+            "gold": gold_map[key].get("realized_vol_1h"),
+        }
+        for key in gold_common
+        if not _close(db_map[key].get("realized_vol_1h"), gold_map[key].get("realized_vol_1h"))
+    ]
+    return {
+        "common": common,
+        "mismatches": mismatches,
+        "gold_common": gold_common,
+        "gold_mismatch": gold_mismatch,
+        "passed": bool(common) and bool(gold_common) and not mismatches and not gold_mismatch,
+    }
+
+
 def step_reconcile(ctx: dict[str, Any]) -> dict[str, Any]:
     from bmip.common.config import get_settings
     from bmip.serving.repository import connect
@@ -791,30 +846,61 @@ def step_reconcile(ctx: dict[str, Any]) -> dict[str, Any]:
         if row["symbol"] == "BTCUSDT"
     }
 
-    common = sorted(set(api_map) & set(db_map), reverse=True)
-    mismatches = [
-        {
-            "window_start": key,
-            "api": api_map[key].get("realized_vol_1h"),
-            "serving": db_map[key].get("realized_vol_1h"),
-        }
-        for key in common
-        if not _close(api_map[key].get("realized_vol_1h"), db_map[key].get("realized_vol_1h"))
-    ]
-    gold_common = sorted(set(db_map) & set(gold_map), reverse=True)
-    gold_mismatch = [
-        {
-            "window_start": key,
-            "serving": db_map[key].get("realized_vol_1h"),
-            "gold": gold_map[key].get("realized_vol_1h"),
-        }
-        for key in gold_common
-        if not _close(db_map[key].get("realized_vol_1h"), gold_map[key].get("realized_vol_1h"))
-    ]
-    passed = bool(common) and not mismatches and not gold_mismatch
+    full = _compare_maps(api_map, db_map, gold_map)
+    common = full["common"]
+    mismatches = full["mismatches"]
+    gold_common = full["gold_common"]
+    gold_mismatch = full["gold_mismatch"]
+    passed = full["passed"]
+
+    latest = max((_parse_key(key) for key in api_map), default=None)
+    ranges = []
+    if latest is not None:
+        for days in RECONCILIATION_WINDOW_DAYS:
+            start = latest - timedelta(days=days)
+            label = f"last_{days}d"
+            range_status, _, range_payload, _ = request(
+                "GET",
+                "/v1/market/volatility/range",
+                params={
+                    "symbol": "BTCUSDT",
+                    "from": start.isoformat(),
+                    "to": latest.isoformat(),
+                    "limit": 1000,
+                },
+            )
+            range_rows = range_payload.get("data", []) if range_status == 200 else []
+            range_api = {_key(row["window_start"]): row for row in range_rows}
+            window = _compare_maps(
+                range_api,
+                _slice_window(db_map, start, latest),
+                _slice_window(gold_map, start, latest),
+            )
+            range_result = {
+                "label": label,
+                "days": days,
+                "from": start.isoformat(),
+                "to": latest.isoformat(),
+                "api_status": range_status,
+                "counts": {
+                    "api": len(range_api),
+                    "serving": len(window["common"]),
+                    "gold": len(window["gold_common"]),
+                    "common_api_serving": len(window["common"]),
+                    "common_serving_gold": len(window["gold_common"]),
+                },
+                "mismatches_api_vs_serving": window["mismatches"][:20],
+                "mismatches_serving_vs_gold": window["gold_mismatch"][:20],
+                "passed": window["passed"],
+            }
+            ranges.append(range_result)
+            passed = passed and window["passed"]
+    else:
+        passed = False
+
     result = {
-        "id": "T-37-W1D",
-        "scope": "draft (final in W2-B)",
+        "id": "T-37-W1D+W2B",
+        "scope": "final (W2-B): full range plus two date windows (7d and 14d)",
         "timestamp": _iso(),
         "commit": _commit(),
         "command": "python scripts/api_evidence.py --steps reconcile",
@@ -833,13 +919,14 @@ def step_reconcile(ctx: dict[str, Any]) -> dict[str, Any]:
         },
         "mismatches_api_vs_serving": mismatches[:20],
         "mismatches_serving_vs_gold": gold_mismatch[:20],
+        "ranges": ranges,
         "tolerance": "relative 1e-9",
         "dashboard_note": (
             "The Streamlit page renders these same API payloads; the screenshot "
             "is evidence/dashboards/streamlit_<ts>.png."
         ),
     }
-    path = _write_json("dashboard/reconciliation-draft.json", result)
+    path = _write_json("dashboard/reconciliation-final.json", result)
     return {"step": "reconcile", "passed": passed, "evidence": str(path.relative_to(ROOT))}
 
 

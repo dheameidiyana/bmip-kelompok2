@@ -227,3 +227,30 @@ def test_latest_topic_table_has_explicit_empty_state():
         "source",
         "freshness",
     ]
+
+
+def test_model_insight_reports_version_alias_metrics_and_prediction_symbol():
+    text = analytics.model_insight(
+        {
+            "status": "available",
+            "version": "3",
+            "alias": "champion",
+            "metrics": {
+                "latest_prediction_symbol": "BTCUSDT",
+                "test": {"mae": 0.0002471314},
+                "gate": {"mae_improvement": 0.079848},
+            },
+        }
+    )
+    assert "Model v3 (champion)" in text
+    assert "prediksi BTCUSDT" in text
+    assert "test MAE 0.0002471314" in text
+    assert "gate +7.98%" in text
+
+
+def test_model_insight_has_explicit_not_available_state():
+    assert analytics.model_insight(None) == "Belum ada model champion yang terdaftar."
+    assert (
+        analytics.model_insight({"status": "not_available"})
+        == "Belum ada model champion yang terdaftar."
+    )

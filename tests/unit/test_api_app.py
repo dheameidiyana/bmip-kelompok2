@@ -233,6 +233,9 @@ class FakeRepository:
     def model_latest(self, model_name="volatility_model"):
         return None
 
+    def latest_prediction(self, model_name="volatility_model"):
+        return None
+
     def champion(self, model_name="volatility_model"):
         return None
 
@@ -687,6 +690,31 @@ def test_model_latest_says_not_available_instead_of_inventing_a_value(harness):
     assert "W2-A" in body["detail"]
 
 
+def test_model_latest_includes_the_latest_champion_prediction(harness):
+    client, repository, *_ = harness
+    repository.model_latest = lambda model_name="volatility_model": {
+        "model_name": model_name,
+        "version": "3",
+        "alias": "champion",
+        "metrics": {
+            "test": {"mae": 0.0002471314},
+            "gate": {"mae_improvement": 0.079848},
+        },
+    }
+    repository.latest_prediction = lambda model_name="volatility_model": {
+        "symbol": "BTCUSDT",
+        "window_start": HOUR,
+        "predicted_rv_next_1h": 0.0005916238,
+        "predicted_at": NOW,
+    }
+    response = client.get("/v1/model/latest", headers=auth())
+    assert response.status_code == 200
+    metrics = response.json()["metrics"]
+    assert metrics["latest_prediction"] == 0.0005916238
+    assert metrics["latest_prediction_symbol"] == "BTCUSDT"
+    assert metrics["test"]["mae"] == 0.0002471314
+
+
 def test_predict_rejects_a_malformed_payload(harness):
     client, *_ = harness
     response = client.post(
@@ -770,6 +798,21 @@ def test_metrics_expose_the_counters(harness):
     assert "bmip_api_request_duration_seconds_count" in text
     assert "bmip_api_uptime_seconds" in text
     assert "bmip_api_info" in text
+
+
+def test_metrics_expose_the_champion_model_identity(harness):
+    client, repository, *_ = harness
+    repository.model_latest = lambda model_name="volatility_model": {
+        "model_name": model_name,
+        "version": "3",
+        "alias": "champion",
+    }
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert (
+        'bmip_model_info{model_name="volatility_model",version="3",alias="champion"} 1'
+        in response.text
+    )
 
 
 def test_aliases_stay_in_openapi(harness):

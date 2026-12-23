@@ -92,6 +92,10 @@ class VolatilityPredictor:
         for feature in self.features:
             if feature.startswith("symbol_"):
                 frame[feature] = frame[feature].astype("int32")
+            elif feature == "trade_count_60m":
+                frame[feature] = frame[feature].astype("int64")
+            else:
+                frame[feature] = frame[feature].astype("float64")
         predicted = float(self.model.predict(frame)[0])
         return {
             "predicted_rv_next_1h": predicted,
