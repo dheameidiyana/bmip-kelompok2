@@ -76,10 +76,18 @@ def test_two_dashboards_are_provisioned() -> None:
     assert len(pipeline["panels"]) >= 5
     pipeline_titles = {panel.get("title") for panel in pipeline["panels"]}
     assert {
-        "Container CPU (top 5)",
-        "Container memory (top 5)",
-        "Container disk usage (top 5)",
+        "CPU usage (root cgroup)",
+        "Memory working set (root cgroup)",
+        "Disk usage (root cgroup)",
     } <= pipeline_titles
+    cgroup_panels = {
+        panel.get("title"): panel["targets"][0]["expr"]
+        for panel in pipeline["panels"]
+        if panel.get("title") in pipeline_titles and panel.get("id") in {7, 8, 9}
+    }
+    assert 'id="/"' in cgroup_panels["CPU usage (root cgroup)"]
+    assert 'id="/"' in cgroup_panels["Memory working set (root cgroup)"]
+    assert 'id="/"' in cgroup_panels["Disk usage (root cgroup)"]
     titles = {panel.get("title") for panel in business["panels"]}
     assert {
         "Harga close (1 jam)",
