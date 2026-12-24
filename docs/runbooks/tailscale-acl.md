@@ -26,7 +26,7 @@ nodes are tagged and have key expiry disabled:
 | n1 | n3 | 5002, 8501, 8502, 3002, 8089 |
 | n2 | n3 | 5002 |
 | n3 | n1 | 8000 |
-| n4 | n1 | 8000, 5432, 8080, 9000, 9101, 9644 |
+| n4 | n1 | 80, 443, 5432, 8000, 8080, 8082, 8181, 9000, 9001, 9101, 9644, 19092 |
 | n4 | n2 | 8000, 5432, 8080 |
 | n4 | n3 | 5432, 8080 |
 | n1 | n4 | 3000, 3100, 9090, 9091 |
@@ -58,9 +58,11 @@ not part of the demo gate and does not need to be run for close-out. The rule
 `tag:bmip-user -> tag:bmip-n1:443` stays in `deploy/tailscale/acl.json` for any
 future user device.
 
-Port 443 on N1 is only reachable from `tag:bmip-user`; other nodes such as N2
-are intentionally denied and use N1 `8000,5432,9000,8181,9092,9101` instead.
-Do not treat a failed `n2 -> n1:443` probe as a defect.
+Port 443 on N1 is reachable from `tag:bmip-user` and, for the N4 end-to-end
+demo, from `tag:bmip-n4` (along with 80 and 8082 for Traefik). Other nodes such
+as N2 and N3 are intentionally denied port 443 and use N1
+`8000,5432,9000,8181,9092,9101` instead. Do not treat a failed
+`n2 -> n1:443` probe as a defect.
 
 D2 close-out (2026-12-18): validasi offline PASS tercatat di
 `evidence/security/tailscale-acl_20261218T091957Z.json`; hasil live tetap
